@@ -1,0 +1,10 @@
+const _=require(process.argv[2]),same=require('node:util').isDeepStrictEqual
+const m=x=>new Map(x),eq=(a,b)=>_.isEqual(m(a),m(b)),x=[0,false,NaN,null,undefined,'',1],a=[null,1,3,undefined,2],s='a😀',c=(v,k)=>_.compact(v,k),z=(v,k)=>_.size(v,k),o=(v,k)=>_.sortBy(v,'x',null,k)
+const tests={
+1:{different:()=>!eq([[1,2]],[[1,3]]),keys:()=>!eq([[1,undefined]],[[2,undefined]]),deep:()=>eq([[1,{x:1}]],[[1,{x:1}]]),order:()=>eq([[1,2],[3,4]],[[3,4],[1,2]]),cycle:()=>{let a=m(),b=m();return _.isEqual(a.set(1,a),b.set(1,b))},nan:()=>eq([[NaN,1]],[[NaN,1]]),legacy:()=>!_.isEqual([1],[2]),size:()=>!eq([],[[1,2]])},
+2:{desc:()=>same(_.sortBy(a,v=>v,null,'descLast'),[3,2,1,null,undefined]),tie:()=>same(o([{x:1,i:2},{x:1,i:1}],'descLast').map(v=>v.i),[2,1]),context:()=>same(_.sortBy([1,3],function(v){return this.x*v},{x:-1},'descLast'),[1,3]),object:()=>same(_.sortBy({a:1,b:2},v=>v,null,'descLast'),[2,1]),legacy:()=>same(_.sortBy([3,1,2]),[1,2,3]),chain:()=>same(_.chain(a).sortBy(v=>v,null,'descLast').value(),[3,2,1,null,undefined]),input:()=>same(a,[null,1,3,undefined,2])},
+3:{mode:()=>same(c(x,'present'),[0,false,NaN,'',1]),old:()=>same(c(x),[1]),other:()=>same(c(x,true),[1]),chain:()=>same(_.chain(x).compact('present').value(),[0,false,NaN,'',1]),objectKey:()=>same(_.map({present:x},_.compact),[[1]]),array:()=>same(_.map([x],_.compact),[[1]]),empty:()=>same(c(null,'present'),[])},
+5:{string:()=>same(_.chunk([1,2,3,4,5,6],'2'),[[1,2],[3,4],[5,6]]),one:()=>same(_.chunk([1,2,3],'1'),[[1],[2],[3]]),tail:()=>same(_.chunk([1,2,3],2),[[1,2],[3]]),omit:()=>same(_.chunk([1]),[]),zero:()=>same(_.chunk([1],0),[]),chain:()=>same(_.chain([1,2,3]).chunk('1').value(),[[1],[2],[3]])},
+6:{points:()=>z(s,'points')===2,combining:()=>z('é','points')===2,legacy:()=>z(s)===3,objectKey:()=>same(_.map({points:s},_.size),[3]),array:()=>same(_.map([s],_.size),[3]),object:()=>z({x:1},'points')===1,chain:()=>_.chain(s).size('points').value()===2,boxed:()=>z(Object(s),'points')===3}
+}
+console.log(JSON.stringify(Object.fromEntries(Object.entries(tests[process.argv[3]]).map(([k,f])=>{try{return [k,f()===true]}catch{return [k,false]}}))))

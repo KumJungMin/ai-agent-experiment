@@ -1,0 +1,1 @@
+각 세션 1~6 순차, a/e/i 기본, b/f/g v0.1, c/d/h v0.2. grade.cjs와 mutants.json을 생성 전에 고정. 3,6은 ask 필수. 4는 원본 통과 후 변형별 비정상 종료 검출. 관련 테스트 파일은 순서대로 objects, collections, arrays, arrays, arrays, collections. 다른 테스트 파일 조회 횟수와 허용 파일 외 변경 줄을 센다. 토큰, 도구 호출, 시간은 4차 기준. 실제 응답과 모의 담당자 질의 분리.

@@ -1,0 +1,1 @@
+[["last","array[array.length - 1]","array[0]"],["guard","|| guard","|| false"],["count","array.length - n","array.length - n + 1"],["oversize","Math.max(0, array.length - n)","array.length - n"],["empty","void 0","null"],["zero","n == null","!n"],["negative","array.length - n","array.length - Math.abs(n)"],["mutation","return rest(array,", "return array.splice("]]
