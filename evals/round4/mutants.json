@@ -1,0 +1,14 @@
+[
+["default","size = 1;","size = 2;"],
+["iteratee","guard ? isIterateeCall(array, size, guard) : size === undefined","size === undefined"],
+["fraction","toInteger(size)","Math.ceil(Number(size) || 0)"],
+["numericString","toInteger(size)","typeof size == 'string' ? 0 : toInteger(size)"],
+["negative","toInteger(size)","Math.abs(toInteger(size))"],
+["zero","toInteger(size)","size === 0 ? 1 : toInteger(size)"],
+["nullInput","array == null ? 0 : array.length","array.length"],
+["tail","while (index < length)","while (index + size <= length)"],
+["mutate","return result;","if (Array.isArray(array)) array.length = 0; return result;"],
+["oversize","if (!length || size < 1)","if (!length || size < 1 || size > length)"],
+["empty","return [];","return length ? [] : [[]];"],
+["nullSize","toInteger(size)","size === null ? 1 : toInteger(size)"]
+]

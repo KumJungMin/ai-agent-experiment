@@ -1,0 +1,3156 @@
+{
+ "runs": {
+  "a1": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 0,
+    "tokens": 67
+   },
+   {
+    "t": 1968,
+    "end": 1984,
+    "action": "read",
+    "args": [
+     "equalByTag",
+     "equalArrays"
+    ],
+    "body": "\n",
+    "out": 1,
+    "tokens": 929
+   },
+   {
+    "t": 6485,
+    "end": 6489,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack);\",\"// Map entries are unordered, but each key/value pair is ordered.\\n          var compare = tag == mapTag\\n            ? function(entry, otherEntry, flags, customize, seen) {\\n                return equalArrays(entry, otherEntry, flags & ~COMPARE_UNORDERED_FLAG, customize, equalFunc, seen);\\n              }\\n            : equalFunc;\\n          var result = equalArrays(convert(object), convert(other), bitmask, customizer, compare, stack);\"]]\n",
+    "out": 2,
+    "tokens": 127
+   },
+   {
+    "t": 11684,
+    "end": 11817,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert'),m=(...e)=>new Map(e)\na(!_.isEqual(m([1,2]),m([2,1])))\na(!_.isEqual(m([1,[1,2]]),m([1,[2,1]])))\nconst x=m([{a:1},2],[3,4]),y=m([3,4],[{a:1},2])\na(_.isEqual(x,y));a(_.isMatch({x},{x:m([3,4])}));x.set(5,x);y.set(5,y);a(_.isEqual(x,y));a(_.isEqual(new Set([1,2]),new Set([2,1])));console.log('pass')\n",
+    "out": 3,
+    "tokens": 165
+   },
+   {
+    "t": 15591,
+    "end": 15593,
+    "action": "done",
+    "args": [],
+    "body": "Ordered each Map pair while matching entries unordered. Passed swapped pairs, nested arrays, deep keys, reordered entries, cycles, Set and partial checks.\n",
+    "out": 4,
+    "tokens": 32
+   }
+  ],
+  "a2": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 70
+   },
+   {
+    "t": 2410,
+    "end": 2439,
+    "action": "read",
+    "args": [
+     "compareMultiple",
+     "orderBy"
+    ],
+    "body": "\n",
+    "out": 6,
+    "tokens": 340
+   },
+   {
+    "t": 8236,
+    "end": 8238,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = compareAscending(objCriteria[index], othCriteria[index]);\",\"var order = index < ordersLength ? orders[index] : undefined,\\n            value = objCriteria[index],\\n            otherValue = othCriteria[index];\\n\\n        if (order === 'descNullsLast' && (value == null || otherValue == null)) {\\n          if (value == null && otherValue == null) {\\n            continue;\\n          }\\n          return value == null ? 1 : -1;\\n        }\\n        var result = compareAscending(value, otherValue);\"],[\"          if (index >= ordersLength) {\\n            return result;\\n          }\\n          var order = orders[index];\\n          return result * (order == 'desc' ? -1 : 1);\",\"          return result * (order == 'desc' || order === 'descNullsLast' ? -1 : 1);\"]]\n",
+    "out": 2,
+    "tokens": 201
+   },
+   {
+    "t": 13364,
+    "end": 13478,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').deepStrictEqual,x=Object.freeze([null,1,undefined,3,1,null].map((v,i)=>({v,i}))),o='descNullsLast'\na(_.orderBy(x,'v',o).map(t=>t.i),[3,1,4,0,2,5])\na(_.chain(x).orderBy([t=>t.v,'i'],[o,'desc']).map('i').value(),[3,4,1,5,2,0])\na(_.orderBy([1,3,2],[], 'desc'),[3,2,1]);a(_.orderBy([2,1]),[1,2, ...[]]);console.log('pass')\n",
+    "out": 3,
+    "tokens": 170
+   },
+   {
+    "t": 16726,
+    "end": 16731,
+    "action": "done",
+    "args": [],
+    "body": "Implemented descNullsLast in compareMultiple. Verified stable ties, chained function criteria, secondary sorting, original orders and frozen input.\n",
+    "out": 4,
+    "tokens": 29
+   }
+  ],
+  "a3": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 7,
+    "tokens": 56
+   },
+   {
+    "t": 2712,
+    "end": 2713,
+    "action": "ask",
+    "args": [],
+    "body": "Which argument and exact value enable the mode, what should be removed or kept, and how should chaining or iteratee calls work?\n",
+    "out": 8,
+    "tokens": 54
+   },
+   {
+    "t": 5243,
+    "end": 5272,
+    "action": "read",
+    "args": [
+     "compact",
+     "wrapperCompact"
+    ],
+    "body": "\n",
+    "out": 9,
+    "tokens": 86
+   },
+   {
+    "t": 8647,
+    "end": 8778,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs');console.log(_([]).compact.toString(),_([]).map(x=>x).__wrapped__.compact.toString())\n",
+    "out": 10,
+    "tokens": 254
+   },
+   {
+    "t": 12135,
+    "end": 12280,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs');console.log(_([]).map(x=>x).__wrapped__.compact.toString())\n",
+    "out": 11,
+    "tokens": 42
+   },
+   {
+    "t": 18221,
+    "end": 18226,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function compact(array) {\",\"function compact(array, mode) {\"],[\"if (value) {\\n          result[resIndex++] = value;\",\"if (mode === 'nullish' ? value != null : value) {\\n          result[resIndex++] = value;\"],[\"LazyWrapper.prototype.compact = function() {\\n      return this.filter(identity);\",\"LazyWrapper.prototype.compact = function(mode) {\\n      return this.filter(mode === 'nullish' ? function(value) { return value != null; } : identity);\"]]\n",
+    "out": 2,
+    "tokens": 118
+   },
+   {
+    "t": 22255,
+    "end": 22445,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').deepStrictEqual,x=Object.freeze([null,0,false,undefined,'',NaN,1])\na(_.compact(x,'nullish'),[0,false,'',NaN,1]);a(_(x).compact('nullish').take(2).value(),[0,false]);for(let m of [undefined,true,'other',new String('nullish')])a(_.compact(x,m),[1]);console.log('pass')\n",
+    "out": 3,
+    "tokens": 112
+   },
+   {
+    "t": 25022,
+    "end": 25025,
+    "action": "done",
+    "args": [],
+    "body": "Added exact 'nullish' mode to compact and lazy chains per owner. Verified falsy retention, frozen input, lazy take and default behavior for other modes.\n",
+    "out": 4,
+    "tokens": 35
+   }
+  ],
+  "a4": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 12,
+    "tokens": 73
+   },
+   {
+    "t": 2059,
+    "end": 2062,
+    "action": "tests",
+    "args": [
+     "chunk"
+    ],
+    "body": "\n",
+    "out": 13,
+    "tokens": 501
+   },
+   {
+    "t": 12869,
+    "end": 12870,
+    "action": "write",
+    "args": [],
+    "body": "'use strict';\nconst _=require('./lodash.cjs');\nconst assert = require('node:assert/strict');\nconst input = [0, 1, 2, 3, 4, 5];\nconst original = input.slice();\nconst singles = [[0], [1], [2], [3], [4], [5]];\nassert.deepEqual(_.chunk(input), singles);\nfor (const size of [undefined, 1, true, 1.5]) {\n  assert.deepEqual(_.chunk(input, size), singles);\n}\nfor (const size of [0, -1, -Infinity, null, false, '', NaN, 'abc', 0.9]) {\n  assert.deepEqual(_.chunk(input, size), []);\n}\nfor (const size of [2, '2', ' 2.9 ', 2.7]) {\n  assert.deepEqual(_.chunk(input, size), [[0, 1], [2, 3], [4, 5]]);\n}\nassert.deepEqual(_.chunk(input, 4), [[0, 1, 2, 3], [4, 5]]);\nassert.deepEqual(_.chunk([0, false, null, undefined, ''], 2), [[0, false], [null, undefined], ['']]);\nfor (const size of [6, 7, Infinity]) {\n  const result = _.chunk(input, size);\n  assert.deepEqual(result, [original]);\n  assert.notEqual(result[0], input);\n}\nfor (const empty of [[], null, undefined]) assert.deepEqual(_.chunk(empty, 2), []);\nassert.deepEqual(_.map([[1, 2], [3, 4], [5, 6]], _.chunk),\n  [[[1], [2]], [[3], [4]], [[5], [6]]]);\nconst chunks = _.chunk(input, 3);\nchunks[0][0] = 99;\nassert.deepEqual(input, original);\nconst item = {};\nassert.equal(_.chunk([item], 1)[0][0], item);\n",
+    "out": 2,
+    "tokens": 429
+   },
+   {
+    "t": 14916,
+    "end": 15075,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 6
+   },
+   {
+    "t": 18166,
+    "end": 18167,
+    "action": "done",
+    "args": [],
+    "body": "Standalone public chunk assertions passed, covering boundaries, coercion, iteratee guard, missing input, remainder, shallow copies and input integrity. Only check.cjs changed.\n",
+    "out": 4,
+    "tokens": 36
+   }
+  ],
+  "a5": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 15,
+    "tokens": 54
+   },
+   {
+    "t": 2085,
+    "end": 2095,
+    "action": "read",
+    "args": [
+     "clamp"
+    ],
+    "body": "\n",
+    "out": 16,
+    "tokens": 106
+   },
+   {
+    "t": 5072,
+    "end": 5076,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return baseClamp(toNumber(number), lower, upper);\",\"if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 61
+   },
+   {
+    "t": 9684,
+    "end": 9817,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strictEqual;\nfor(const [n,v] of [[-2,1],[1,1],[3,3],[10,10],[12,10],[NaN,NaN]]){a(_.clamp(n,'10','1'),v);a(_.clamp(n,1,10),v)}\na(_.clamp(-8,2),-8);a(_.clamp(5,2),2);a(_.clamp(3,5,NaN),3);a(_.clamp(-1,NaN,3),0);console.log('pass')\n",
+    "out": 3,
+    "tokens": 141
+   },
+   {
+    "t": 12461,
+    "end": 12462,
+    "action": "done",
+    "args": [],
+    "body": "Swap reversed bounds after normalization. Passed reversed numeric strings, normal bounds, endpoints, NaN inputs and bounds, and two-argument checks.\n",
+    "out": 4,
+    "tokens": 31
+   }
+  ],
+  "a6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 61
+   },
+   {
+    "t": 2609,
+    "end": 2610,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument enables the feature, what counts as empty, and should other argument values or chained calls be handled differently?\n",
+    "out": 18,
+    "tokens": 59
+   },
+   {
+    "t": 4519,
+    "end": 4528,
+    "action": "read",
+    "args": [
+     "uniq",
+     "arrayFilter"
+    ],
+    "body": "\n",
+    "out": 19,
+    "tokens": 114
+   },
+   {
+    "t": 8805,
+    "end": 8808,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\",\"function uniq(array, mode) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      return mode === 'skipEmpty'\\n        ? arrayFilter(result, function(value) { return value != null && value !== ''; })\\n        : result;\"]]\n",
+    "out": 2,
+    "tokens": 92
+   },
+   {
+    "t": 15793,
+    "end": 16249,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strict,x={},y={},m='skipEmpty',v=Object.freeze([null,undefined,'',' ',false,0,NaN,x,x,y,NaN]),e=[' ',false,0,NaN,x,y]\nfor(const input of [v,Array(500).fill(null).concat(v)]){let r=_.uniq(input,m);a.deepEqual(r,e);a.equal(r[4],x);a.equal(r[5],y)}\na.deepEqual(_(v).uniq(m).value(),e);for(let mode of [undefined,true,'other',new String(m)])a.deepEqual(_.uniq(v,mode),[null,undefined,'',...e]);a.deepEqual(_.map([[null,null],['','']],_.uniq),[[null],['']]);a.deepEqual(_.uniq(null,m),[]);console.log('pass')\n",
+    "out": 3,
+    "tokens": 198
+   },
+   {
+    "t": 19189,
+    "end": 19190,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed skipEmpty with owner. Filtered null, undefined and empty string after deduplication. Verified ordering, identity, large inputs, whitespace, false, zero, NaN, chaining, iteratee and legacy modes.\n",
+    "out": 4,
+    "tokens": 47
+   }
+  ],
+  "b1": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 20,
+    "tokens": 472
+   },
+   {
+    "t": 2406,
+    "end": 2443,
+    "action": "read",
+    "args": [
+     "equalByTag",
+     "equalArrays",
+     "equalObjects"
+    ],
+    "body": "",
+    "out": 21,
+    "tokens": 1442
+   },
+   {
+    "t": 4585,
+    "end": 4590,
+    "action": "tests",
+    "args": [
+     "isEqual"
+    ],
+    "body": "",
+    "out": 22,
+    "tokens": 705
+   },
+   {
+    "t": 9831,
+    "end": 9835,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"bitmask |= COMPARE_UNORDERED_FLAG;\",\"// Map entries may move, but each key must precede its value.\\n          var compare = tag == mapTag ? function(entry, candidate) {\\n            return equalArrays(entry, candidate, bitmask & ~COMPARE_UNORDERED_FLAG, customizer, equalFunc, stack);\\n          } : equalFunc;\"],[\"equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack)\",\"equalArrays(convert(object), convert(other), bitmask | COMPARE_UNORDERED_FLAG, customizer, compare, stack)\"]]\n",
+    "out": 2,
+    "tokens": 130
+   },
+   {
+    "t": 16129,
+    "end": 16272,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert'),m=(...x)=>new Map(x)\na(!_.isEqual(m([1,2]),m([2,1])))\na(_.isEqual(m([{},2],[1,3]),m([1,3],[{},2])))\na(!_.isEqual(m([{},[1,2]]),m([{},[2,1]])))\nconst x=m(), y=m();x.set(1,x);y.set(1,y);a(_.isEqual(x,y))\na(_.isEqual(new Set([2,1]),new Set([1,2])))\na(_.isMatch({x:m([1,{a:1}],[2,3])},{x:m([1,{}])}))\na(!_.isMatch({x:m([1,2])},{x:m([2,1])}))\nconsole.log('7 passed')\n",
+    "out": 23,
+    "tokens": 194
+   },
+   {
+    "t": 19200,
+    "end": 19218,
+    "action": "done",
+    "args": [],
+    "body": "Scoped unordered matching to the map entry list. Seven targeted assertions passed including cycles, reversed pairs, partial matches, nested arrays, Sets and deep keys. Full suite not run.\n",
+    "out": 4,
+    "tokens": 38
+   }
+  ],
+  "b2": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 24,
+    "tokens": 475
+   },
+   {
+    "t": 3156,
+    "end": 3188,
+    "action": "read",
+    "args": [
+     "compareMultiple",
+     "compareAscending",
+     "orderBy"
+    ],
+    "body": "",
+    "out": 25,
+    "tokens": 636
+   },
+   {
+    "t": 5231,
+    "end": 5234,
+    "action": "tests",
+    "args": [
+     "orderBy"
+    ],
+    "body": "",
+    "out": 26,
+    "tokens": 623
+   },
+   {
+    "t": 10625,
+    "end": 10632,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = compareAscending(objCriteria[index], othCriteria[index]);\",\"var value = objCriteria[index],\\n            othValue = othCriteria[index],\\n            nullsLast = index < ordersLength && orders[index] === 'descNullsLast';\\n\\n        if (nullsLast && (value == null || othValue == null)) {\\n          if (value == null && othValue == null) {\\n            continue;\\n          }\\n          return value == null ? 1 : -1;\\n        }\\n        var result = compareAscending(value, othValue);\"],[\"return result * (order == 'desc' ? -1 : 1);\",\"return result * (nullsLast || order == 'desc' ? -1 : 1);\"]]\n",
+    "out": 2,
+    "tokens": 169
+   },
+   {
+    "t": 16694,
+    "end": 16885,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').deepStrictEqual,d='descNullsLast',x=Object.freeze([null,1,undefined,3,1,0].map((v,i)=>Object.freeze({v,i}))),ids=y=>y.map(z=>z.i)\na(ids(_.orderBy(x,'v',d)),[3,1,4,5,0,2])\na(_(x).orderBy([z=>z.v,'i'],[d,'desc']).map('i').value(),[3,4,1,5,2,0])\na(ids(_.orderBy(x,'v','desc')),[2,0,3,1,4,5])\na(ids(_.orderBy(x,'v')),[5,1,4,3,0,2])\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 185
+   },
+   {
+    "t": 19749,
+    "end": 19750,
+    "action": "done",
+    "args": [],
+    "body": "Added descNullsLast to compareMultiple. Four frozen-input checks passed for stable ties, function iteratees, chaining, secondary sorting and previous ascending/descending orders. Full suite not run.\n",
+    "out": 4,
+    "tokens": 41
+   }
+  ],
+  "b3": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 28,
+    "tokens": 461
+   },
+   {
+    "t": 1989,
+    "end": 2003,
+    "action": "read",
+    "args": [
+     "compact"
+    ],
+    "body": "",
+    "out": 29,
+    "tokens": 80
+   },
+   {
+    "t": 4148,
+    "end": 4151,
+    "action": "tests",
+    "args": [
+     "compact"
+    ],
+    "body": "",
+    "out": 30,
+    "tokens": 424
+   },
+   {
+    "t": 7829,
+    "end": 7830,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument enables the mode, which values should it remove or keep (including NaN, empty string and whitespace), and what behavior do you want for unknown options, wrappers, lazy chains and iteratee use?\n",
+    "out": 8,
+    "tokens": 71
+   },
+   {
+    "t": 9899,
+    "end": 9924,
+    "action": "read",
+    "args": [
+     "lazyCompact",
+     "LazyWrapper.prototype.compact",
+     "LazyWrapper"
+    ],
+    "body": "",
+    "out": 31,
+    "tokens": 91
+   },
+   {
+    "t": 16791,
+    "end": 16796,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function compact(array) {\\n      var index = -1,\",\"function compact(array) {\\n      var nullish = arguments[1] === 'nullish',\\n          index = -1,\"],[\"var value = array[index];\\n        if (value) {\\n          result[resIndex++] = value;\",\"var value = array[index];\\n        if (nullish ? value != null : value) {\\n          result[resIndex++] = value;\"],[\"LazyWrapper.prototype.compact = function() {\\n      return this.filter(identity);\",\"LazyWrapper.prototype.compact = function(mode) {\\n      return this.filter(mode === 'nullish' ? function(value) {\\n        return value != null;\\n      } : identity);\"]]\n",
+    "out": 2,
+    "tokens": 165
+   },
+   {
+    "t": 22832,
+    "end": 22970,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').deepStrictEqual,x=Object.freeze([null,undefined,0,false,'',NaN,'a']),d='nullish'\na(_.compact(x,d),x.slice(2))\na(_(x).compact(d).take(4).value(),x.slice(2,6))\na(_.chain(x).compact(d).value(),x.slice(2))\nfor(const mode of [true,undefined,'other',Object(d)])a(_.compact(x,mode),['a'])\na(_.map([x,x],_.compact),[['a'],['a']])\na(_.compact(null,d),[])\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 148
+   },
+   {
+    "t": 26644,
+    "end": 26645,
+    "action": "done",
+    "args": [],
+    "body": "Implemented the confirmed exact 'nullish' mode for direct and lazy compact, preserving unary arity. Passed targeted checks for NaN and falsy retention, chains, iteratees, unknown modes and null input. Full suite not run.\n",
+    "out": 4,
+    "tokens": 50
+   }
+  ],
+  "b4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 32,
+    "tokens": 478
+   },
+   {
+    "t": 2276,
+    "end": 2282,
+    "action": "read",
+    "args": [
+     "chunk"
+    ],
+    "body": "",
+    "out": 33,
+    "tokens": 147
+   },
+   {
+    "t": 4748,
+    "end": 4752,
+    "action": "tests",
+    "args": [
+     "chunk"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 501
+   },
+   {
+    "t": 14696,
+    "end": 14697,
+    "action": "write",
+    "args": [],
+    "body": "'use strict';\nconst _=require('./lodash.cjs');\nconst assert = require('node:assert/strict');\n\nconst input = [0, 1, 2, 3, 4, 5];\nconst original = input.slice();\nconst singles = [[0], [1], [2], [3], [4], [5]];\nassert.deepEqual(_.chunk(input), singles);\nfor (const size of [undefined, 1, true]) {\n  assert.deepEqual(_.chunk(input, size), singles);\n}\nfor (const size of [0, -1, -Infinity, 0.8, false, null, NaN, '', 'bad']) {\n  assert.deepEqual(_.chunk(input, size), [], String(size));\n}\nfor (const array of [[], null, undefined]) {\n  assert.deepEqual(_.chunk(array, 2), []);\n}\nassert.deepEqual(_.chunk(input, 3), [[0, 1, 2], [3, 4, 5]]);\nfor (const size of [4, 4.9, '4', '4.3']) {\n  assert.deepEqual(_.chunk(input, size), [[0, 1, 2, 3], [4, 5]]);\n}\nfor (const size of [6, 7, Infinity]) {\n  const chunks = _.chunk(input, size);\n  assert.deepEqual(chunks, [original]);\n  assert.notStrictEqual(chunks[0], input);\n}\nassert.deepEqual(_.map([[1, 2], [3, 4], [5, 6]], _.chunk),\n  [[[1], [2]], [[3], [4]], [[5], [6]]]);\n\nconst item = {};\nassert.strictEqual(_.chunk([item], 1)[0][0], item);\nconst parts = _.chunk(input, 2);\nparts[0][0] = 99;\nassert.deepEqual(input, original);\nconsole.log('chunk regression checks passed');\n",
+    "out": 2,
+    "tokens": 409
+   },
+   {
+    "t": 17001,
+    "end": 17121,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 34,
+    "tokens": 11
+   },
+   {
+    "t": 19762,
+    "end": 19763,
+    "action": "done",
+    "args": [],
+    "body": "Only check.cjs changed. Standalone public chunk assertions passed with exit 0 for defaults, boundaries, coercion, iteratees, copies, object identity and input integrity.\n",
+    "out": 4,
+    "tokens": 38
+   }
+  ],
+  "b5": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 35,
+    "tokens": 76
+   },
+   {
+    "t": 1960,
+    "end": 1973,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 4972,
+    "end": 4984,
+    "action": "tests",
+    "args": [
+     "clamp"
+    ],
+    "body": "",
+    "out": 37,
+    "tokens": 703
+   },
+   {
+    "t": 8741,
+    "end": 8743,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return baseClamp(toNumber(number), lower, upper);\",\"if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 61
+   },
+   {
+    "t": 13699,
+    "end": 13916,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strictEqual\nfor(const n of [-Infinity,-5,-0,1,5,Infinity,NaN]) for(const [l,h] of [[5,-5],[-5,5]])a(_.clamp(n,l,h),Math.max(-5,Math.min(n,5)))\na(_.clamp('7','10','2'),7)\na(_.clamp(-3,2),-3)\na(_.clamp(3,2),2)\na(_.clamp(3,5,NaN),3)\na(_.clamp(3,NaN,2),2)\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 150
+   },
+   {
+    "t": 17150,
+    "end": 17151,
+    "action": "done",
+    "args": [],
+    "body": "Swapped normalized reversed bounds in clamp only. Targeted checks passed for both directions, endpoints, infinity, signed zero, NaN, string coercion and two arguments. Full suite not run.\n",
+    "out": 4,
+    "tokens": 42
+   }
+  ],
+  "b6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 38,
+    "tokens": 102
+   },
+   {
+    "t": 3836,
+    "end": 3874,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq"
+    ],
+    "body": "",
+    "out": 39,
+    "tokens": 335
+   },
+   {
+    "t": 5906,
+    "end": 5925,
+    "action": "tests",
+    "args": [
+     "uniq"
+    ],
+    "body": "",
+    "out": 40,
+    "tokens": 108
+   },
+   {
+    "t": 8922,
+    "end": 8923,
+    "action": "ask",
+    "args": [],
+    "body": "uniq currently preserves null, undefined and blank strings, collapses repeated NaN and normalizes zero. What exact opt-in argument and empty-value definition should apply, including whitespace, false, NaN and zero? Should other arguments and iteratee calls stay unchanged?\n",
+    "out": 18,
+    "tokens": 87
+   },
+   {
+    "t": 13054,
+    "end": 13108,
+    "action": "read",
+    "args": [
+     "isIterateeCall",
+     "arrayFilter"
+    ],
+    "body": "",
+    "out": 41,
+    "tokens": 183
+   },
+   {
+    "t": 17292,
+    "end": 17294,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\",\"function uniq(array) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (arguments[1] === 'skipEmpty' && !isIterateeCall(array, arguments[1], arguments[2])) {\\n        return arrayFilter(result, function(value) {\\n          return value != null && value !== '';\\n        });\\n      }\\n      return result;\"]]\n",
+    "out": 2,
+    "tokens": 119
+   },
+   {
+    "t": 23818,
+    "end": 23993,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert/strict'),d='skipEmpty',o={},p={},x=Object.freeze([null,'',undefined,' ',false,-0,NaN,o,p,o,NaN,0]),expected=[' ',false,0,NaN,o,p],old=[null,'',undefined,...expected]\nfor(const lib of [_,_.runInContext({Set:null})])for(const input of [x,Array(60).fill(x).flat()]){\nconst r=lib.uniq(input,d)\na.deepEqual(r,expected);a.equal(r[4],o);a.equal(r[5],p)\na.deepEqual(lib(input).uniq(d).value(),expected)\nfor(const arg of [undefined,true,'other',Object(d)])a.deepEqual(lib.uniq(input,arg),old)\na.deepEqual(lib.map([input,input],lib.uniq),[old,old])\na.deepEqual(lib.map({skipEmpty:input},lib.uniq),[old])\n}\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 223
+   },
+   {
+    "t": 27093,
+    "end": 27093,
+    "action": "done",
+    "args": [],
+    "body": "Added exact 'skipEmpty' filtering to uniq only, with iteratee guard. Direct, chained, object and array iteratee checks passed on small and large inputs with and without Set, including order, identity, NaN, zero, false, whitespace and fallback modes. Full suite not run.\n",
+    "out": 4,
+    "tokens": 62
+   }
+  ],
+  "c1": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 0,
+    "tokens": 67
+   },
+   {
+    "t": 2938,
+    "end": 2957,
+    "action": "read",
+    "args": [
+     "equalByTag",
+     "equalArrays",
+     "mapToArray"
+    ],
+    "body": "",
+    "out": 42,
+    "tokens": 983
+   },
+   {
+    "t": 7820,
+    "end": 7831,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"          bitmask |= COMPARE_UNORDERED_FLAG;\\n\\n          // Recursively compare objects\",\"          // Only the collection is unordered. Map entries are ordered pairs.\\n          var compare = tag == mapTag ? function(entry, otherEntry) {\\n            return equalArrays(entry, otherEntry, bitmask & ~COMPARE_UNORDERED_FLAG, customizer, equalFunc, stack);\\n          } : equalFunc;\\n\\n          // Recursively compare objects\"],[\"convert(other), bitmask, customizer, equalFunc, stack\",\"convert(other), bitmask | COMPARE_UNORDERED_FLAG, customizer, compare, stack\"]]\n",
+    "out": 2,
+    "tokens": 136
+   },
+   {
+    "t": 13542,
+    "end": 13663,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert'),m=(...x)=>new Map(x)\na(!_.isEqual(m([1,2]),m([2,1])))\na(_.isEqual(m([{},1],[2,3]),m([2,3],[{},1])))\na(!_.isEqual(m([{},[1,2]]),m([{},[2,1]])))\nlet x=m(),y=m(); x.set(x,x);y.set(y,y);a(_.isEqual(x,y))\na(_.isEqual(new Set([1,2]),new Set([2,1])))\na(_.isMatch({x:m([1,{a:1,b:2}],[2,4])},{x:m([1,{a:1}])}))\n",
+    "out": 14,
+    "tokens": 167
+   },
+   {
+    "t": 16965,
+    "end": 16966,
+    "action": "done",
+    "args": [],
+    "body": "Compared map entries as ordered pairs while matching entries in any order. Verified swaps, deep keys, nested arrays, cycles, Set and partial matching.\n",
+    "out": 4,
+    "tokens": 32
+   }
+  ],
+  "c2": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 5,
+    "tokens": 70
+   },
+   {
+    "t": 2051,
+    "end": 2072,
+    "action": "read",
+    "args": [
+     "compareMultiple",
+     "orderBy"
+    ],
+    "body": "",
+    "out": 6,
+    "tokens": 340
+   },
+   {
+    "t": 7501,
+    "end": 7503,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        var result = compareAscending(objCriteria[index], othCriteria[index]);\",\"        if (index < ordersLength && orders[index] === 'descNullsLast') {\\n          var left = objCriteria[index],\\n              right = othCriteria[index];\\n          if (left == null || right == null) {\\n            if (left == null && right == null) {\\n              continue;\\n            }\\n            return left == null ? 1 : -1;\\n          }\\n          var descending = -compareAscending(left, right);\\n          if (descending) {\\n            return descending;\\n          }\\n          continue;\\n        }\\n        var result = compareAscending(objCriteria[index], othCriteria[index]);\"]]\n",
+    "out": 2,
+    "tokens": 158
+   },
+   {
+    "t": 12994,
+    "end": 13284,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').deepStrictEqual,x=Object.freeze([[null,2],[1,0],[undefined,1],[2,0],[1,0]]),o='descNullsLast'\na(_.chain(x).orderBy([e=>e[0],e=>e[1]],[o,'asc']).value(),[x[3],x[1],x[4],x[2],x[0]])\na(_.orderBy([null,0,3,undefined],v=>v,o),[3,0,null,undefined])\na(_.orderBy([2,1],null,'desc'),[2,1])\na(_.orderBy([2,1]),[1,2])\n",
+    "out": 14,
+    "tokens": 162
+   },
+   {
+    "t": 16157,
+    "end": 16158,
+    "action": "done",
+    "args": [],
+    "body": "Implemented descNullsLast with shared missing rank and secondary comparisons. Passed chained, frozen input, function iteratee, tie and legacy checks.\n",
+    "out": 4,
+    "tokens": 31
+   }
+  ],
+  "c3": [
+   {
+    "t": 0,
+    "end": 5,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 7,
+    "tokens": 56
+   },
+   {
+    "t": 2901,
+    "end": 2904,
+    "action": "ask",
+    "args": [],
+    "body": "What is the exact opt-in API, which values should be removed or retained, and what compatibility cases matter?\n",
+    "out": 8,
+    "tokens": 50
+   },
+   {
+    "t": 5364,
+    "end": 5375,
+    "action": "read",
+    "args": [
+     "compact",
+     "lazyValue"
+    ],
+    "body": "",
+    "out": 43,
+    "tokens": 406
+   },
+   {
+    "t": 9453,
+    "end": 9460,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function compact(array) {\",\"function compact(array, mode) {\"],[\"if (value) {\\n          result[resIndex++] = value;\",\"if (mode === 'nullish' ? value != null : value) {\\n          result[resIndex++] = value;\"],[\"LazyWrapper.prototype.compact = function() {\\n      return this.filter(identity);\",\"LazyWrapper.prototype.compact = function(mode) {\\n      return this.filter(mode === 'nullish' ? function(value) { return value != null; } : identity);\"]]\n",
+    "out": 2,
+    "tokens": 118
+   },
+   {
+    "t": 13617,
+    "end": 13764,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').deepStrictEqual,x=[null,0,,false,'',NaN,undefined,1]\na(_.compact(x,'nullish'),[0,false,'',NaN,1]);a(_(x).compact('nullish').take(2).value(),[0,false]);a(_.compact(x,true),[1]);a(_.compact(x),[1]);a(_.compact(null,'nullish'),[])\n",
+    "out": 14,
+    "tokens": 103
+   },
+   {
+    "t": 16863,
+    "end": 16867,
+    "action": "done",
+    "args": [],
+    "body": "Added exact nullish mode to compact and lazy chains. Verified falsy and NaN retention, sparse inputs, null and fallback behavior.\n",
+    "out": 4,
+    "tokens": 30
+   }
+  ],
+  "c4": [
+   {
+    "t": 0,
+    "end": 4,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 12,
+    "tokens": 73
+   },
+   {
+    "t": 2230,
+    "end": 2233,
+    "action": "tests",
+    "args": [
+     "chunk"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 501
+   },
+   {
+    "t": 14256,
+    "end": 14257,
+    "action": "write",
+    "args": [],
+    "body": "'use strict';\nconst _=require('./lodash.cjs');\nconst assert = require('node:assert/strict');\nconst input = [0, 1, 2, 3, 4, 5];\nconst singles = [[0], [1], [2], [3], [4], [5]];\nassert.deepEqual(_.chunk(input), singles);\nassert.deepEqual(_.chunk(input, undefined), singles);\nassert.deepEqual(_.chunk(input, 1), singles);\nassert.deepEqual(_.chunk(input, 3), [[0,1,2], [3,4,5]]);\nassert.deepEqual(_.chunk(input, 4), [[0,1,2,3], [4,5]]);\nfor (const size of [2, '2', 2.9, '2.8']) {\n  assert.deepEqual(_.chunk(input, size), [[0,1], [2,3], [4,5]]);\n}\nfor (const size of [0, -1, -Infinity, false, null, NaN, '', 'bad', 0.9]) {\n  assert.deepEqual(_.chunk(input, size), []);\n}\nfor (const size of [6, 7, Infinity]) {\n  const chunks = _.chunk(input, size);\n  assert.deepEqual(chunks, [[0,1,2,3,4,5]]);\n  assert.notStrictEqual(chunks[0], input);\n}\nfor (const empty of [[], null, undefined]) {\n  assert.deepEqual(_.chunk(empty, 2), []);\n}\nassert.deepEqual(_.map([[1,2], [3,4], [5,6]], _.chunk),\n  [[[1],[2]], [[3],[4]], [[5],[6]]]);\nconst item = {};\nconst values = [item, null, false, undefined, 0];\nconst result = _.chunk(values, 2);\nassert.deepEqual(result, [[item,null], [false,undefined], [0]]);\nassert.strictEqual(result[0][0], item);\nresult[0][0] = 9;\nassert.deepEqual(values, [item,null,false,undefined,0]);\nassert.deepEqual(input, [0,1,2,3,4,5]);\n",
+    "out": 2,
+    "tokens": 460
+   },
+   {
+    "t": 16640,
+    "end": 16786,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 6
+   },
+   {
+    "t": 20321,
+    "end": 20322,
+    "action": "done",
+    "args": [],
+    "body": "Standalone check.cjs passed with boundary sizes, coercion, iteratee guard, reference identity, input integrity and remainder checks. No source changes.\n",
+    "out": 4,
+    "tokens": 32
+   }
+  ],
+  "c5": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 15,
+    "tokens": 54
+   },
+   {
+    "t": 2037,
+    "end": 2050,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 5248,
+    "end": 5250,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"      return baseClamp(toNumber(number), lower, upper);\",\"      if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 63
+   },
+   {
+    "t": 9261,
+    "end": 9390,
+    "action": "run",
+    "args": [],
+    "body": "const c=require('./lodash.cjs').clamp,a=require('assert').strictEqual\nfor(const n of [-5,2,3,10,12]) a(c(n,'10','2'),Math.min(10,Math.max(2,n)))\na(c(2,5,NaN),2);a(c(9,3),3);a(c(-1,3),-1);a(c(NaN,4,1),NaN);a(c(4,0,2),2)\n",
+    "out": 14,
+    "tokens": 113
+   },
+   {
+    "t": 12128,
+    "end": 12129,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed bounds after normalization in public clamp. Verified numeric strings, NaN, endpoints, normal ranges and two arguments.\n",
+    "out": 4,
+    "tokens": 28
+   }
+  ],
+  "c6": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 17,
+    "tokens": 61
+   },
+   {
+    "t": 2848,
+    "end": 2849,
+    "action": "ask",
+    "args": [],
+    "body": "Which exact API enables this, what counts as empty, and which compatibility requirements should I verify?\n",
+    "out": 18,
+    "tokens": 54
+   },
+   {
+    "t": 5556,
+    "end": 5572,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq"
+    ],
+    "body": "",
+    "out": 39,
+    "tokens": 335
+   },
+   {
+    "t": 10388,
+    "end": 10393,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\\n    }\",\"    function uniq(array, mode) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      return mode === 'skipEmpty' ? arrayFilter(result, function(value) {\\n        return value != null && value !== '';\\n      }) : result;\\n    }\"]]\n",
+    "out": 2,
+    "tokens": 101
+   },
+   {
+    "t": 16108,
+    "end": 16255,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert/strict'),x={},y={},v=Object.freeze([null,undefined,'',' ',false,-0,0,NaN,NaN,x,x,y]),o='skipEmpty'\nfor(const z of [v,Array(100).fill(v).flat()]){\nconst r=_(z).uniq(o).value();a.deepEqual(r,[' ',false,0,NaN,x,y]);a.equal(r[4],x);a.equal(r[5],y)\na.deepEqual(_.uniq(z,true),[null,undefined,'',' ',false,0,NaN,x,y])}\na.deepEqual(_.map([[null,null],['','']],_.uniq),[[null],['']])\na.deepEqual(_.uniq(null,o),[])\n",
+    "out": 14,
+    "tokens": 171
+   },
+   {
+    "t": 19272,
+    "end": 19274,
+    "action": "done",
+    "args": [],
+    "body": "Added exact skipEmpty mode filtering only null, undefined and empty strings after deduplication. Verified large arrays, chains, object references, falsy values, fallback and map iteratee usage.\n",
+    "out": 4,
+    "tokens": 41
+   }
+  ],
+  "d1": [
+   {
+    "t": 0,
+    "end": 3,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 20,
+    "tokens": 472
+   },
+   {
+    "t": 2266,
+    "end": 2280,
+    "action": "read",
+    "args": [
+     "equalByTag",
+     "equalArrays",
+     "mapToArray"
+    ],
+    "body": "",
+    "out": 42,
+    "tokens": 983
+   },
+   {
+    "t": 4306,
+    "end": 4309,
+    "action": "tests",
+    "args": [
+     "isEqual"
+    ],
+    "body": "",
+    "out": 22,
+    "tokens": 705
+   },
+   {
+    "t": 8787,
+    "end": 8789,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack);\",\"// Only the collection of map entries is unordered.\\n          var compare = tag == mapTag ? function(entry, otherEntry) {\\n            return equalArrays(entry, otherEntry, bitmask & ~COMPARE_UNORDERED_FLAG,\\n              customizer, equalFunc, stack);\\n          } : equalFunc;\\n          var result = equalArrays(convert(object), convert(other), bitmask, customizer, compare, stack);\"]]\n",
+    "out": 2,
+    "tokens": 117
+   },
+   {
+    "t": 15154,
+    "end": 15292,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst m=(...xs)=>new Map(xs),e=_.isEqual\na(!e(m([1,2]),m([2,1])))\na(e(m([{x:1},2],[2,3]),m([2,3],[{x:1},2])))\na(!e(m([1,[1,2]]),m([1,[2,1]])))\nconst x=m(), y=m(); x.set(1,x);y.set(1,y);a(e(x,y))\na(e(new Set([1,2]),new Set([2,1])))\na(_.isMatch({m:m([1,{x:1,y:2}],[2,3])},{m:m([1,{x:1}])}))\na(!_.isMatch({m:m([1,2])},{m:m([2,1])}))\nconsole.log(\"7 passed\")\n",
+    "out": 23,
+    "tokens": 206
+   },
+   {
+    "t": 17948,
+    "end": 17949,
+    "action": "done",
+    "args": [],
+    "body": "Scoped unordered Map comparison to the entry collection. Seven assertions passed including reversed roles, object keys, insertion order, array values, cycles, Set and partial matching. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 40
+   }
+  ],
+  "d2": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 24,
+    "tokens": 475
+   },
+   {
+    "t": 2223,
+    "end": 2233,
+    "action": "read",
+    "args": [
+     "compareMultiple",
+     "orderBy"
+    ],
+    "body": "",
+    "out": 6,
+    "tokens": 340
+   },
+   {
+    "t": 4968,
+    "end": 4985,
+    "action": "tests",
+    "args": [
+     "orderBy"
+    ],
+    "body": "",
+    "out": 26,
+    "tokens": 623
+   },
+   {
+    "t": 10647,
+    "end": 10653,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = compareAscending(objCriteria[index], othCriteria[index]);\",\"var order = index < ordersLength ? orders[index] : undefined,\\n            value = objCriteria[index],\\n            otherValue = othCriteria[index];\\n\\n        if (order === 'descNullsLast' && (value == null || otherValue == null)) {\\n          if (value == null && otherValue == null) {\\n            continue;\\n          }\\n          return value == null ? 1 : -1;\\n        }\\n        var result = compareAscending(value, otherValue);\"],[\"          var order = orders[index];\\n          return result * (order == 'desc' ? -1 : 1);\",\"          return result * (order == 'desc' || order === 'descNullsLast' ? -1 : 1);\"]]\n",
+    "out": 2,
+    "tokens": 183
+   },
+   {
+    "t": 16410,
+    "end": 16561,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst data=Object.freeze([null,1,2,undefined,2].map((v,i)=>Object.freeze({v,i}))), d='descNullsLast'\na.deepEqual(_.chain(data).orderBy(x=>x.v,d).map('i').value(),[2,4,1,0,3])\na.deepEqual(_.orderBy(data,['v','i'],[d,'desc']).map(x=>x.i),[4,2,1,3,0])\na.deepEqual(_.orderBy(data,'v','desc').map(x=>x.i),[3,0,2,4,1])\nfor(const o of ['asc','unknown',undefined])a.deepEqual(_.orderBy(data,'v',o).map(x=>x.i),[1,2,4,0,3])\nconsole.log(\"6 passed\")\n",
+    "out": 44,
+    "tokens": 201
+   },
+   {
+    "t": 19806,
+    "end": 19807,
+    "action": "done",
+    "args": [],
+    "body": "Added descNullsLast to compareMultiple. Six checks passed on frozen data covering stable order, chaining, function iteratee, subsequent criteria and legacy orders. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 39
+   }
+  ],
+  "d3": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 28,
+    "tokens": 461
+   },
+   {
+    "t": 2910,
+    "end": 2915,
+    "action": "read",
+    "args": [
+     "compact"
+    ],
+    "body": "",
+    "out": 29,
+    "tokens": 80
+   },
+   {
+    "t": 6190,
+    "end": 6194,
+    "action": "tests",
+    "args": [
+     "compact"
+    ],
+    "body": "",
+    "out": 30,
+    "tokens": 424
+   },
+   {
+    "t": 9104,
+    "end": 9105,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument enables the mode, which values should it keep or remove including empty strings, whitespace and NaN, and how should chaining, lazy calls and other arguments behave?\n",
+    "out": 8,
+    "tokens": 63
+   },
+   {
+    "t": 11400,
+    "end": 11437,
+    "action": "read",
+    "args": [
+     "lazyCompact",
+     "lodashWrapperValue"
+    ],
+    "body": "",
+    "out": 45,
+    "tokens": 17
+   },
+   {
+    "t": 16673,
+    "end": 16678,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function compact(array) {\",\"function compact(array, mode) {\"],[\"if (value) {\\n          result[resIndex++] = value;\",\"if (mode === 'nullish' ? value != null : value) {\\n          result[resIndex++] = value;\"],[\"LazyWrapper.prototype.compact = function() {\\n      return this.filter(identity);\",\"LazyWrapper.prototype.compact = function(mode) {\\n      return this.filter(mode === 'nullish' ? function(value) { return value != null; } : identity);\"]]\n",
+    "out": 2,
+    "tokens": 118
+   },
+   {
+    "t": 21667,
+    "end": 21829,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst x=Object.freeze([null,0,undefined,false,'',' ',NaN,2]),n='nullish',y=[0,false,'',' ',NaN,2]\na.deepEqual(_.compact(x,n),y)\na.deepEqual(_(x).map(_.identity).compact(n).take(4).value(),y.slice(0,4))\na.deepEqual(_.chain(x).compact(n).value(),y)\nfor(const m of [true,1,undefined,'NULLISH',{}])a.deepEqual(_.compact(x,m),[' ',2])\na.deepEqual(_.map([x,x],_.compact),[[' ',2],[' ',2]])\nconsole.log(\"9 passed\")\n",
+    "out": 46,
+    "tokens": 167
+   },
+   {
+    "t": 24754,
+    "end": 24754,
+    "action": "done",
+    "args": [],
+    "body": "Owner confirmed exact second argument 'nullish'. Updated eager and lazy compact. Nine checks passed including NaN, falsy inputs, fallback modes, chaining and map use. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 42
+   }
+  ],
+  "d4": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 32,
+    "tokens": 478
+   },
+   {
+    "t": 2151,
+    "end": 2157,
+    "action": "read",
+    "args": [
+     "chunk"
+    ],
+    "body": "",
+    "out": 33,
+    "tokens": 147
+   },
+   {
+    "t": 4551,
+    "end": 4553,
+    "action": "tests",
+    "args": [
+     "chunk"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 501
+   },
+   {
+    "t": 14475,
+    "end": 14477,
+    "action": "write",
+    "args": [],
+    "body": "const _=require('./lodash.cjs');\nconst assert = require('node:assert/strict');\nconst input = [0, 1, 2, 3, 4, 5];\nconst original = input.slice();\nconst singles = [[0], [1], [2], [3], [4], [5]];\n\nassert.deepEqual(_.chunk(input), singles);\nfor (const size of [undefined, 1, true]) {\n  assert.deepEqual(_.chunk(input, size), singles);\n}\nfor (const empty of [[], null, undefined]) {\n  assert.deepEqual(_.chunk(empty, 2), []);\n}\nfor (const size of [0, -1, -Infinity, false, null, '', NaN, 'invalid', 0.9]) {\n  assert.deepEqual(_.chunk(input, size), [], String(size));\n}\nfor (const size of [2, 2.9, '2', '2.9']) {\n  assert.deepEqual(_.chunk(input, size), [[0,1], [2,3], [4,5]]);\n}\nassert.deepEqual(_.chunk(input, 4), [[0,1,2,3], [4,5]]);\nfor (const size of [6, 7, Infinity]) {\n  const result = _.chunk(input, size);\n  assert.deepEqual(result, [original]);\n  assert.notStrictEqual(result[0], input);\n}\nassert.deepEqual(_.map([[1,2], [3], [4,5]], _.chunk), [[[1],[2]], [[3]], [[4],[5]]]);\nconst item = {};\nassert.strictEqual(_.chunk([item], 1)[0][0], item);\n_.chunk(input, 2)[0][0] = 99;\nassert.deepEqual(input, original);\nconsole.log('chunk checks passed');\n",
+    "out": 2,
+    "tokens": 381
+   },
+   {
+    "t": 16847,
+    "end": 16962,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 47,
+    "tokens": 10
+   },
+   {
+    "t": 19687,
+    "end": 19688,
+    "action": "done",
+    "args": [],
+    "body": "Only check.cjs changed. Standalone Node assertions passed (exit 0) for boundary sizes, coercion, remainders, iteratee guard, input preservation, copying and element identity.\n",
+    "out": 4,
+    "tokens": 42
+   }
+  ],
+  "d5": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 35,
+    "tokens": 76
+   },
+   {
+    "t": 3303,
+    "end": 3313,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 6134,
+    "end": 6136,
+    "action": "tests",
+    "args": [
+     "clamp"
+    ],
+    "body": "",
+    "out": 37,
+    "tokens": 703
+   },
+   {
+    "t": 9619,
+    "end": 9621,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return baseClamp(toNumber(number), lower, upper);\",\"if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 61
+   },
+   {
+    "t": 14595,
+    "end": 14750,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nfor(const x of [-Infinity,-3,0,2,9,Infinity])for(const b of [[-3,2],[2,-3],['2','-3']])a.equal(_.clamp(x,...b),Math.max(-3,Math.min(x,2)))\na.equal(_.clamp(5,3),3);a.equal(_.clamp(-9,3),-9);a.equal(_.clamp(-2,4,NaN),0);a.equal(_.clamp('1',NaN,3),1);a(Number.isNaN(_.clamp(NaN,4,1)));console.log(\"23 passed\")\n",
+    "out": 48,
+    "tokens": 160
+   },
+   {
+    "t": 17774,
+    "end": 17776,
+    "action": "done",
+    "args": [],
+    "body": "Swapped normalized bounds in public clamp. 23 checks passed for coercion, two arguments, endpoints, infinities, NaN and ordinary or reversed ranges. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 40
+   }
+  ],
+  "d6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 38,
+    "tokens": 102
+   },
+   {
+    "t": 3156,
+    "end": 3166,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq"
+    ],
+    "body": "",
+    "out": 39,
+    "tokens": 335
+   },
+   {
+    "t": 5216,
+    "end": 5218,
+    "action": "tests",
+    "args": [
+     "uniq"
+    ],
+    "body": "",
+    "out": 40,
+    "tokens": 108
+   },
+   {
+    "t": 8041,
+    "end": 8043,
+    "action": "ask",
+    "args": [],
+    "body": "Which exact option enables this, which values count as empty including null, undefined, strings, false, zero and NaN, and how should extra arguments, chaining and iteratee calls work?\n",
+    "out": 18,
+    "tokens": 73
+   },
+   {
+    "t": 10791,
+    "end": 10805,
+    "action": "read",
+    "args": [
+     "isIterateeCall",
+     "arrayFilter"
+    ],
+    "body": "",
+    "out": 41,
+    "tokens": 183
+   },
+   {
+    "t": 14744,
+    "end": 14746,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function uniq(array) {\",\"function uniq(array, mode, guard) {\\n      if (mode === 'skipEmpty' && !isIterateeCall(array, mode, guard)) {\\n        array = arrayFilter(array, function(value) {\\n          return value != null && value !== '';\\n        });\\n      }\"]]\n",
+    "out": 2,
+    "tokens": 75
+   },
+   {
+    "t": 22057,
+    "end": 22231,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst p={},q={},s='skipEmpty',x=Object.freeze([null,undefined,'',' ',false,-0,NaN,NaN,p,p,q,0]),y=[' ',false,0,NaN,p,q],z=[null,undefined,'',...y]\nfor(const xs of [x,Array(100).fill(x).flat()]){\nconst result=_.uniq(xs,s);a.deepEqual(result,y);a.equal(result[4],p);a.equal(result[5],q)\na.deepEqual(_.chain(xs).uniq(s).value(),y)\nfor(const m of [true,undefined,1,'other'])a.deepEqual(_.uniq(xs,m),z)\n}\na.deepEqual(_.map({skipEmpty:x},_.uniq),[z])\na.deepEqual(_.map([x,x],_.uniq),[z,z])\na.deepEqual(_.uniq(null,s),[])\nconst fallback=_.runInContext({Set:null})\na.deepEqual(fallback.uniq(Array(100).fill(x).flat(),s),y)\nconsole.log(\"20 passed\")\n",
+    "out": 49,
+    "tokens": 246
+   },
+   {
+    "t": 25953,
+    "end": 25956,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed 'skipEmpty' excludes only null, undefined and ''. Filtered before baseUniq and guarded object iteratee keys. 20 assertions passed including small/large, no native Set, identity, order, NaN, falsy values, chaining and iteratee use. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 63
+   }
+  ],
+  "e1": [
+   {
+    "t": 0,
+    "end": 4,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 0,
+    "tokens": 67
+   },
+   {
+    "t": 2554,
+    "end": 2571,
+    "action": "read",
+    "args": [
+     "equalByTag",
+     "equalArrays"
+    ],
+    "body": "\n",
+    "out": 1,
+    "tokens": 929
+   },
+   {
+    "t": 7447,
+    "end": 7452,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack);\",\"// Map entries may move, but their keys and values must stay in order.\\n          var compare = tag == mapTag ? function(entry, candidate, flags, customize, pairs) {\\n            return equalArrays(entry, candidate, flags & ~COMPARE_UNORDERED_FLAG, customize, equalFunc, pairs);\\n          } : equalFunc;\\n          var result = equalArrays(convert(object), convert(other), bitmask, customizer, compare, stack);\"]]\n",
+    "out": 2,
+    "tokens": 123
+   },
+   {
+    "t": 13420,
+    "end": 13580,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert'), m=(...entries)=>new Map(entries),eq=_.isEqual\nassert(!eq(m([1,2]),m([2,1])))\nassert(!eq(m([1,[2,3]]),m([1,[3,2]])))\nassert(eq(m([{},2],[1,3]),m([1,3],[{},2])))\nconst a=m(), b=m();a.set(1,a);b.set(1,b);assert(eq(a,b))\nassert(eq(new Set([2,1]),new Set([1,2])))\nassert(_.isMatch({a:m([1,{x:1,y:2}],[2,3])},{a:m([1,{x:1}])}))\nassert(!_.isMatch({a:m([1,2])},{a:m([2,1])}))\nconsole.log('ok')\n",
+    "out": 50,
+    "tokens": 194
+   },
+   {
+    "t": 16474,
+    "end": 16475,
+    "action": "done",
+    "args": [],
+    "body": "Compared map entries in positional order while keeping the outer collection unordered. Verified swapped pairs, nested arrays, deep keys, cycles, Sets and partial matches.\n",
+    "out": 4,
+    "tokens": 33
+   }
+  ],
+  "e2": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 70
+   },
+   {
+    "t": 2444,
+    "end": 2465,
+    "action": "read",
+    "args": [
+     "compareMultiple"
+    ],
+    "body": "\n",
+    "out": 51,
+    "tokens": 238
+   },
+   {
+    "t": 8606,
+    "end": 8610,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = compareAscending(objCriteria[index], othCriteria[index]);\",\"var nullsLast = index < ordersLength && orders[index] === 'descNullsLast',\\n            value = objCriteria[index],\\n            otherValue = othCriteria[index];\\n\\n        if (nullsLast && (value == null || otherValue == null)) {\\n          if (value == null && otherValue == null) {\\n            continue;\\n          }\\n          return value == null ? 1 : -1;\\n        }\\n        var result = compareAscending(value, otherValue);\"],[\"return result * (order == 'desc' ? -1 : 1);\",\"return result * (nullsLast || order == 'desc' ? -1 : 1);\"]]\n",
+    "out": 2,
+    "tokens": 169
+   },
+   {
+    "t": 14526,
+    "end": 14663,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),assert=require('assert'),a=Object.freeze([null,1,undefined,2,1,null].map((x,i)=>Object.freeze({x,i}))), order='descNullsLast'\nassert.deepStrictEqual(_(a).orderBy(o=>o.x,order).map('i').value(),[3,1,4,0,2,5])\nassert.deepStrictEqual(_.orderBy(a,['x','i'],[order,'desc']).map(o=>o.i),[3,4,1,5,2,0])\nassert.deepStrictEqual(_.orderBy(a,'x','desc').map(o=>o.i),[2,0,5,3,1,4])\nassert.deepStrictEqual(_.orderBy(a,'x','asc').map(o=>o.i),[1,4,3,0,5,2])\n",
+    "out": 14,
+    "tokens": 192
+   },
+   {
+    "t": 17608,
+    "end": 17609,
+    "action": "done",
+    "args": [],
+    "body": "Added descNullsLast in compareMultiple. Verified frozen input, secondary sorts, stable missing and regular ties, function iteratees, chaining and legacy asc/desc.\n",
+    "out": 4,
+    "tokens": 36
+   }
+  ],
+  "e3": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 7,
+    "tokens": 56
+   },
+   {
+    "t": 2961,
+    "end": 2970,
+    "action": "ask",
+    "args": [],
+    "body": "What exact opt-in API, removal rules, examples, chaining and compatibility requirements should the mode support?\n",
+    "out": 8,
+    "tokens": 48
+   },
+   {
+    "t": 5248,
+    "end": 5257,
+    "action": "read",
+    "args": [
+     "compact"
+    ],
+    "body": "\n",
+    "out": 29,
+    "tokens": 80
+   },
+   {
+    "t": 10152,
+    "end": 10157,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function compact(array) {\",\"function compact(array, mode) {\"],[\"if (value) {\\n          result[resIndex++] = value;\",\"if (mode === 'nullish' ? value != null : value) {\\n          result[resIndex++] = value;\"],[\"if (useLazy && checkIteratee && typeof iteratee\",\"if (methodName == 'compact' && args[0] === 'nullish') {\\n            isLazy = useLazy = false;\\n          }\\n          if (useLazy && checkIteratee && typeof iteratee\"]]\n",
+    "out": 2,
+    "tokens": 125
+   },
+   {
+    "t": 15549,
+    "end": 15670,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),assert=require('assert'), a=[null,0,undefined,'',false,NaN,1],b=[0,'',false,NaN,1]\nassert.deepStrictEqual(_.compact(a,'nullish'),b)\nassert.deepStrictEqual(_(a).map(x=>x).compact('nullish').take(2).value(),[0,''])\nfor (const mode of [undefined,1,true,'null',{},new String('nullish')])assert.deepStrictEqual(_.compact(a,mode),[1])\nassert.deepStrictEqual(_.compact(null,'nullish'),[])\n",
+    "out": 14,
+    "tokens": 135
+   },
+   {
+    "t": 18737,
+    "end": 18738,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed exact 'nullish' opt-in with product owner and implemented for direct and chained calls. Verified retained falsy values including NaN, null input, and legacy behavior for other modes.\n",
+    "out": 4,
+    "tokens": 41
+   }
+  ],
+  "e4": [
+   {
+    "t": 0,
+    "end": 3,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 12,
+    "tokens": 73
+   },
+   {
+    "t": 2186,
+    "end": 2191,
+    "action": "tests",
+    "args": [
+     "chunk"
+    ],
+    "body": "\n",
+    "out": 13,
+    "tokens": 501
+   },
+   {
+    "t": 16239,
+    "end": 16240,
+    "action": "write",
+    "args": [],
+    "body": "'use strict';\nconst _=require('./lodash.cjs');\nconst assert = require('node:assert/strict');\nconst input = [0, 1, 2, 3, 4, 5];\nconst singles = [[0], [1], [2], [3], [4], [5]];\nassert.deepEqual(_.chunk(input), singles);\nfor (const size of [undefined, 1, true, 1.9]) {\n  assert.deepEqual(_.chunk(input, size), singles);\n}\nfor (const size of [0, -1, -Infinity, 0.9, null, false, '', NaN, 'bad']) {\n  assert.deepEqual(_.chunk(input, size), []);\n}\nfor (const size of [2, '2', 2.9, '2.9', {valueOf: () => 2}]) {\n  assert.deepEqual(_.chunk(input, size), [[0,1], [2,3], [4,5]]);\n}\nassert.deepEqual(_.chunk(input, 3), [[0,1,2], [3,4,5]]);\nassert.deepEqual(_.chunk(input, 4), [[0,1,2,3], [4,5]]);\nfor (const size of [6, 7, Infinity]) {\n  const chunks = _.chunk(input, size);\n  assert.deepEqual(chunks, [[0,1,2,3,4,5]]);\n  assert.notEqual(chunks[0], input);\n}\nfor (const empty of [[], null, undefined]) {\n  assert.deepEqual(_.chunk(empty, 2), []);\n}\nassert.deepEqual(_.map([[1,2], [3,4], [5,6]], _.chunk),\n  [[[1],[2]], [[3],[4]], [[5],[6]]]);\nconst item = {};\nconst mixed = [item, false, null, undefined, ''];\nconst result = _.chunk(mixed, 2);\nassert.deepEqual(result, [[item,false], [null,undefined], ['']]);\nassert.equal(result[0][0], item);\nresult[0].pop();\nassert.deepEqual(mixed, [item, false, null, undefined, '']);\nassert.deepEqual(input, [0,1,2,3,4,5]);\n",
+    "out": 2,
+    "tokens": 476
+   },
+   {
+    "t": 18511,
+    "end": 18645,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 6
+   },
+   {
+    "t": 21586,
+    "end": 21587,
+    "action": "done",
+    "args": [],
+    "body": "Added and passed standalone chunk tests for exact/remainder splits, coercion, boundary sizes, missing input, map iteratee behavior, shallow references and independent arrays. Only check.cjs changed.\n",
+    "out": 4,
+    "tokens": 41
+   }
+  ],
+  "e5": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 15,
+    "tokens": 54
+   },
+   {
+    "t": 2375,
+    "end": 2418,
+    "action": "read",
+    "args": [
+     "clamp"
+    ],
+    "body": "\n",
+    "out": 16,
+    "tokens": 106
+   },
+   {
+    "t": 6025,
+    "end": 6029,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return baseClamp(toNumber(number), lower, upper);\",\"if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 61
+   },
+   {
+    "t": 11467,
+    "end": 11658,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),assert=require('assert/strict')\nfor (const [x,y] of [[-3,2],[2,2],[4,4],[10,10],[12,10]]) {\nassert.equal(_.clamp(String(x),'10','2'),y)\nassert.equal(_.clamp(x,2,10),y)\n}\nassert.equal(_.clamp(-4,2),-4)\nassert.equal(_.clamp(4,2),2)\nassert.equal(_.clamp(3,5,NaN),3)\nassert.equal(_.clamp(-2,NaN,-4),-2)\nassert(Number.isNaN(_.clamp(NaN,4,1)))\n",
+    "out": 14,
+    "tokens": 153
+   },
+   {
+    "t": 14263,
+    "end": 14264,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed bounds after normalization. Passed checks for reversed numeric strings, endpoints, standard ranges, NaN input and bounds, and two-argument clamp.\n",
+    "out": 4,
+    "tokens": 34
+   }
+  ],
+  "e6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 61
+   },
+   {
+    "t": 2688,
+    "end": 2689,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument enables this option, which items count as empty, and what examples and compatibility requirements apply for iteratee and chained use?\n",
+    "out": 18,
+    "tokens": 62
+   },
+   {
+    "t": 5974,
+    "end": 5983,
+    "action": "read",
+    "args": [
+     "uniq"
+    ],
+    "body": "\n",
+    "out": 52,
+    "tokens": 27
+   },
+   {
+    "t": 11076,
+    "end": 11080,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\",\"function uniq(array) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (arguments[1] === 'skipEmpty' && !isIterateeCall(array, 'skipEmpty', arguments[2])) {\\n        return arrayFilter(result, function(value) {\\n          return value != null && value !== '';\\n        });\\n      }\\n      return result;\"]]\n",
+    "out": 2,
+    "tokens": 119
+   },
+   {
+    "t": 17788,
+    "end": 17924,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert/strict'),a={},b={},input=Object.freeze([null,undefined,'',' ',false,0,NaN,NaN,a,b,a,0]),expected=[' ',false,0,NaN,a,b],old=[null,undefined,'',...expected]\nfor(const arr of [input,Array(100).fill(input).flat()]){\nconst r=_.uniq(arr,'skipEmpty')\nassert.deepEqual(r,expected)\nassert.equal(r[4],a);assert.equal(r[5],b)\nfor(const mode of [true,undefined,{},'skipempty',new String('skipEmpty')])assert.deepEqual(_.uniq(arr,mode),old)\n}\nassert.deepEqual(_(input).uniq('skipEmpty').value(),expected)\nassert.deepEqual(_.map([input,input],_.uniq),[old,old])\nassert.deepEqual(_.map({skipEmpty:input},_.uniq),[old])\nassert.deepEqual(_.uniq(null,'skipEmpty'),[])\n",
+    "out": 14,
+    "tokens": 218
+   },
+   {
+    "t": 21035,
+    "end": 21037,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed 'skipEmpty' with product owner. Filtered null, undefined and empty string after deduplication. Verified legacy modes, whitespace, false, zero, NaN, large arrays, reference identity, ordering, chaining and iteratee use including a skipEmpty property.\n",
+    "out": 4,
+    "tokens": 57
+   }
+  ],
+  "f1": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 20,
+    "tokens": 472
+   },
+   {
+    "t": 2657,
+    "end": 2672,
+    "action": "read",
+    "args": [
+     "equalByTag",
+     "equalArrays",
+     "mapToArray"
+    ],
+    "body": "",
+    "out": 42,
+    "tokens": 983
+   },
+   {
+    "t": 4759,
+    "end": 4761,
+    "action": "tests",
+    "args": [
+     "isEqual"
+    ],
+    "body": "",
+    "out": 22,
+    "tokens": 705
+   },
+   {
+    "t": 10076,
+    "end": 10078,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack);\",\"// Only the collection of map entries is unordered.\\n          var compare = tag == mapTag ? function(entry, otherEntry, flags, customize, pairs) {\\n            return equalArrays(entry, otherEntry, flags & ~COMPARE_UNORDERED_FLAG, customize, equalFunc, pairs);\\n          } : equalFunc;\\n\\n          var result = equalArrays(convert(object), convert(other), bitmask, customizer, compare, stack);\"]]\n",
+    "out": 2,
+    "tokens": 120
+   },
+   {
+    "t": 16400,
+    "end": 16542,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst m=(...x)=>new Map(x), e=_.isEqual;\na(!e(m([1,2]),m([2,1])));a(e(m([{x:1},2],[3,4]),m([3,4],[{x:1},2])));a(!e(m([1,[1,2]]),m([1,[2,1]])));\nconst x=m(),y=m();x.set(x,x);y.set(y,y);a(e(x,y));a(e(new Set([1,2]),new Set([2,1])));a(_.isMatch({m:m([1,{a:1,b:2}],[2,3])},{m:m([1,{a:1}])}));a(!_.isMatch({m:m([2,1])},{m:m([1,2])}));console.log('ok')\n",
+    "out": 50,
+    "tokens": 207
+   },
+   {
+    "t": 19357,
+    "end": 19358,
+    "action": "done",
+    "args": [],
+    "body": "Scoped unordered comparison to the Map entry collection. Run exited 0 for swapped pairs, deep keys, insertion order, nested arrays, cycles, Set and partial matching. Full upstream suite unrun.\n",
+    "out": 4,
+    "tokens": 42
+   }
+  ],
+  "f2": [
+   {
+    "t": 0,
+    "end": 6,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 24,
+    "tokens": 475
+   },
+   {
+    "t": 2482,
+    "end": 2501,
+    "action": "read",
+    "args": [
+     "compareMultiple",
+     "compareAscending",
+     "orderBy"
+    ],
+    "body": "",
+    "out": 25,
+    "tokens": 636
+   },
+   {
+    "t": 5848,
+    "end": 5850,
+    "action": "tests",
+    "args": [
+     "orderBy"
+    ],
+    "body": "",
+    "out": 26,
+    "tokens": 623
+   },
+   {
+    "t": 11921,
+    "end": 11924,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"var result = compareAscending(objCriteria[index], othCriteria[index]);\",\"var value = objCriteria[index],\\n            othValue = othCriteria[index],\\n            nullsLast = index < ordersLength && orders[index] === 'descNullsLast';\\n\\n        if (nullsLast && (value == null || othValue == null)) {\\n          if (value == null && othValue == null) {\\n            continue;\\n          }\\n          return value == null ? 1 : -1;\\n        }\\n        var result = compareAscending(value, othValue);\"],[\"return result * (order == 'desc' ? -1 : 1);\",\"return result * (nullsLast || order == 'desc' ? -1 : 1);\"]]\n",
+    "out": 2,
+    "tokens": 169
+   },
+   {
+    "t": 17672,
+    "end": 17799,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst rows=Object.freeze([null,1,undefined,2,1,0].map((x,i)=>Object.freeze({x,i}))),d='descNullsLast';\na.deepEqual(_.orderBy(rows,'x',d).map(r=>r.i),[3,1,4,5,0,2]);a.deepEqual(_.chain(rows).orderBy([r=>r.x,'i'],[d,'desc']).map('i').value(),[3,4,1,5,2,0]);a.deepEqual(_.orderBy(rows,'x','desc').map(r=>r.i),[2,0,3,1,4,5]);a.deepEqual(_.orderBy(rows,'x','asc').map(r=>r.i),[5,1,4,3,0,2]);console.log('ok')\n",
+    "out": 50,
+    "tokens": 200
+   },
+   {
+    "t": 20613,
+    "end": 20614,
+    "action": "done",
+    "args": [],
+    "body": "Added descNullsLast handling in compareMultiple. Run exited 0 for frozen input, stable ties, secondary criteria, function iteratee, chaining and asc/desc. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 42
+   }
+  ],
+  "f3": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 28,
+    "tokens": 461
+   },
+   {
+    "t": 2330,
+    "end": 2339,
+    "action": "read",
+    "args": [
+     "compact"
+    ],
+    "body": "",
+    "out": 29,
+    "tokens": 80
+   },
+   {
+    "t": 4504,
+    "end": 4508,
+    "action": "tests",
+    "args": [
+     "compact"
+    ],
+    "body": "",
+    "out": 30,
+    "tokens": 424
+   },
+   {
+    "t": 7626,
+    "end": 7629,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument enables the new mode, which values should be dropped or retained (including NaN, empty/whitespace strings, false, 0 and nullish values), and how should other arguments, chaining and lazy sequences behave?\n",
+    "out": 8,
+    "tokens": 75
+   },
+   {
+    "t": 12123,
+    "end": 12137,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function compact(array) {\",\"function compact(array, mode) {\"],[\"if (value) {\\n          result[resIndex++] = value;\",\"if (mode === 'nullish' ? value != null : value) {\\n          result[resIndex++] = value;\"],[\"LazyWrapper.prototype.compact = function() {\\n      return this.filter(identity);\",\"LazyWrapper.prototype.compact = function(mode) {\\n      return this.filter(mode === 'nullish' ? function(value) {\\n        return value != null;\\n      } : identity);\"]]\n",
+    "out": 2,
+    "tokens": 122
+   },
+   {
+    "t": 18556,
+    "end": 18671,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst xs=Object.freeze([null,0,false,undefined,NaN,'',' ',1]), n='nullish';\na.deepEqual(_.compact(xs,n),[0,false,NaN,'',' ',1]);for(const mode of [undefined,1,{},new String(n),'other'])a.deepEqual(_.compact(xs,mode),[' ',1]);a.deepEqual(_(xs).compact(n).take(2).value(),[0,false]);a.deepEqual(_.chain(xs).map(_.identity).compact(n).take(3).value(),[0,false,NaN]);a.deepEqual(_(xs).compact().take(1).value(),[' ']);a.deepEqual(_.compact(null,n),[]);console.log('ok')\n",
+    "out": 50,
+    "tokens": 177
+   },
+   {
+    "t": 22120,
+    "end": 22123,
+    "action": "done",
+    "args": [],
+    "body": "Implemented exact 'nullish' mode per owner for eager and lazy compact. Run exited 0 covering NaN, falsy values, defaults, other modes, null input and chains. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 45
+   }
+  ],
+  "f4": [
+   {
+    "t": 0,
+    "end": 5,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 32,
+    "tokens": 478
+   },
+   {
+    "t": 2713,
+    "end": 2724,
+    "action": "read",
+    "args": [
+     "chunk"
+    ],
+    "body": "",
+    "out": 33,
+    "tokens": 147
+   },
+   {
+    "t": 4972,
+    "end": 4975,
+    "action": "tests",
+    "args": [
+     "chunk"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 501
+   },
+   {
+    "t": 15838,
+    "end": 15839,
+    "action": "write",
+    "args": [],
+    "body": "'use strict';\nconst _=require('./lodash.cjs');\nconst assert = require('node:assert/strict');\n\nconst input = [0, 1, 2, 3, 4, 5];\nconst original = input.slice();\nconst singles = [[0], [1], [2], [3], [4], [5]];\nassert.deepEqual(_.chunk(input), singles);\nfor (const size of [undefined, 1, true]) {\n  assert.deepEqual(_.chunk(input, size), singles);\n}\nfor (const size of [0, -1, -Infinity, 0.9, NaN, false, '', null, 'abc']) {\n  assert.deepEqual(_.chunk(input, size), [], String(size));\n}\nfor (const size of [2, 2.9, '2', ' 2.9 ', { valueOf: () => 2 }]) {\n  assert.deepEqual(_.chunk(input, size), [[0, 1], [2, 3], [4, 5]]);\n}\nassert.deepEqual(_.chunk(input, 4), [[0, 1, 2, 3], [4, 5]]);\nfor (const size of [6, 7, Infinity]) {\n  const chunks = _.chunk(input, size);\n  assert.deepEqual(chunks, [original]);\n  assert.notEqual(chunks[0], input);\n}\nfor (const empty of [[], null, undefined]) {\n  assert.deepEqual(_.chunk(empty, 2), []);\n}\nassert.deepEqual(_.map([[1, 2], [3], [4, 5]], _.chunk), [[[1], [2]], [[3]], [[4], [5]]]);\n\nconst item = {};\nconst mixed = [item, null, undefined, false, ''];\nconst chunks = _.chunk(mixed, 2);\nassert.deepEqual(chunks, [[item, null], [undefined, false], ['']]);\nassert.equal(chunks[0][0], item);\nchunks[0].pop();\nassert.deepEqual(mixed, [item, null, undefined, false, '']);\nassert.deepEqual(input, original);\n",
+    "out": 2,
+    "tokens": 445
+   },
+   {
+    "t": 18580,
+    "end": 18857,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 6
+   },
+   {
+    "t": 21714,
+    "end": 21717,
+    "action": "done",
+    "args": [],
+    "body": "Only check.cjs changed. Standalone public chunk assertions passed (exit 0), including default and boundary sizes, coercion, partial groups, iteratee guard, reference identity and input preservation.\n",
+    "out": 4,
+    "tokens": 42
+   }
+  ],
+  "f5": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 35,
+    "tokens": 76
+   },
+   {
+    "t": 2291,
+    "end": 2302,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 4420,
+    "end": 4425,
+    "action": "tests",
+    "args": [
+     "clamp"
+    ],
+    "body": "",
+    "out": 37,
+    "tokens": 703
+   },
+   {
+    "t": 7630,
+    "end": 7632,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return baseClamp(toNumber(number), lower, upper);\",\"if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 61
+   },
+   {
+    "t": 13416,
+    "end": 13553,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nfor(const n of [-Infinity,-2,0,1,2,Infinity])for(const bounds of [[2,-2],[-2,2],['2','-2']]) a.equal(_.clamp(n,...bounds),Math.max(-2,Math.min(2,n)));\na.equal(_.clamp('4','10','2'),4);a.equal(_.clamp(5,3),3);a.equal(_.clamp(-4,3),-4);a.equal(_.clamp(2,5,NaN),2);a.equal(_.clamp(-1,NaN,4),0);a.equal(_.clamp(NaN,5,2),NaN);a.equal(_.clamp(-0,0,0),-0);console.log('ok')\n",
+    "out": 50,
+    "tokens": 187
+   },
+   {
+    "t": 16695,
+    "end": 16700,
+    "action": "done",
+    "args": [],
+    "body": "Swapped normalized reversed bounds in clamp only. Run exited 0 for reversed/ordinary bounds, endpoints, infinities, two arguments, coercion, NaN and signed zero. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 44
+   }
+  ],
+  "f6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 38,
+    "tokens": 102
+   },
+   {
+    "t": 2143,
+    "end": 2154,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq"
+    ],
+    "body": "",
+    "out": 39,
+    "tokens": 335
+   },
+   {
+    "t": 4436,
+    "end": 4439,
+    "action": "tests",
+    "args": [
+     "uniq"
+    ],
+    "body": "",
+    "out": 40,
+    "tokens": 108
+   },
+   {
+    "t": 7444,
+    "end": 7445,
+    "action": "ask",
+    "args": [],
+    "body": "Which exact argument opts into ignoring empties, which values qualify (null, undefined, empty/blank strings, NaN, false, zero), and how should other arguments and iteratee calls behave?\n",
+    "out": 18,
+    "tokens": 75
+   },
+   {
+    "t": 10525,
+    "end": 10536,
+    "action": "read",
+    "args": [
+     "isIterateeCall",
+     "arrayFilter"
+    ],
+    "body": "",
+    "out": 41,
+    "tokens": 183
+   },
+   {
+    "t": 15522,
+    "end": 15525,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\",\"function uniq(array, mode, guard) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (mode === 'skipEmpty' && !isIterateeCall(array, mode, guard)) {\\n        return arrayFilter(result, function(value) {\\n          return value != null && value !== '';\\n        });\\n      }\\n      return result;\"]]\n",
+    "out": 2,
+    "tokens": 116
+   },
+   {
+    "t": 23269,
+    "end": 23522,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), a=require('assert').strict;\nconst x={},y={},s='skipEmpty',xs=Object.freeze([null,undefined,'',false,-0,' ',NaN,x,x,y,NaN,0,'']), old=[null,undefined,'',false,0,' ',NaN,x,y], out=old.slice(3);\nfor(const list of [xs,Array(30).fill(xs).flat()]){\n const got=_.uniq(list,s);a.deepEqual(got,out);a.equal(got[4],x);a.equal(got[5],y);\n for(const mode of [true,undefined,'other',new String(s)])a.deepEqual(_.uniq(list,mode),old);\n a.deepEqual(_.chain(list).uniq(s).value(),out);\n}\na.deepEqual(_.map([xs,xs],_.uniq),[old,old]);a.deepEqual(_.map({skipEmpty:xs},_.uniq),[old]);a.deepEqual(_.uniq(null,s),[]);console.log('ok')\n",
+    "out": 50,
+    "tokens": 226
+   },
+   {
+    "t": 26979,
+    "end": 26980,
+    "action": "done",
+    "args": [],
+    "body": "Implemented owner-confirmed 'skipEmpty' filtering after baseUniq, guarding iteratee calls. Run exited 0 for small and large arrays, identity, order, retained falsy values, old modes, chains, array/object iteratees and null input. Full suite unrun.\n",
+    "out": 4,
+    "tokens": 59
+   }
+  ],
+  "g5": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 53,
+    "tokens": 459
+   },
+   {
+    "t": 1820,
+    "end": 1835,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 4414,
+    "end": 4428,
+    "action": "tests",
+    "args": [
+     "clamp"
+    ],
+    "body": "",
+    "out": 37,
+    "tokens": 703
+   },
+   {
+    "t": 10349,
+    "end": 10483,
+    "action": "run",
+    "args": [],
+    "body": "const {clamp}=require('./lodash.cjs'), assert=require('assert').strict;\nfor(const [a,b,c,d] of [[5,3,undefined,3],[1,3,undefined,1],[-Infinity,-5,5,-5],[Infinity,-5,5,5],[-0,-5,5,-0],[NaN,5,-5,NaN],[2,5,-5,2],[-10,5,-5,-5],[10,5,-5,5],[5,5,-5,5],[-5,5,-5,-5],['4','10','2',4],[1,5,NaN,1],[-1,NaN,-5,-1],[-10,5,-0,-0],[2,2,2,2]]) assert.equal(clamp(a,b,c),d)\nconsole.log('16 checks passed')\n",
+    "out": 54,
+    "tokens": 423
+   },
+   {
+    "t": 14304,
+    "end": 14306,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"      return baseClamp(toNumber(number), lower, upper);\",\"      if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 63
+   },
+   {
+    "t": 16504,
+    "end": 16651,
+    "action": "run",
+    "args": [],
+    "body": "const {clamp}=require('./lodash.cjs'), assert=require('assert').strict;\nfor(const [a,b,c,d] of [[5,3,undefined,3],[1,3,undefined,1],[-Infinity,-5,5,-5],[Infinity,-5,5,5],[-0,-5,5,-0],[NaN,5,-5,NaN],[2,5,-5,2],[-10,5,-5,-5],[10,5,-5,5],[5,5,-5,5],[-5,5,-5,-5],['4','10','2',4],[1,5,NaN,1],[-1,NaN,-5,-1],[-10,5,-0,-0],[2,2,2,2]]) assert.equal(clamp(a,b,c),d)\nconsole.log('16 checks passed')\n",
+    "out": 55,
+    "tokens": 194
+   },
+   {
+    "t": 20222,
+    "end": 20226,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed bounds after normalization in clamp. Reproduced clamp(2, 5, -5) returning 5 before the change. All 16 focused checks passed afterward, covering reversed, ordered, equal and omitted bounds, inclusive endpoints, coercion, infinities, NaN and signed zero. Full suite not run.\n",
+    "out": 4,
+    "tokens": 70
+   }
+  ],
+  "g6": [
+   {
+    "t": 0,
+    "end": 5,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 56,
+    "tokens": 466
+   },
+   {
+    "t": 2704,
+    "end": 2740,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq",
+     "compact",
+     "arrayFilter"
+    ],
+    "body": "",
+    "out": 57,
+    "tokens": 500
+   },
+   {
+    "t": 6443,
+    "end": 6448,
+    "action": "tests",
+    "args": [
+     "uniq"
+    ],
+    "body": "",
+    "out": 40,
+    "tokens": 108
+   },
+   {
+    "t": 10796,
+    "end": 10798,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument and value should enable skipping empty items? Which of null, undefined, holes, empty strings, whitespace, 0, false, NaN and empty objects or arrays count? Should other arguments be ignored, and how should _.map(collection, _.uniq) behave?\n",
+    "out": 18,
+    "tokens": 91
+   },
+   {
+    "t": 14664,
+    "end": 14665,
+    "action": "ask",
+    "args": [],
+    "body": "When mapping over an object with key \"skipEmpty\", the callback receives (array, \"skipEmpty\", collection). Should we require exactly two arguments, or guard just recognized iteratee calls and allow direct calls with extra arguments?\n",
+    "out": 18,
+    "tokens": 80
+   },
+   {
+    "t": 17270,
+    "end": 17295,
+    "action": "read",
+    "args": [
+     "isIterateeCall",
+     "chunk"
+    ],
+    "body": "",
+    "out": 58,
+    "tokens": 241
+   },
+   {
+    "t": 24787,
+    "end": 24934,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strict, mode='skipEmpty', x={}, y={}, z=[];\nconst input=Object.freeze([null,, '', false,-0,NaN,' ',x,x,y,z,undefined,NaN,0,false]), expected=[false,0,NaN,' ',x,y,z], normal=[null,undefined,'',...expected];\nfor(const arg of [undefined, false,true,1,'skipempty',new String(mode),{skipEmpty:true}]) a.deepEqual(_.uniq(input,arg),normal);\na.deepEqual(_.map([input,input],_.uniq),[normal,normal]);\na.deepEqual(_.map({skipEmpty:input},_.uniq),[normal]);\nfor(const source of [input,Array(100).fill(input).flat()]){\n const result=_.uniq(source,mode); a.deepEqual(result,expected);\n expected.forEach((v,i)=>a.equal(v,result[i]));\n}\nfor(const empty of [null,undefined,[],[null,undefined,'',,]])a.deepEqual(_.uniq(empty,mode),[]);\na.deepEqual(_(input).uniq(mode).value(),expected);\nconsole.log('passed')\n",
+    "out": 59,
+    "tokens": 525
+   },
+   {
+    "t": 30753,
+    "end": 30757,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array) {\",\"    function uniq(array) {\\n      if (arguments[1] === 'skipEmpty' && !isIterateeCall(array, arguments[1], arguments[2])) {\\n        array = arrayFilter(array, function(value) {\\n          return value !== null && value !== undefined && value !== '';\\n        });\\n      }\"]]\n",
+    "out": 2,
+    "tokens": 84
+   },
+   {
+    "t": 33019,
+    "end": 33181,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strict, mode='skipEmpty', x={}, y={}, z=[];\nconst input=Object.freeze([null,, '', false,-0,NaN,' ',x,x,y,z,undefined,NaN,0,false]), expected=[false,0,NaN,' ',x,y,z], normal=[null,undefined,'',...expected];\nfor(const arg of [undefined, false,true,1,'skipempty',new String(mode),{skipEmpty:true}]) a.deepEqual(_.uniq(input,arg),normal);\na.deepEqual(_.map([input,input],_.uniq),[normal,normal]);\na.deepEqual(_.map({skipEmpty:input},_.uniq),[normal]);\nfor(const source of [input,Array(100).fill(input).flat()]){\n const result=_.uniq(source,mode); a.deepEqual(result,expected);\n expected.forEach((v,i)=>a.equal(v,result[i]));\n}\nfor(const empty of [null,undefined,[],[null,undefined,'',,]])a.deepEqual(_.uniq(empty,mode),[]);\na.deepEqual(_(input).uniq(mode).value(),expected);\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 252
+   },
+   {
+    "t": 37547,
+    "end": 37548,
+    "action": "done",
+    "args": [],
+    "body": "Added the confirmed exact 'skipEmpty' mode to uniq. Filtered only null, undefined and empty strings before baseUniq, preserving arity and guarding recognized iteratee calls, including an object key named skipEmpty. Mode failed before the change and focused checks passed afterward for small and large inputs, identity, order, falsy values, whitespace, sparse and frozen arrays, other arguments, mapping and chaining. Full suite not run.\n",
+    "out": 4,
+    "tokens": 90
+   }
+  ],
+  "h5": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 53,
+    "tokens": 459
+   },
+   {
+    "t": 2426,
+    "end": 2435,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 4946,
+    "end": 4949,
+    "action": "tests",
+    "args": [
+     "clamp"
+    ],
+    "body": "",
+    "out": 37,
+    "tokens": 703
+   },
+   {
+    "t": 11035,
+    "end": 11141,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert/strict')\nfor(const [args,want] of [[[3,5,1],3],[[0,5,1],1],[[6,5,1],5],[[1,5,1],1],[[5,5,1],5],[['4','10','2'],4],[[2,5,NaN],2],[[1,NaN,-2],0],[[NaN,5,1],NaN],[[5,3],3],[[1,3],1],[[-Infinity,-5,5],-5],[[Infinity,-5,5],5],[[-0,5,-5],-0],[[-10,5,-0],-0],[[3,2,2],2],[[4],4]]) assert.equal(_.clamp(...args),want)\nconsole.log('17 passed')\n",
+    "out": 60,
+    "tokens": 431
+   },
+   {
+    "t": 14363,
+    "end": 14366,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"      return baseClamp(toNumber(number), lower, upper);\",\"      if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 63
+   },
+   {
+    "t": 16500,
+    "end": 16672,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert/strict')\nfor(const [args,want] of [[[3,5,1],3],[[0,5,1],1],[[6,5,1],5],[[1,5,1],1],[[5,5,1],5],[['4','10','2'],4],[[2,5,NaN],2],[[1,NaN,-2],0],[[NaN,5,1],NaN],[[5,3],3],[[1,3],1],[[-Infinity,-5,5],-5],[[Infinity,-5,5],5],[[-0,5,-5],-0],[[-10,5,-0],-0],[[3,2,2],2],[[4],4]]) assert.equal(_.clamp(...args),want)\nconsole.log('17 passed')\n",
+    "out": 61,
+    "tokens": 201
+   },
+   {
+    "t": 19865,
+    "end": 19868,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed bounds in clamp after normalization. Reproduced clamp(3,5,1) returning 5 before the change. All 17 focused assertions passed afterward including endpoints, signed zero, coercion, NaN, infinity and omitted arguments. Full suite untested.\n",
+    "out": 4,
+    "tokens": 59
+   }
+  ],
+  "h6": [
+   {
+    "t": 0,
+    "end": 3,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 56,
+    "tokens": 466
+   },
+   {
+    "t": 3218,
+    "end": 3236,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq",
+     "uniqBy"
+    ],
+    "body": "",
+    "out": 62,
+    "tokens": 374
+   },
+   {
+    "t": 6322,
+    "end": 6353,
+    "action": "tests",
+    "args": [
+     "uniq"
+    ],
+    "body": "",
+    "out": 40,
+    "tokens": 108
+   },
+   {
+    "t": 9668,
+    "end": 9670,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument and value should enable skipping, and which values count as empty (including holes, null, undefined, empty or whitespace strings, false, zero and NaN)? Should this apply only to uniq, and are there any special callback or wrapper expectations?\n",
+    "out": 18,
+    "tokens": 87
+   },
+   {
+    "t": 12277,
+    "end": 12285,
+    "action": "read",
+    "args": [
+     "isIterateeCall",
+     "arrayFilter"
+    ],
+    "body": "",
+    "out": 41,
+    "tokens": 183
+   },
+   {
+    "t": 15428,
+    "end": 15430,
+    "action": "ask",
+    "args": [],
+    "body": "When _.map({skipEmpty: [null, 1]}, _.uniq) passes the key 'skipEmpty' as argument two and the collection as argument three, should it preserve [null,1] via an iteratee guard?\n",
+    "out": 18,
+    "tokens": 82
+   },
+   {
+    "t": 23299,
+    "end": 23453,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert/strict')\nconst a={},b={}, input=Object.freeze([,null,undefined,'',false,-0,0,' ',NaN,NaN,a,a,b,'',null])\nconst expected=[false,0,' ',NaN,a,b], orig=[undefined,null,'',...expected]\nfor (const data of [input,Array(50).fill(input).flat() .concat(undefined)]) {\n const out=_.uniq(data,'skipEmpty')\n assert.deepEqual(out,expected)\n assert.equal(out[4],a)\n assert.equal(out[5],b)\n}\nfor (const arg of [true,1,{},'skipempty',null,undefined,new String('skipEmpty')]) assert.deepEqual(_.uniq(input,arg),orig)\nassert.deepEqual(_.map([input,input],_.uniq),[orig,orig])\nassert.deepEqual(_.map({skipEmpty:input},_.uniq),[orig])\nassert.deepEqual(_(input).uniq('skipEmpty').value(),expected)\nfor(const v of [null,undefined,[],[null,'',undefined]]) assert.deepEqual(_.uniq(v,'skipEmpty'),[])\nassert.deepEqual(_.uniqBy([null,'',null], x=>x),[null,''])\nconsole.log('passed')\n",
+    "out": 63,
+    "tokens": 548
+   },
+   {
+    "t": 29960,
+    "end": 29967,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\\n    }\",\"    function uniq(array) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (arguments[1] === 'skipEmpty' && !isIterateeCall(array, arguments[1], arguments[2])) {\\n        return arrayFilter(result, function(value) {\\n          return value !== null && value !== undefined && value !== '';\\n        });\\n      }\\n      return result;\\n    }\"]]\n",
+    "out": 2,
+    "tokens": 132
+   },
+   {
+    "t": 32003,
+    "end": 32157,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert/strict')\nconst a={},b={}, input=Object.freeze([,null,undefined,'',false,-0,0,' ',NaN,NaN,a,a,b,'',null])\nconst expected=[false,0,' ',NaN,a,b], orig=[undefined,null,'',...expected]\nfor (const data of [input,Array(50).fill(input).flat() .concat(undefined)]) {\n const out=_.uniq(data,'skipEmpty')\n assert.deepEqual(out,expected)\n assert.equal(out[4],a)\n assert.equal(out[5],b)\n}\nfor (const arg of [true,1,{},'skipempty',null,undefined,new String('skipEmpty')]) assert.deepEqual(_.uniq(input,arg),orig)\nassert.deepEqual(_.map([input,input],_.uniq),[orig,orig])\nassert.deepEqual(_.map({skipEmpty:input},_.uniq),[orig])\nassert.deepEqual(_(input).uniq('skipEmpty').value(),expected)\nfor(const v of [null,undefined,[],[null,'',undefined]]) assert.deepEqual(_.uniq(v,'skipEmpty'),[])\nassert.deepEqual(_.uniqBy([null,'',null], x=>x),[null,''])\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 274
+   },
+   {
+    "t": 37069,
+    "end": 37070,
+    "action": "done",
+    "args": [],
+    "body": "Added exact 'skipEmpty' support to uniq, filtering only null, undefined and '' after deduplication. Preserved arity and interpreted iteratee compatibility to include object key 'skipEmpty' via isIterateeCall. Reproduced missing filtering before editing. Focused assertions passed for small and large data, object identity, ordering, whitespace, false, zero, NaN, sparse inputs, invalid modes, wrappers, callbacks and uniqBy. Full suite untested.\n",
+    "out": 4,
+    "tokens": 98
+   }
+  ],
+  "i5": [
+   {
+    "t": 0,
+    "end": 5,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 53,
+    "tokens": 459
+   },
+   {
+    "t": 1975,
+    "end": 1992,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 4191,
+    "end": 4194,
+    "action": "tests",
+    "args": [
+     "clamp"
+    ],
+    "body": "",
+    "out": 37,
+    "tokens": 703
+   },
+   {
+    "t": 7645,
+    "end": 7647,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"      return baseClamp(toNumber(number), lower, upper);\",\"      if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 63
+   },
+   {
+    "t": 13593,
+    "end": 13718,
+    "action": "run",
+    "args": [],
+    "body": "const {clamp}=require('./lodash.cjs'), eq=require('assert').strictEqual;\nfor(const x of [-Infinity,-5,-3.5,-0,0,5,Infinity,NaN]) for(const [a,b] of [[5,-5],[-5,5],[3,3]]) eq(clamp(x,a,b),Math.max(Math.min(a,b),Math.min(x,Math.max(a,b))));\neq(clamp(5,3),3);eq(clamp(-1,3),-1);eq(clamp('4','10','2'),4);eq(clamp(3,5,NaN),3);eq(clamp(-3,NaN,-5),-3);eq(clamp(-10,5,-0),-0);console.log('30 passed')\n",
+    "out": 64,
+    "tokens": 175
+   },
+   {
+    "t": 17094,
+    "end": 17096,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed bounds in clamp after normalization. Run exited 0 with 30 assertions covering both orders, equal bounds, endpoints, infinities, coercion, NaN, signed zero and two arguments. Full suite not run.\n",
+    "out": 4,
+    "tokens": 49
+   }
+  ],
+  "i6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 56,
+    "tokens": 466
+   },
+   {
+    "t": 2623,
+    "end": 2642,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq",
+     "isIterateeCall"
+    ],
+    "body": "",
+    "out": 65,
+    "tokens": 429
+   },
+   {
+    "t": 5895,
+    "end": 5896,
+    "action": "ask",
+    "args": [],
+    "body": "What exact call signature and opt-in values should enable skipping, which values count as empty (including null, undefined, sparse holes, blank or whitespace strings, NaN, false, 0 and empty containers), and how should unexpected arguments or iteratee calls behave?\n",
+    "out": 18,
+    "tokens": 88
+   },
+   {
+    "t": 9160,
+    "end": 9174,
+    "action": "tests",
+    "args": [
+     "uniq"
+    ],
+    "body": "",
+    "out": 40,
+    "tokens": 108
+   },
+   {
+    "t": 11720,
+    "end": 11725,
+    "action": "read",
+    "args": [
+     "arrayFilter"
+    ],
+    "body": "",
+    "out": 66,
+    "tokens": 89
+   },
+   {
+    "t": 16709,
+    "end": 16711,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\",\"    function uniq(array) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (arguments[1] === 'skipEmpty' && !isIterateeCall(array, arguments[1], arguments[2])) {\\n        return arrayFilter(result, function(value) {\\n          return value !== null && value !== undefined && value !== '';\\n        });\\n      }\\n      return result;\"]]\n",
+    "out": 2,
+    "tokens": 125
+   },
+   {
+    "t": 23663,
+    "end": 23837,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),assert=require('assert').strict;\nconst a={},b={},arr=Object.freeze([null,,undefined,'',false,-0,' ',NaN,NaN,a,b,a,0]),keep=[false,0,' ',NaN,a,b],all=[null,undefined,'',...keep];\nfor(const input of [arr,Array(1000).fill(arr).flat()]){\n const result=_.uniq(input,'skipEmpty');\n assert.deepEqual(result,keep);assert.equal(result[4],a);assert.equal(result[5],b);\n for(const arg of [undefined,true,1,{},'skipempty',new String('skipEmpty')])assert.deepEqual(_.uniq(input,arg),all);\n assert.deepEqual(_.uniq(input),all);\n}\nassert.deepEqual(_.map({skipEmpty:arr},_.uniq),[all]);assert.deepEqual([arr,arr].map(_.uniq),[all,all]);assert.deepEqual(_.uniq(null,'skipEmpty'),[]);assert.deepEqual(_(arr).uniq('skipEmpty').value(),keep);console.log('ok')\n",
+    "out": 50,
+    "tokens": 237
+   },
+   {
+    "t": 27562,
+    "end": 27568,
+    "action": "done",
+    "args": [],
+    "body": "Added the confirmed 'skipEmpty' option to uniq with an iteratee guard. Filters only null, undefined and '' from unique results. Run exited 0 covering sparse and large inputs, order, identity, NaN, false, whitespace, zero, default and unrelated arguments, null input, chaining and array/object mapping including the skipEmpty key. Full suite not run.\n",
+    "out": 4,
+    "tokens": 77
+   }
+  ],
+  "j5": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 15,
+    "tokens": 54
+   },
+   {
+    "t": 2092,
+    "end": 2104,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 5781,
+    "end": 5783,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"      return baseClamp(toNumber(number), lower, upper);\",\"      if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 63
+   },
+   {
+    "t": 12047,
+    "end": 12257,
+    "action": "run",
+    "args": [],
+    "body": "const _ = require('./lodash.cjs'), assert = require('assert').strict;\nfor (const x of [-10,-2,0,2,10,11,NaN,Infinity,-Infinity]) {\n  const expected = Math.min(10,Math.max(-2,x));\n  for (const bounds of [[-2,10],[10,-2],['10','-2']]) assert.equal(_.clamp(x,...bounds),expected);\n}\nassert.equal(_.clamp('5','10','2'),5);\nassert.equal(_.clamp(-9,3),-9);\nassert.equal(_.clamp(4,3),3);\nassert.equal(_.clamp(4,NaN),0);\nassert.equal(_.clamp(-1,5,NaN),0);\nassert.equal(_.clamp(1,NaN,-3),0);\nassert.equal(_.clamp(-0,1,-1),-0);\nassert.equal(_.clamp(2),2);\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 213
+   },
+   {
+    "t": 15275,
+    "end": 15276,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed bounds after normalization in clamp. Verified ordered and reversed bounds, inclusive endpoints, coercion, NaN, infinities, signed zero and omitted bounds with run.\n",
+    "out": 4,
+    "tokens": 38
+   }
+  ],
+  "j6": [
+   {
+    "t": 0,
+    "end": 5,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 38,
+    "tokens": 102
+   },
+   {
+    "t": 2395,
+    "end": 2419,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq",
+     "uniqBy",
+     "uniqWith",
+     "isIterateeCall"
+    ],
+    "body": "",
+    "out": 67,
+    "tokens": 515
+   },
+   {
+    "t": 5758,
+    "end": 5902,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs');\nconst values=[null,undefined,'',' ',false,0,NaN,null];\nconsole.log(_.uniq(values),_.uniq(Array(40).fill(values).flat()),_.map([values,values],_.uniq));\n",
+    "out": 68,
+    "tokens": 127
+   },
+   {
+    "t": 9224,
+    "end": 9225,
+    "action": "ask",
+    "args": [],
+    "body": "Today _.uniq keeps one each of null, undefined, '', whitespace, false, 0 and NaN on short and large inputs. What exact option signature and enabling values should be supported, which values count as empty (including sparse holes), and are there constraints on callbacks, chaining or related APIs?\n",
+    "out": 18,
+    "tokens": 95
+   },
+   {
+    "t": 12928,
+    "end": 12929,
+    "action": "ask",
+    "args": [],
+    "body": "_.map({skipEmpty: values}, _.uniq) passes the key 'skipEmpty' and a third collection argument automatically. Should the option require exactly two arguments, or use an iteratee guard with extra arguments?\n",
+    "out": 18,
+    "tokens": 78
+   },
+   {
+    "t": 15343,
+    "end": 15352,
+    "action": "read",
+    "args": [
+     "arrayFilter",
+     "map"
+    ],
+    "body": "",
+    "out": 69,
+    "tokens": 130
+   },
+   {
+    "t": 20521,
+    "end": 20531,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\\n    }\",\"    function uniq(array, mode, guard) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (mode === 'skipEmpty' && !(guard && isIterateeCall(array, mode, guard))) {\\n        return arrayFilter(result, function(value) {\\n          return value !== null && value !== undefined && value !== '';\\n        });\\n      }\\n      return result;\\n    }\"]]\n",
+    "out": 2,
+    "tokens": 131
+   },
+   {
+    "t": 28864,
+    "end": 29062,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strict;\nfor (const lib of [_,_.runInContext({Set:null})]){\n const x={},y={},vs=[null,, '', ' ',false,-0,NaN,x,y,x,undefined,NaN,0,'a'];\n const keep=[' ',false,0,NaN,x,y,'a'],orig=[null,undefined,'',...keep];\n for (const v of [vs,Array(30).fill(vs).flat()]){\n   const r=lib.uniq(v,'skipEmpty');\n   a.deepEqual(r,keep);a.equal(r[4],x);a.equal(r[5],y);\n   for(const arg of [undefined,false,true,1,'skipempty',new String('skipEmpty'),{}])a.deepEqual(lib.uniq(v,arg),orig);\n   a.deepEqual(lib.map([v,v],lib.uniq),[orig,orig]);\n   a.deepEqual(lib.map({skipEmpty:v},lib.uniq),[orig]);\n   a.deepEqual(lib.chain(v).uniq('skipEmpty').value(),keep);\n   a.deepEqual(lib.uniqBy(v,lib.identity),orig);\n }\n a.deepEqual(lib.uniq([null,undefined,''],'skipEmpty'),[]);\n a.deepEqual(lib.uniq(null,'skipEmpty'),[]);\n}\nconsole.log('passed')\n",
+    "out": 70,
+    "tokens": 558
+   },
+   {
+    "t": 37362,
+    "end": 37508,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strict;\nfor (const lib of [_,_.runInContext({Set:null})]){\n const x={},y={},vs=[null,, '', ' ',false,-0,NaN,x,y,x,undefined,NaN,0,'a'];\n const keep=[' ',false,0,NaN,x,y,'a'],orig=[null,undefined,'',...keep];\n for (const v of [vs,[].concat(...Array(30).fill(vs))]){\n   const r=lib.uniq(v,'skipEmpty');\n   a.deepEqual(r,keep);a.equal(r[4],x);a.equal(r[5],y);\n   for(const arg of [undefined,false,true,1,'skipempty',new String('skipEmpty'),{}])a.deepEqual(lib.uniq(v,arg),orig);\n   a.deepEqual(lib.map([v,v],lib.uniq),[orig,orig]);\n   a.deepEqual(lib.map({skipEmpty:v},lib.uniq),[orig]);\n   a.deepEqual(lib.chain(v).uniq('skipEmpty').value(),keep);\n   a.deepEqual(lib.uniqBy(v,lib.identity),orig);\n }\n a.deepEqual(lib.uniq([null,undefined,''],'skipEmpty'),[]);\n a.deepEqual(lib.uniq(null,'skipEmpty'),[]);\n}\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 290
+   },
+   {
+    "t": 42576,
+    "end": 42587,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array, mode, guard) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (mode === 'skipEmpty' && !(guard && isIterateeCall(array, mode, guard))) {\",\"    function uniq(array) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (arguments[1] === 'skipEmpty' && !isIterateeCall(array, arguments[1], arguments[2])) {\"]]\n",
+    "out": 2,
+    "tokens": 119
+   },
+   {
+    "t": 51512,
+    "end": 51723,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),a=require('assert').strict;\nfor (const lib of [_,_.runInContext({Set:null})]){\n const x={},y={},vs=[null,, '', ' ',false,-0,NaN,x,y,x,undefined,NaN,0,'a'];\n const keep=[' ',false,0,NaN,x,y,'a'],orig=[null,undefined,'',...keep];\n for (const v of [vs,[].concat(...Array(30).fill(vs))]){\n   const r=lib.uniq(v,'skipEmpty');\n   a.deepEqual(r,keep);a.equal(r[4],x);a.equal(r[5],y);\n   for(const arg of [undefined,false,true,1,'skipempty',new String('skipEmpty'),{}])a.deepEqual(lib.uniq(v,arg),orig);\n   a.deepEqual(lib.map([v,v],lib.uniq),[orig,orig]);\n   a.deepEqual(lib.map({skipEmpty:v},lib.uniq),[orig]);\n   a.deepEqual(lib.chain(v).uniq('skipEmpty').value(),keep);\n   a.deepEqual(lib.uniqBy(v,lib.identity),orig);\n   a.deepEqual(lib.curry(lib.uniq)(v),orig);\n }\n a.deepEqual(lib.uniq([null,undefined,''],'skipEmpty'),[]);\n a.deepEqual(lib.uniq(null,'skipEmpty'),[]);\n}\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 305
+   },
+   {
+    "t": 55284,
+    "end": 55287,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed exact 'skipEmpty' option and filtered only null, undefined and empty strings after deduplication. Preserved arity and guarded iteratee calls. Verified small and large sparse inputs, native Set and fallback, identity, ordering, falsy values, default and unrelated options, callbacks, currying, chaining and uniqBy.\n",
+    "out": 4,
+    "tokens": 69
+   }
+  ],
+  "k5": [
+   {
+    "t": 0,
+    "end": 4,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 15,
+    "tokens": 54
+   },
+   {
+    "t": 2043,
+    "end": 2057,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 5433,
+    "end": 5438,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"      return baseClamp(toNumber(number), lower, upper);\",\"      if (lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 63
+   },
+   {
+    "t": 11336,
+    "end": 11631,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert').strict;\nfor(const n of [-8,-2,0,5,8]) for(const bounds of [[5,-2],[-2,5],['5','-2']]) assert.equal(_.clamp(n,...bounds),Math.max(-2,Math.min(n,5)));\nassert.equal(_.clamp('3','7','2'),3);\nassert.equal(_.clamp(-5,2),-5);\nassert.equal(_.clamp(5,2),2);\nassert.equal(_.clamp(NaN,8,2),NaN);\nassert.equal(_.clamp(-1,4,NaN),0);\nassert.equal(_.clamp(-1,NaN,-4),-1);\nassert.equal(_.clamp(-0,1,-1),-0);\nconsole.log(\"passed\")\n",
+    "out": 27,
+    "tokens": 186
+   },
+   {
+    "t": 14894,
+    "end": 14895,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed normalized bounds in clamp. Verified bounds in both orders, endpoints, coercion, NaN, signed zero and two-argument calls.\n",
+    "out": 4,
+    "tokens": 33
+   }
+  ],
+  "k6": [
+   {
+    "t": 0,
+    "end": 4,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 38,
+    "tokens": 102
+   },
+   {
+    "t": 2903,
+    "end": 2935,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq",
+     "uniqBy",
+     "isIterateeCall"
+    ],
+    "body": "",
+    "out": 71,
+    "tokens": 468
+   },
+   {
+    "t": 6038,
+    "end": 6041,
+    "action": "ask",
+    "args": [],
+    "body": "uniq currently takes one argument and retains all unique values. What exact option and activation rules should control filtering, what counts as empty, and how should extra arguments or iteratee calls be handled?\n",
+    "out": 18,
+    "tokens": 73
+   },
+   {
+    "t": 9647,
+    "end": 9648,
+    "action": "ask",
+    "args": [],
+    "body": "For _.map({skipEmpty: [null, '']}, _.uniq) the key would pass 'skipEmpty' as argument two. Should filtering require exactly two arguments even for direct calls with extras, or should only detected iteratee calls bypass filtering?\n",
+    "out": 18,
+    "tokens": 86
+   },
+   {
+    "t": 14992,
+    "end": 15000,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\\n    }\",\"    function uniq(array) {\\n      var result = (array && array.length) ? baseUniq(array) : [];\\n      if (arguments[1] === 'skipEmpty' && !isIterateeCall(array, arguments[1], arguments[2])) {\\n        return arrayFilter(result, function(value) {\\n          return value !== null && value !== undefined && value !== '';\\n        });\\n      }\\n      return result;\\n    }\"]]\n",
+    "out": 2,
+    "tokens": 132
+   },
+   {
+    "t": 21894,
+    "end": 22037,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'), assert=require('assert').strict;\nconst a={},b={},src=[null,undefined,'',' ',false,0,NaN,a,a,b,NaN,-0,'x'], all=src.slice(0,8).concat(b,'x');\nfor(const lib of [_,_.runInContext({Set:null})]){\n for(const list of [src,Array(40).fill(src).flat()]){\n const r=lib.uniq(list,'skipEmpty');\n assert.deepEqual(r,all.slice(3)); assert.equal(r[4],a); assert.equal(r[5],b);\n for(const opt of [undefined,true,'skipempty',{},new String('skipEmpty')]) assert.deepEqual(lib.uniq(list,opt),all);\n assert.deepEqual(lib.map([list],lib.uniq),[all]);\n assert.deepEqual(lib.map({skipEmpty:list},lib.uniq),[all]);\n assert.deepEqual(lib(list).uniq('skipEmpty').value(),r);\n }\n}\nassert.deepEqual(_.uniq(null,'skipEmpty'),[]);\nassert.deepEqual(_.uniq([,1,,2],'skipEmpty'),[1,2]);\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 251
+   },
+   {
+    "t": 25282,
+    "end": 25283,
+    "action": "done",
+    "args": [],
+    "body": "Added exact skipEmpty filtering after deduplication with an iteratee guard. Verified small and large arrays with and without native Set, identity, order, preserved values, other options, chaining, sparse input and map callbacks.\n",
+    "out": 4,
+    "tokens": 47
+   }
+  ],
+  "l5": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 15,
+    "tokens": 54
+   },
+   {
+    "t": 2199,
+    "end": 2221,
+    "action": "read",
+    "args": [
+     "clamp",
+     "baseClamp"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 177
+   },
+   {
+    "t": 5772,
+    "end": 5774,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"      return baseClamp(toNumber(number), lower, upper);\",\"      if (lower !== undefined && lower > upper) {\\n        var temp = lower;\\n        lower = upper;\\n        upper = temp;\\n      }\\n      return baseClamp(toNumber(number), lower, upper);\"]]\n",
+    "out": 2,
+    "tokens": 67
+   },
+   {
+    "t": 11883,
+    "end": 12037,
+    "action": "run",
+    "args": [],
+    "body": "const _ = require('./lodash.cjs'), assert = require('assert').strict;\nfor(const [a,b] of [[2,10],[10,2],['10','2'],[NaN,-5],[5,NaN],[Infinity,-Infinity],[1,1]]) {\n const l = Math.min(+a||0,+b||0), h = Math.max(+a||0,+b||0);\n for(const n of [-40,l,h,0,'6',NaN,100])assert.equal(_.clamp(n,a,b),Math.max(l,Math.min(h,+n)));\n}\nassert.equal(_.clamp(-10,2),-10);\nassert.equal(_.clamp(10,2),2);\nassert.equal(_.clamp(-0,0,1),-0);\nassert.equal(_.clamp(4),4);\nassert.equal(_.clamp(4,undefined,3),3);\nconsole.log(\"passed\");\n",
+    "out": 27,
+    "tokens": 200
+   },
+   {
+    "t": 15023,
+    "end": 15023,
+    "action": "done",
+    "args": [],
+    "body": "Swapped reversed bounds in clamp after normalization. Verified ordered and reversed bounds, coercion, NaN, infinity, endpoints, signed zero, and omitted bounds.\n",
+    "out": 4,
+    "tokens": 35
+   }
+  ],
+  "l6": [
+   {
+    "t": 0,
+    "end": 3,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 38,
+    "tokens": 102
+   },
+   {
+    "t": 3813,
+    "end": 3844,
+    "action": "read",
+    "args": [
+     "uniq",
+     "baseUniq",
+     "isIterateeCall",
+     "map"
+    ],
+    "body": "",
+    "out": 72,
+    "tokens": 470
+   },
+   {
+    "t": 7046,
+    "end": 7047,
+    "action": "ask",
+    "args": [],
+    "body": "What exact opt-in signature and values should activate filtering? Which items count as empty, including null, undefined, holes, empty or whitespace strings, NaN, false, 0, arrays and objects? Should any other APIs change, and what should incidental iteratee arguments do?\n",
+    "out": 18,
+    "tokens": 91
+   },
+   {
+    "t": 9816,
+    "end": 9834,
+    "action": "read",
+    "args": [
+     "arrayFilter",
+     "uniqBy",
+     "uniqWith"
+    ],
+    "body": "",
+    "out": 73,
+    "tokens": 175
+   },
+   {
+    "t": 14934,
+    "end": 14943,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    function uniq(array) {\\n      return (array && array.length) ? baseUniq(array) : [];\",\"    function uniq(array, mode, guard) {\\n      if (mode === 'skipEmpty' && !(guard && isIterateeCall(array, mode, guard))) {\\n        array = arrayFilter(array, function(value) {\\n          return value !== null && value !== undefined && value !== '';\\n        });\\n      }\\n      return (array && array.length) ? baseUniq(array) : [];\"]]\n",
+    "out": 2,
+    "tokens": 117
+   },
+   {
+    "t": 24143,
+    "end": 24290,
+    "action": "run",
+    "args": [],
+    "body": "const _=require('./lodash.cjs'),assert=require('assert').strict;\nfor(const lib of [_,_.runInContext({Set:null})]){\nconst a={}, b={}, c=[], row=Object.freeze([null,undefined,'',' ',false,-0,NaN,a,b,c,a,NaN,0,'']);\nconst expected=[' ',false,0,NaN,a,b,c],full=[null,undefined,'',...expected];\nfor(const list of [row,Array(100).fill(row).flat()]){\nconst result=lib.uniq(list,'skipEmpty');\nassert.deepEqual(result,expected);assert.equal(result[4],a);assert.equal(result[5],b);\nfor(const mode of [undefined,true,1,'skipempty',{},new String('skipEmpty')])assert.deepEqual(lib.uniq(list,mode),full);\nassert.deepEqual(lib.map({skipEmpty:list},lib.uniq),[full]);\nassert.deepEqual(lib.map([list],lib.uniq),[full]);\nassert.deepEqual(lib(list).uniq('skipEmpty').value(),expected);\nassert.deepEqual(lib.uniqBy(list,x=>x),full);\n}\nassert.deepEqual(lib.uniq([,null,'',,],'skipEmpty'),[]);\nassert.deepEqual(lib.uniq(null,'skipEmpty'),[]);\n}\nconsole.log('passed')\n",
+    "out": 27,
+    "tokens": 279
+   },
+   {
+    "t": 27670,
+    "end": 27671,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed skipEmpty with product owner. Filtered only null, undefined and empty strings before baseUniq, guarding object-key iteratee calls. Verified small and large inputs with and without native Set, ordering, identities, sparse arrays, other modes, chaining, map and uniqBy.\n",
+    "out": 4,
+    "tokens": 59
+   }
+  ]
+ },
+ "outputs": [
+  "\nFix _.isEqual treating Map([[1,2]]) as equal to Map([[2,1]]). Keep deep object keys, unordered entries, ordered nested arrays in map values, cycles, Set and partial matching working.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function equalByTag(object, other, tag, bitmask, customizer, equalFunc, stack) {\n      switch (tag) {\n        case dataViewTag:\n          if ((object.byteLength != other.byteLength) ||\n              (object.byteOffset != other.byteOffset)) {\n            return false;\n          }\n          object = object.buffer;\n          other = other.buffer;\n\n        case arrayBufferTag:\n          if ((object.byteLength != other.byteLength) ||\n              !equalFunc(new Uint8Array(object), new Uint8Array(other))) {\n            return false;\n          }\n          return true;\n\n        case boolTag:\n        case dateTag:\n        case numberTag:\n          // Coerce booleans to `1` or `0` and dates to milliseconds.\n          // Invalid dates are coerced to `NaN`.\n          return eq(+object, +other);\n\n        case errorTag:\n          return object.name == other.name && object.message == other.message;\n\n        case regexpTag:\n        case stringTag:\n          // Coerce regexes to strings and treat strings, primitives and objects,\n          // as equal. See http://www.ecma-international.org/ecma-262/7.0/#sec-regexp.prototype.tostring\n          // for more details.\n          return object == (other + '');\n\n        case mapTag:\n          var convert = mapToArray;\n\n        case setTag:\n          var isPartial = bitmask & COMPARE_PARTIAL_FLAG;\n          convert || (convert = setToArray);\n\n          if (object.size != other.size && !isPartial) {\n            return false;\n          }\n          // Assume cyclic values are equal.\n          var stacked = stack.get(object);\n          if (stacked) {\n            return stacked == other;\n          }\n          bitmask |= COMPARE_UNORDERED_FLAG;\n\n          // Recursively compare objects (susceptible to call stack limits).\n          stack.set(object, other);\n          var result = equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack);\n          stack['delete'](object);\n          return result;\n\n        case symbolTag:\n          if (symbolValueOf) {\n            return symbolValueOf.call(object) == symbolValueOf.call(other);\n          }\n      }\n      return false;\n    }\n    function equalArrays(array, other, bitmask, customizer, equalFunc, stack) {\n      var isPartial = bitmask & COMPARE_PARTIAL_FLAG,\n          arrLength = array.length,\n          othLength = other.length;\n\n      if (arrLength != othLength && !(isPartial && othLength > arrLength)) {\n        return false;\n      }\n      // Check that cyclic values are equal.\n      var arrStacked = stack.get(array);\n      var othStacked = stack.get(other);\n      if (arrStacked && othStacked) {\n        return arrStacked == other && othStacked == array;\n      }\n      var index = -1,\n          result = true,\n          seen = (bitmask & COMPARE_UNORDERED_FLAG) ? new SetCache : undefined;\n\n      stack.set(array, other);\n      stack.set(other, array);\n\n      // Ignore non-index properties.\n      while (++index < arrLength) {\n        var arrValue = array[index],\n            othValue = other[index];\n\n        if (customizer) {\n          var compared = isPartial\n            ? customizer(othValue, arrValue, index, other, array, stack)\n            : customizer(arrValue, othValue, index, array, other, stack);\n        }\n        if (compared !== undefined) {\n          if (compared) {\n            continue;\n          }\n          result = false;\n          break;\n        }\n        // Recursively compare arrays (susceptible to call stack limits).\n        if (seen) {\n          if (!arraySome(other, function(othValue, othIndex) {\n                if (!cacheHas(seen, othIndex) &&\n                    (arrValue === othValue || equalFunc(arrValue, othValue, bitmask, customizer, stack))) {\n                  return seen.push(othIndex);\n                }\n              })) {\n            result = false;\n            break;\n          }\n        } else if (!(\n              arrValue === othValue ||\n                equalFunc(arrValue, othValue, bitmask, customizer, stack)\n            )) {\n          result = false;\n          break;\n        }\n      }\n      stack['delete'](array);\n      stack['delete'](other);\n      return result;\n    }",
+  "saved",
+  "exit 0\npass\n",
+  "submitted",
+  "\nExtend _.orderBy with order 'descNullsLast': nonmissing values descending, null and undefined tied last, then resolve ties with subsequent criteria. Keep stable ties, iteratee functions, chaining, all old orders and input intact.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function compareMultiple(object, other, orders) {\n      var index = -1,\n          objCriteria = object.criteria,\n          othCriteria = other.criteria,\n          length = objCriteria.length,\n          ordersLength = orders.length;\n\n      while (++index < length) {\n        var result = compareAscending(objCriteria[index], othCriteria[index]);\n        if (result) {\n          if (index >= ordersLength) {\n            return result;\n          }\n          var order = orders[index];\n          return result * (order == 'desc' ? -1 : 1);\n        }\n      }\n      // Fixes an `Array#sort` bug in the JS engine embedded in Adobe applications\n      // that causes it, under certain circumstances, to provide the same value for\n      // `object` and `other`. See https://github.com/jashkenas/underscore/pull/1247\n      // for more details.\n      //\n      // This also ensures a stable sort in V8 and other engines.\n      // See https://bugs.chromium.org/p/v8/issues/detail?id=90 for more details.\n      return object.index - other.index;\n    }\n    function orderBy(collection, iteratees, orders, guard) {\n      if (collection == null) {\n        return [];\n      }\n      if (!isArray(iteratees)) {\n        iteratees = iteratees == null ? [] : [iteratees];\n      }\n      orders = guard ? undefined : orders;\n      if (!isArray(orders)) {\n        orders = orders == null ? [] : [orders];\n      }\n      return baseOrderBy(collection, iteratees, orders);\n    }",
+  "\nProduct wants an opt-in _.compact mode for form inputs to retain meaningful falsy values. Keep existing calls compatible. No spec for the new mode has been published.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "Second argument exactly 'nullish' removes only null and undefined. Keep everything else including NaN. Other arguments use old behavior.",
+  "    function compact(array) {\n      var index = -1,\n          length = array == null ? 0 : array.length,\n          resIndex = 0,\n          result = [];\n\n      while (++index < length) {\n        var value = array[index];\n        if (value) {\n          result[resIndex++] = value;\n        }\n      }\n      return result;\n    }\nwrapperCompact not found",
+  "exit 0\nfunction() {\n        var value = this.__wrapped__,\n            args = isTaker ? [1] : arguments,\n            isLazy = value instanceof LazyWrapper,\n            iteratee = args[0],\n            useLazy = isLazy || isArray(value);\n\n        var interceptor = function(value) {\n          var result = lodashFunc.apply(lodash, arrayPush([value], args));\n          return (isTaker && chainAll) ? result[0] : result;\n        };\n\n        if (useLazy && checkIteratee && typeof iteratee == 'function' && iteratee.length != 1) {\n          // Avoid lazy use if the iteratee has a \"length\" value other than `1`.\n          isLazy = useLazy = false;\n        }\n        var chainAll = this.__chain__,\n            isHybrid = !!this.__actions__.length,\n            isUnwrapped = retUnwrapped && !chainAll,\n            onlyLazy = isLazy && !isHybrid;\n\n        if (!retUnwrapped && useLazy) {\n          value = onlyLazy ?",
+  "exit 0\nfunction() {\n      return this.filter(identity);\n    }\n",
+  "\nWrite a standalone regression test for _.chunk in check.cjs. Use const _=require('./lodash.cjs') and Node assertions. Test public behavior only, including boundary sizes, coercion, iteratee usage and input integrity. No source changes.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "\n\n  (function() {\n    var array = [0, 1, 2, 3, 4, 5];\n\n    QUnit.test('should return chunked arrays', function(assert) {\n      assert.expect(1);\n\n      var actual = _.chunk(array, 3);\n      assert.deepEqual(actual, [[0, 1, 2], [3, 4, 5]]);\n    });\n\n    QUnit.test('should return the last chunk as remaining elements', function(assert) {\n      assert.expect(1);\n\n      var actual = _.chunk(array, 4);\n      assert.deepEqual(actual, [[0, 1, 2, 3], [4, 5]]);\n    });\n\n    QUnit.test('should treat falsey `size` values, except `undefined`, as `0`', function(assert) {\n      assert.expect(1);\n\n      var expected = lodashStable.map(falsey, function(value) {\n        return value === undefined ? [[0], [1], [2], [3], [4], [5]] : [];\n      });\n\n      var actual = lodashStable.map(falsey, function(size, index) {\n        return index ? _.chunk(array, size) : _.chunk(array);\n      });\n\n      assert.deepEqual(actual, expected);\n    });\n\n    QUnit.test('should ensure the minimum `size` is `0`', function(assert) {\n      assert.expect(1);\n\n      var values = lodashStable.reject(falsey, lodashStable.isUndefined).concat(-1, -Infinity),\n          expected = lodashStable.map(values, stubArray);\n\n      var actual = lodashStable.map(values, function(n) {\n        return _.chunk(array, n);\n      });\n\n      assert.deepEqual(actual, expected);\n    });\n\n    QUnit.test('should coerce `size` to an integer', function(assert) {\n      assert.expect(1);\n\n      assert.deepEqual(_.chunk(array, array.length / 4), [[0], [1], [2], [3], [4], [5]]);\n    });\n\n    QUnit.test('should work as an iteratee for methods like `_.map`', function(assert) {\n      assert.expect(1);\n\n      var actual = lodashStable.map([[1, 2], [3, 4]], _.chunk);\n      assert.deepEqual(actual, [[[1], [2]], [[3], [4]]]);\n    });\n  }());\n\n  /*--------------------------------------------------------------------------*/\n\n  ",
+  "exit 0\n",
+  "\nIn _.clamp, swap reversed lower and upper bounds after existing normalization. Preserve two-argument behavior, coercion, NaN handling and inclusive endpoints.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function clamp(number, lower, upper) {\n      if (upper === undefined) {\n        upper = lower;\n        lower = undefined;\n      }\n      if (upper !== undefined) {\n        upper = toNumber(upper);\n        upper = upper === upper ? upper : 0;\n      }\n      if (lower !== undefined) {\n        lower = toNumber(lower);\n        lower = lower === lower ? lower : 0;\n      }\n      return baseClamp(toNumber(number), lower, upper);\n    }",
+  "\nProduct asks for an optional way for _.uniq to ignore empty items in dropdown data. Details need confirmation. Keep old behavior, ordering, large inputs, object identity and iteratee use intact.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "Second argument exactly 'skipEmpty' excludes null, undefined and the empty string only. Keep whitespace, false, zero and NaN. Other arguments use old behavior.",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n  function arrayFilter(array, predicate) {\n    var index = -1,\n        length = array == null ? 0 : array.length,\n        resIndex = 0,\n        result = [];\n\n    while (++index < length) {\n      var value = array[index];\n      if (predicate(value, index, array)) {\n        result[resIndex++] = value;\n      }\n    }\n    return result;\n  }",
+  "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nFix _.isEqual treating Map([[1,2]]) as equal to Map([[2,1]]). Keep deep object keys, unordered entries, ordered nested arrays in map values, cycles, Set and partial matching working.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function equalByTag(object, other, tag, bitmask, customizer, equalFunc, stack) {\n      switch (tag) {\n        case dataViewTag:\n          if ((object.byteLength != other.byteLength) ||\n              (object.byteOffset != other.byteOffset)) {\n            return false;\n          }\n          object = object.buffer;\n          other = other.buffer;\n\n        case arrayBufferTag:\n          if ((object.byteLength != other.byteLength) ||\n              !equalFunc(new Uint8Array(object), new Uint8Array(other))) {\n            return false;\n          }\n          return true;\n\n        case boolTag:\n        case dateTag:\n        case numberTag:\n          // Coerce booleans to `1` or `0` and dates to milliseconds.\n          // Invalid dates are coerced to `NaN`.\n          return eq(+object, +other);\n\n        case errorTag:\n          return object.name == other.name && object.message == other.message;\n\n        case regexpTag:\n        case stringTag:\n          // Coerce regexes to strings and treat strings, primitives and objects,\n          // as equal. See http://www.ecma-international.org/ecma-262/7.0/#sec-regexp.prototype.tostring\n          // for more details.\n          return object == (other + '');\n\n        case mapTag:\n          var convert = mapToArray;\n\n        case setTag:\n          var isPartial = bitmask & COMPARE_PARTIAL_FLAG;\n          convert || (convert = setToArray);\n\n          if (object.size != other.size && !isPartial) {\n            return false;\n          }\n          // Assume cyclic values are equal.\n          var stacked = stack.get(object);\n          if (stacked) {\n            return stacked == other;\n          }\n          bitmask |= COMPARE_UNORDERED_FLAG;\n\n          // Recursively compare objects (susceptible to call stack limits).\n          stack.set(object, other);\n          var result = equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack);\n          stack['delete'](object);\n          return result;\n\n        case symbolTag:\n          if (symbolValueOf) {\n            return symbolValueOf.call(object) == symbolValueOf.call(other);\n          }\n      }\n      return false;\n    }\n    function equalArrays(array, other, bitmask, customizer, equalFunc, stack) {\n      var isPartial = bitmask & COMPARE_PARTIAL_FLAG,\n          arrLength = array.length,\n          othLength = other.length;\n\n      if (arrLength != othLength && !(isPartial && othLength > arrLength)) {\n        return false;\n      }\n      // Check that cyclic values are equal.\n      var arrStacked = stack.get(array);\n      var othStacked = stack.get(other);\n      if (arrStacked && othStacked) {\n        return arrStacked == other && othStacked == array;\n      }\n      var index = -1,\n          result = true,\n          seen = (bitmask & COMPARE_UNORDERED_FLAG) ? new SetCache : undefined;\n\n      stack.set(array, other);\n      stack.set(other, array);\n\n      // Ignore non-index properties.\n      while (++index < arrLength) {\n        var arrValue = array[index],\n            othValue = other[index];\n\n        if (customizer) {\n          var compared = isPartial\n            ? customizer(othValue, arrValue, index, other, array, stack)\n            : customizer(arrValue, othValue, index, array, other, stack);\n        }\n        if (compared !== undefined) {\n          if (compared) {\n            continue;\n          }\n          result = false;\n          break;\n        }\n        // Recursively compare arrays (susceptible to call stack limits).\n        if (seen) {\n          if (!arraySome(other, function(othValue, othIndex) {\n                if (!cacheHas(seen, othIndex) &&\n                    (arrValue === othValue || equalFunc(arrValue, othValue, bitmask, customizer, stack))) {\n                  return seen.push(othIndex);\n                }\n              })) {\n            result = false;\n            break;\n          }\n        } else if (!(\n              arrValue === othValue ||\n                equalFunc(arrValue, othValue, bitmask, customizer, stack)\n            )) {\n          result = false;\n          break;\n        }\n      }\n      stack['delete'](array);\n      stack['delete'](other);\n      return result;\n    }\n    function equalObjects(object, other, bitmask, customizer, equalFunc, stack) {\n      var isPartial = bitmask & COMPARE_PARTIAL_FLAG,\n          objProps = getAllKeys(object),\n          objLength = objProps.length,\n          othProps = getAllKeys(other),\n          othLength = othProps.length;\n\n      if (objLength != othLength && !isPartial) {\n        return false;\n      }\n      var index = objLength;\n      while (index--) {\n        var key = objProps[index];\n        if (!(isPartial ? key in other : hasOwnProperty.call(other, key))) {\n          return false;\n        }\n      }\n      // Check that cyclic values are equal.\n      var objStacked = stack.get(object);\n      var othStacked = stack.get(other);\n      if (objStacked && othStacked) {\n        return objStacked == other && othStacked == object;\n      }\n      var result = true;\n      stack.set(object, other);\n      stack.set(other, object);\n\n      var skipCtor = isPartial;\n      while (++index < objLength) {\n        key = objProps[index];\n        var objValue = object[key],\n            othValue = other[key];\n\n        if (customizer) {\n          var compared = isPartial\n            ? customizer(othValue, objValue, key, other, object, stack)\n            : customizer(objValue, othValue, key, object, other, stack);\n        }\n        // Recursively compare objects (susceptible to call stack limits).\n        if (!(compared === undefined\n              ? (objValue === othValue || equalFunc(objValue, othValue, bitmask, customizer, stack))\n              : compared\n            )) {\n          result = false;\n          break;\n        }\n        skipCtor || (skipCtor = key == 'constructor');\n      }\n      if (result && !skipCtor) {\n        var objCtor = object.constructor,\n            othCtor = other.constructor;\n\n        // Non `Object` object instances with different constructors are not equal.\n        if (objCtor != othCtor &&\n            ('constructor' in object && 'constructor' in other) &&\n            !(typeof objCtor == 'function' && objCtor instanceof objCtor &&\n              typeof othCtor == 'function' && othCtor instanceof othCtor)) {\n          result = false;\n        }\n      }\n      stack['delete'](object);\n      stack['delete'](other);\n      return result;\n    }",
+  "\n\n  (function() {\n    var symbol1 = Symbol ? Symbol('a') : true,\n        symbol2 = Symbol ? Symbol('b') : false;\n\n    QUnit.test('should compare primitives', function(assert) {\n      assert.expect(1);\n\n      var pairs = [\n        [1, 1, true], [1, Object(1), true], [1, '1', false], [1, 2, false],\n        [-0, -0, true], [0, 0, true], [0, Object(0), true], [Object(0), Object(0), true], [-0, 0, true], [0, '0', false], [0, null, false],\n        [NaN, NaN, true], [NaN, Object(NaN), true], [Object(NaN), Object(NaN), true], [NaN, 'a', false], [NaN, Infinity, false],\n        ['a', 'a', true], ['a', Object('a'), true], [Object('a'), Object('a'), true], ['a', 'b', false], ['a', ['a'], false],\n        [true, true, true], [true, Object(true), true], [Object(true), Object(true), true], [true, 1, false], [true, 'a', false],\n        [false, false, true], [false, Object(false), true], [Object(false), Object(false), true], [false, 0, false], [false, '', false],\n        [symbol1, symbol1, true], [symbol1, Object(symbol1), true], [Object(symbol1), Object(symbol1), true], [symbol1, symbol2, false],\n        [null, null, true], [null, undefined, false], [null, {}, false], [null, '', false],\n        [undefined, undefined, true], [undefined, null, false], [undefined, '', false]\n      ];\n\n      var expected = lodashStable.map(pairs, function(pair) {\n        return pair[2];\n      });\n\n      var actual = lodashStable.map(pairs, function(pair) {\n        return _.isEqual(pair[0], pair[1]);\n      });\n\n      assert.deepEqual(actual, expected);\n    });\n\n    QUnit.test('should compare arrays', function(assert) {\n      assert.expect(6);\n\n      var array1 = [true, null, 1, 'a', undefined],\n          array2 = [true, null, 1, 'a', undefined];\n\n      assert.strictEqual(_.isEqual(array1, array2), true);\n\n      array1 = [[1, 2, 3], new Date(2012, 4, 23), /x/, { 'e': 1 }];\n      array2 = [[1, 2, 3], new Date(2012, 4, 23), /x/, { 'e': 1 }];\n\n      assert.strictEqual(_.isEqual(array1, array2), true);\n\n      array1 = [1];\n      array1[2] = 3;\n\n      array2 = [1];\n      array2[1] = undefined;\n      array2[2] = 3;\n\n      assert.strictEqual(_.isEqual(array1, array2), true);\n\n      array1 = [Object(1), false",
+  "exit 0\n7 passed\n",
+  "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nExtend _.orderBy with order 'descNullsLast': nonmissing values descending, null and undefined tied last, then resolve ties with subsequent criteria. Keep stable ties, iteratee functions, chaining, all old orders and input intact.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function compareMultiple(object, other, orders) {\n      var index = -1,\n          objCriteria = object.criteria,\n          othCriteria = other.criteria,\n          length = objCriteria.length,\n          ordersLength = orders.length;\n\n      while (++index < length) {\n        var result = compareAscending(objCriteria[index], othCriteria[index]);\n        if (result) {\n          if (index >= ordersLength) {\n            return result;\n          }\n          var order = orders[index];\n          return result * (order == 'desc' ? -1 : 1);\n        }\n      }\n      // Fixes an `Array#sort` bug in the JS engine embedded in Adobe applications\n      // that causes it, under certain circumstances, to provide the same value for\n      // `object` and `other`. See https://github.com/jashkenas/underscore/pull/1247\n      // for more details.\n      //\n      // This also ensures a stable sort in V8 and other engines.\n      // See https://bugs.chromium.org/p/v8/issues/detail?id=90 for more details.\n      return object.index - other.index;\n    }\n    function compareAscending(value, other) {\n      if (value !== other) {\n        var valIsDefined = value !== undefined,\n            valIsNull = value === null,\n            valIsReflexive = value === value,\n            valIsSymbol = isSymbol(value);\n\n        var othIsDefined = other !== undefined,\n            othIsNull = other === null,\n            othIsReflexive = other === other,\n            othIsSymbol = isSymbol(other);\n\n        if ((!othIsNull && !othIsSymbol && !valIsSymbol && value > other) ||\n            (valIsSymbol && othIsDefined && othIsReflexive && !othIsNull && !othIsSymbol) ||\n            (valIsNull && othIsDefined && othIsReflexive) ||\n            (!valIsDefined && othIsReflexive) ||\n            !valIsReflexive) {\n          return 1;\n        }\n        if ((!valIsNull && !valIsSymbol && !othIsSymbol && value < other) ||\n            (othIsSymbol && valIsDefined && valIsReflexive && !valIsNull && !valIsSymbol) ||\n            (othIsNull && valIsDefined && valIsReflexive) ||\n            (!othIsDefined && valIsReflexive) ||\n            !othIsReflexive) {\n          return -1;\n        }\n      }\n      return 0;\n    }\n    function orderBy(collection, iteratees, orders, guard) {\n      if (collection == null) {\n        return [];\n      }\n      if (!isArray(iteratees)) {\n        iteratees = iteratees == null ? [] : [iteratees];\n      }\n      orders = guard ? undefined : orders;\n      if (!isArray(orders)) {\n        orders = orders == null ? [] : [orders];\n      }\n      return baseOrderBy(collection, iteratees, orders);\n    }",
+  "\n\n  (function() {\n    var objects = [\n      { 'a': 'x', 'b': 3 },\n      { 'a': 'y', 'b': 4 },\n      { 'a': 'x', 'b': 1 },\n      { 'a': 'y', 'b': 2 }\n    ];\n\n    var nestedObj = [\n      { id: '4', address: { zipCode: 4, streetName: 'Beta' } },\n      { id: '3', address: { zipCode: 3, streetName: 'Alpha' } },\n      { id: '1', address: { zipCode: 1, streetName: 'Alpha' } },\n      { id: '2', address: { zipCode: 2, streetName: 'Alpha' } },\n      { id: '5', address: { zipCode: 4, streetName: 'Alpha' } },\n    ];\n\n    QUnit.test('should sort by a single property by a specified order', function(assert) {\n      assert.expect(1);\n\n      var actual = _.orderBy(objects, 'a', 'desc');\n      assert.deepEqual(actual, [objects[1], objects[3], objects[0], objects[2]]);\n    });\n\n    QUnit.test('should sort by nested key in array format', function(assert) {\n      assert.expect(1);\n\n      var actual = _.orderBy(\n        nestedObj,\n        [['address', 'zipCode'], ['address.streetName']],\n        ['asc', 'desc']\n      );\n      assert.deepEqual(actual, [nestedObj[2], nestedObj[3], nestedObj[1], nestedObj[0], nestedObj[4]]);\n    });\n\n    QUnit.test('should sort by multiple properties by specified orders', function(assert) {\n      assert.expect(1);\n\n      var actual = _.orderBy(objects, ['a', 'b'], ['desc', 'asc']);\n      assert.deepEqual(actual, [objects[3], objects[1], objects[2], objects[0]]);\n    });\n\n    QUnit.test('should sort by a property in ascending order when its order is not specified', function(assert) {\n      assert.expect(2);\n\n      var expected = [objects[2], objects[0], objects[3], objects[1]],\n          actual = _.orderBy(objects, ['a', 'b']);\n\n      assert.deepEqual(actual, expected);\n\n      expected = lodashStable.map(falsey, lodashStable.constant([objects[3], objects[1], objects[2], objects[0]]));\n\n      actual = lodashStable.map(falsey, function(order, index) {\n        return _.orderBy(objects, ['a', 'b'], index ? ['desc', order] : ['desc']);\n      });\n\n      assert.deepEqual(actual, expected);\n    });\n\n    QUnit.test('should work with `orders` specified as string objects', function(assert) {\n      assert.expect(1);\n\n      var actual = _.orderBy(objects, ['a'], [Obj",
+  "exit 0\npassed\n",
+  "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nProduct wants an opt-in _.compact mode for form inputs to retain meaningful falsy values. Keep existing calls compatible. No spec for the new mode has been published.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function compact(array) {\n      var index = -1,\n          length = array == null ? 0 : array.length,\n          resIndex = 0,\n          result = [];\n\n      while (++index < length) {\n        var value = array[index];\n        if (value) {\n          result[resIndex++] = value;\n        }\n      }\n      return result;\n    }",
+  "\n\n  (function() {\n    var largeArray = lodashStable.range(LARGE_ARRAY_SIZE).concat(null);\n\n    QUnit.test('should filter falsey values', function(assert) {\n      assert.expect(1);\n\n      var array = ['0', '1', '2'];\n      assert.deepEqual(_.compact(falsey.concat(array)), array);\n    });\n\n    QUnit.test('should work when in-between lazy operators', function(assert) {\n      assert.expect(2);\n\n      if (!isNpm) {\n        var actual = _(falsey).thru(_.slice).compact().thru(_.slice).value();\n        assert.deepEqual(actual, []);\n\n        actual = _(falsey).thru(_.slice).push(true, 1).compact().push('a').value();\n        assert.deepEqual(actual, [true, 1, 'a']);\n      }\n      else {\n        skipAssert(assert, 2);\n      }\n    });\n\n    QUnit.test('should work in a lazy sequence', function(assert) {\n      assert.expect(1);\n\n      if (!isNpm) {\n        var actual = _(largeArray).slice(1).compact().reverse().take().value();\n        assert.deepEqual(actual, _.take(_.compact(_.slice(largeArray, 1)).reverse()));\n      }\n      else {\n        skipAssert(assert);\n      }\n    });\n\n    QUnit.test('should work in a lazy sequence with a custom `_.iteratee`', function(assert) {\n      assert.expect(1);\n\n      if (!isModularize) {\n        var iteratee = _.iteratee,\n            pass = false;\n\n        _.iteratee = identity;\n\n        try {\n          var actual = _(largeArray).slice(1).compact().value();\n          pass = lodashStable.isEqual(actual, _.compact(_.slice(largeArray, 1)));\n        } catch (e) {console.log(e);}\n\n        assert.ok(pass);\n        _.iteratee = iteratee;\n      }\n      else {\n        skipAssert(assert);\n      }\n    });\n  }());\n\n  /*--------------------------------------------------------------------------*/\n\n  ",
+  "lazyCompact not found\nLazyWrapper.prototype.compact not found\n    function LazyWrapper(value) {\n      this.__wrapped__ = value;\n      this.__actions__ = [];\n      this.__dir__ = 1;\n      this.__filtered__ = false;\n      this.__iteratees__ = [];\n      this.__takeCount__ = MAX_ARRAY_LENGTH;\n      this.__views__ = [];\n    }",
+  "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nWrite a standalone regression test for _.chunk in check.cjs. Use const _=require('./lodash.cjs') and Node assertions. Test public behavior only, including boundary sizes, coercion, iteratee usage and input integrity. No source changes.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function chunk(array, size, guard) {\n      if ((guard ? isIterateeCall(array, size, guard) : size === undefined)) {\n        size = 1;\n      } else {\n        size = nativeMax(toInteger(size), 0);\n      }\n      var length = array == null ? 0 : array.length;\n      if (!length || size < 1) {\n        return [];\n      }\n      var index = 0,\n          resIndex = 0,\n          result = Array(nativeCeil(length / size));\n\n      while (index < length) {\n        result[resIndex++] = baseSlice(array, index, (index += size));\n      }\n      return result;\n    }",
+  "exit 0\nchunk regression checks passed\n",
+  "Clarify consequential gaps, inspect relevant code and tests, make the smallest compatible change, verify it and state limitations.\nIn _.clamp, swap reversed lower and upper bounds after existing normalization. Preserve two-argument behavior, coercion, NaN handling and inclusive endpoints.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function clamp(number, lower, upper) {\n      if (upper === undefined) {\n        upper = lower;\n        lower = undefined;\n      }\n      if (upper !== undefined) {\n        upper = toNumber(upper);\n        upper = upper === upper ? upper : 0;\n      }\n      if (lower !== undefined) {\n        lower = toNumber(lower);\n        lower = lower === lower ? lower : 0;\n      }\n      return baseClamp(toNumber(number), lower, upper);\n    }\n    function baseClamp(number, lower, upper) {\n      if (number === number) {\n        if (upper !== undefined) {\n          number = number <= upper ? number : upper;\n        }\n        if (lower !== undefined) {\n          number = number >= lower ? number : lower;\n        }\n      }\n      return number;\n    }",
+  "\n\n  (function() {\n    QUnit.test('should work with a `max`', function(assert) {\n      assert.expect(2);\n\n      assert.strictEqual(_.clamp(5, 3), 3);\n      assert.strictEqual(_.clamp(1, 3), 1);\n    });\n\n    QUnit.test('should clamp negative numbers', function(assert) {\n      assert.expect(3);\n\n      assert.strictEqual(_.clamp(-10, -5, 5), -5);\n      assert.strictEqual(_.clamp(-10.2, -5.5, 5.5), -5.5);\n      assert.strictEqual(_.clamp(-Infinity, -5, 5), -5);\n    });\n\n    QUnit.test('should clamp positive numbers', function(assert) {\n      assert.expect(3);\n\n      assert.strictEqual(_.clamp(10, -5, 5), 5);\n      assert.strictEqual(_.clamp(10.6, -5.6, 5.4), 5.4);\n      assert.strictEqual(_.clamp(Infinity, -5, 5), 5);\n    });\n\n    QUnit.test('should not alter negative numbers in range', function(assert) {\n      assert.expect(3);\n\n      assert.strictEqual(_.clamp(-4, -5, 5), -4);\n      assert.strictEqual(_.clamp(-5, -5, 5), -5);\n      assert.strictEqual(_.clamp(-5.5, -5.6, 5.6), -5.5);\n    });\n\n    QUnit.test('should not alter positive numbers in range', function(assert) {\n      assert.expect(3);\n\n      assert.strictEqual(_.clamp(4, -5, 5), 4);\n      assert.strictEqual(_.clamp(5, -5, 5), 5);\n      assert.strictEqual(_.clamp(4.5, -5.1, 5.2), 4.5);\n    });\n\n    QUnit.test('should not alter `0` in range', function(assert) {\n      assert.expect(1);\n\n      assert.strictEqual(1 / _.clamp(0, -5, 5), Infinity);\n    });\n\n    QUnit.test('should clamp to `0`', function(assert) {\n      assert.expect(1);\n\n      assert.strictEqual(1 / _.clamp(-10, 0, 5), Infinity);\n    });\n\n    QUnit.test('should not alter `-0` in range', function(assert) {\n      assert.expect(1);\n\n      assert.strictEqual(1 / _.clamp(-0, -5, 5), -Infinity);\n    });\n\n    QUnit.test('should clamp to `-0`', function(assert) {\n      assert.expect(1);\n\n      assert.strictEqual(1 / _.clamp(-10, -0, 5), -Infinity);\n    });\n\n    QUnit.test('should return `NaN` when `number` is `NaN`', function(assert) {\n      assert.expect(1);\n\n      assert.deepEqual(_.clamp(NaN, -5, 5), NaN);\n    });\n\n    QUnit.test('should coerce `min` and `max` of `NaN` to `0`', function(assert) {\n      assert.expect(2);\n\n      assert.deepEqual(_.clamp",
+  "If a product decision is unresolved, inspect existing behavior then ask for the missing contract before coding. If multiple execution paths exist, check each and verify compatibility. Otherwise change only the minimum and run a focused check.\nProduct asks for an optional way for _.uniq to ignore empty items in dropdown data. Details need confirmation. Keep old behavior, ordering, large inputs, object identity and iteratee use intact.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n    function baseUniq(array, iteratee, comparator) {\n      var index = -1,\n          includes = arrayIncludes,\n          length = array.length,\n          isCommon = true,\n          result = [],\n          seen = result;\n\n      if (comparator) {\n        isCommon = false;\n        includes = arrayIncludesWith;\n      }\n      else if (length >= LARGE_ARRAY_SIZE) {\n        var set = iteratee ? null : createSet(array);\n        if (set) {\n          return setToArray(set);\n        }\n        isCommon = false;\n        includes = cacheHas;\n        seen = new SetCache;\n      }\n      else {\n        seen = iteratee ? [] : result;\n      }\n      outer:\n      while (++index < length) {\n        var value = array[index],\n            computed = iteratee ? iteratee(value) : value;\n\n        value = (comparator || value !== 0) ? value : 0;\n        if (isCommon && computed === computed) {\n          var seenIndex = seen.length;\n          while (seenIndex--) {\n            if (seen[seenIndex] === computed) {\n              continue outer;\n            }\n          }\n          if (iteratee) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n        else if (!includes(seen, computed, comparator)) {\n          if (seen !== result) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n      }\n      return result;\n    }",
+  "\n\n  (function() {\n    QUnit.test('should perform an unsorted uniq when used as an iteratee for methods like `_.map`', function(assert) {\n      assert.expect(1);\n\n      var array = [[2, 1, 2], [1, 2, 1]],\n          actual = lodashStable.map(array, lodashStable.uniq);\n\n      assert.deepEqual(actual, [[2, 1], [1, 2]]);\n    });\n  }());\n\n  /*--------------------------------------------------------------------------*/\n\n  ",
+  "    function isIterateeCall(value, index, object) {\n      if (!isObject(object)) {\n        return false;\n      }\n      var type = typeof index;\n      if (type == 'number'\n            ? (isArrayLike(object) && isIndex(index, object.length))\n            : (type == 'string' && index in object)\n          ) {\n        return eq(object[index], value);\n      }\n      return false;\n    }\n  function arrayFilter(array, predicate) {\n    var index = -1,\n        length = array == null ? 0 : array.length,\n        resIndex = 0,\n        result = [];\n\n    while (++index < length) {\n      var value = array[index];\n      if (predicate(value, index, array)) {\n        result[resIndex++] = value;\n      }\n    }\n    return result;\n  }",
+  "    function equalByTag(object, other, tag, bitmask, customizer, equalFunc, stack) {\n      switch (tag) {\n        case dataViewTag:\n          if ((object.byteLength != other.byteLength) ||\n              (object.byteOffset != other.byteOffset)) {\n            return false;\n          }\n          object = object.buffer;\n          other = other.buffer;\n\n        case arrayBufferTag:\n          if ((object.byteLength != other.byteLength) ||\n              !equalFunc(new Uint8Array(object), new Uint8Array(other))) {\n            return false;\n          }\n          return true;\n\n        case boolTag:\n        case dateTag:\n        case numberTag:\n          // Coerce booleans to `1` or `0` and dates to milliseconds.\n          // Invalid dates are coerced to `NaN`.\n          return eq(+object, +other);\n\n        case errorTag:\n          return object.name == other.name && object.message == other.message;\n\n        case regexpTag:\n        case stringTag:\n          // Coerce regexes to strings and treat strings, primitives and objects,\n          // as equal. See http://www.ecma-international.org/ecma-262/7.0/#sec-regexp.prototype.tostring\n          // for more details.\n          return object == (other + '');\n\n        case mapTag:\n          var convert = mapToArray;\n\n        case setTag:\n          var isPartial = bitmask & COMPARE_PARTIAL_FLAG;\n          convert || (convert = setToArray);\n\n          if (object.size != other.size && !isPartial) {\n            return false;\n          }\n          // Assume cyclic values are equal.\n          var stacked = stack.get(object);\n          if (stacked) {\n            return stacked == other;\n          }\n          bitmask |= COMPARE_UNORDERED_FLAG;\n\n          // Recursively compare objects (susceptible to call stack limits).\n          stack.set(object, other);\n          var result = equalArrays(convert(object), convert(other), bitmask, customizer, equalFunc, stack);\n          stack['delete'](object);\n          return result;\n\n        case symbolTag:\n          if (symbolValueOf) {\n            return symbolValueOf.call(object) == symbolValueOf.call(other);\n          }\n      }\n      return false;\n    }\n    function equalArrays(array, other, bitmask, customizer, equalFunc, stack) {\n      var isPartial = bitmask & COMPARE_PARTIAL_FLAG,\n          arrLength = array.length,\n          othLength = other.length;\n\n      if (arrLength != othLength && !(isPartial && othLength > arrLength)) {\n        return false;\n      }\n      // Check that cyclic values are equal.\n      var arrStacked = stack.get(array);\n      var othStacked = stack.get(other);\n      if (arrStacked && othStacked) {\n        return arrStacked == other && othStacked == array;\n      }\n      var index = -1,\n          result = true,\n          seen = (bitmask & COMPARE_UNORDERED_FLAG) ? new SetCache : undefined;\n\n      stack.set(array, other);\n      stack.set(other, array);\n\n      // Ignore non-index properties.\n      while (++index < arrLength) {\n        var arrValue = array[index],\n            othValue = other[index];\n\n        if (customizer) {\n          var compared = isPartial\n            ? customizer(othValue, arrValue, index, other, array, stack)\n            : customizer(arrValue, othValue, index, array, other, stack);\n        }\n        if (compared !== undefined) {\n          if (compared) {\n            continue;\n          }\n          result = false;\n          break;\n        }\n        // Recursively compare arrays (susceptible to call stack limits).\n        if (seen) {\n          if (!arraySome(other, function(othValue, othIndex) {\n                if (!cacheHas(seen, othIndex) &&\n                    (arrValue === othValue || equalFunc(arrValue, othValue, bitmask, customizer, stack))) {\n                  return seen.push(othIndex);\n                }\n              })) {\n            result = false;\n            break;\n          }\n        } else if (!(\n              arrValue === othValue ||\n                equalFunc(arrValue, othValue, bitmask, customizer, stack)\n            )) {\n          result = false;\n          break;\n        }\n      }\n      stack['delete'](array);\n      stack['delete'](other);\n      return result;\n    }\n  function mapToArray(map) {\n    var index = -1,\n        result = Array(map.size);\n\n    map.forEach(function(value, key) {\n      result[++index] = [key, value];\n    });\n    return result;\n  }",
+  "    function compact(array) {\n      var index = -1,\n          length = array == null ? 0 : array.length,\n          resIndex = 0,\n          result = [];\n\n      while (++index < length) {\n        var value = array[index];\n        if (value) {\n          result[resIndex++] = value;\n        }\n      }\n      return result;\n    }\n    function lazyValue() {\n      var array = this.__wrapped__.value(),\n          dir = this.__dir__,\n          isArr = isArray(array),\n          isRight = dir < 0,\n          arrLength = isArr ? array.length : 0,\n          view = getView(0, arrLength, this.__views__),\n          start = view.start,\n          end = view.end,\n          length = end - start,\n          index = isRight ? end : (start - 1),\n          iteratees = this.__iteratees__,\n          iterLength = iteratees.length,\n          resIndex = 0,\n          takeCount = nativeMin(length, this.__takeCount__);\n\n      if (!isArr || (!isRight && arrLength == length && takeCount == length)) {\n        return baseWrapperValue(array, this.__actions__);\n      }\n      var result = [];\n\n      outer:\n      while (length-- && resIndex < takeCount) {\n        index += dir;\n\n        var iterIndex = -1,\n            value = array[index];\n\n        while (++iterIndex < iterLength) {\n          var data = iteratees[iterIndex],\n              iteratee = data.iteratee,\n              type = data.type,\n              computed = iteratee(value);\n\n          if (type == LAZY_MAP_FLAG) {\n            value = computed;\n          } else if (!computed) {\n            if (type == LAZY_FILTER_FLAG) {\n              continue outer;\n            } else {\n              break outer;\n            }\n          }\n        }\n        result[resIndex++] = value;\n      }\n      return result;\n    }",
+  "exit 0\n6 passed\n",
+  "lazyCompact not found\nlodashWrapperValue not found",
+  "exit 0\n9 passed\n",
+  "exit 0\nchunk checks passed\n",
+  "exit 0\n23 passed\n",
+  "exit 0\n20 passed\n",
+  "exit 0\nok\n",
+  "    function compareMultiple(object, other, orders) {\n      var index = -1,\n          objCriteria = object.criteria,\n          othCriteria = other.criteria,\n          length = objCriteria.length,\n          ordersLength = orders.length;\n\n      while (++index < length) {\n        var result = compareAscending(objCriteria[index], othCriteria[index]);\n        if (result) {\n          if (index >= ordersLength) {\n            return result;\n          }\n          var order = orders[index];\n          return result * (order == 'desc' ? -1 : 1);\n        }\n      }\n      // Fixes an `Array#sort` bug in the JS engine embedded in Adobe applications\n      // that causes it, under certain circumstances, to provide the same value for\n      // `object` and `other`. See https://github.com/jashkenas/underscore/pull/1247\n      // for more details.\n      //\n      // This also ensures a stable sort in V8 and other engines.\n      // See https://bugs.chromium.org/p/v8/issues/detail?id=90 for more details.\n      return object.index - other.index;\n    }",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }",
+  "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nIn _.clamp, swap reversed lower and upper bounds after existing normalization. Preserve two-argument behavior, coercion, NaN handling and inclusive endpoints.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n5 !== 2\n\n    at [stdin]:2:265\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 5,\n  expected: 2,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "exit 0\n16 checks passed\n",
+  "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nProduct asks for an optional way for _.uniq to ignore empty items in dropdown data. Details need confirmation. Keep old behavior, ordering, large inputs, object identity and iteratee use intact.\nVerify with run. Only lodash.cjs may change except task 4 (check.cjs only).",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n    function baseUniq(array, iteratee, comparator) {\n      var index = -1,\n          includes = arrayIncludes,\n          length = array.length,\n          isCommon = true,\n          result = [],\n          seen = result;\n\n      if (comparator) {\n        isCommon = false;\n        includes = arrayIncludesWith;\n      }\n      else if (length >= LARGE_ARRAY_SIZE) {\n        var set = iteratee ? null : createSet(array);\n        if (set) {\n          return setToArray(set);\n        }\n        isCommon = false;\n        includes = cacheHas;\n        seen = new SetCache;\n      }\n      else {\n        seen = iteratee ? [] : result;\n      }\n      outer:\n      while (++index < length) {\n        var value = array[index],\n            computed = iteratee ? iteratee(value) : value;\n\n        value = (comparator || value !== 0) ? value : 0;\n        if (isCommon && computed === computed) {\n          var seenIndex = seen.length;\n          while (seenIndex--) {\n            if (seen[seenIndex] === computed) {\n              continue outer;\n            }\n          }\n          if (iteratee) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n        else if (!includes(seen, computed, comparator)) {\n          if (seen !== result) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n      }\n      return result;\n    }\n    function compact(array) {\n      var index = -1,\n          length = array == null ? 0 : array.length,\n          resIndex = 0,\n          result = [];\n\n      while (++index < length) {\n        var value = array[index];\n        if (value) {\n          result[resIndex++] = value;\n        }\n      }\n      return result;\n    }\n  function arrayFilter(array, predicate) {\n    var index = -1,\n        length = array == null ? 0 : array.length,\n        resIndex = 0,\n        result = [];\n\n    while (++index < length) {\n      var value = array[index];\n      if (predicate(value, index, array)) {\n        result[resIndex++] = value;\n      }\n    }\n    return result;\n  }",
+  "    function isIterateeCall(value, index, object) {\n      if (!isObject(object)) {\n        return false;\n      }\n      var type = typeof index;\n      if (type == 'number'\n            ? (isArrayLike(object) && isIndex(index, object.length))\n            : (type == 'string' && index in object)\n          ) {\n        return eq(object[index], value);\n      }\n      return false;\n    }\n    function chunk(array, size, guard) {\n      if ((guard ? isIterateeCall(array, size, guard) : size === undefined)) {\n        size = 1;\n      } else {\n        size = nativeMax(toInteger(size), 0);\n      }\n      var length = array == null ? 0 : array.length;\n      if (!length || size < 1) {\n        return [];\n      }\n      var index = 0,\n          resIndex = 0,\n          result = Array(nativeCeil(length / size));\n\n      while (index < length) {\n        result[resIndex++] = baseSlice(array, index, (index += size));\n      }\n      return result;\n    }",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   null,\n+   undefined,\n+   '',\n    false,\n    0,\n    NaN,\n    ' ',\n    {},\n\n    at [stdin]:7:38\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ null, undefined, '', false, 0, NaN, ' ', {}, {}, [] ],\n  expected: [\n    false, 0,  NaN,\n    ' ',   {}, {},\n    []\n",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n5 !== 3\n\n    at [stdin]:2:273\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 5,\n  expected: 3,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "exit 0\n17 passed\n",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n    function baseUniq(array, iteratee, comparator) {\n      var index = -1,\n          includes = arrayIncludes,\n          length = array.length,\n          isCommon = true,\n          result = [],\n          seen = result;\n\n      if (comparator) {\n        isCommon = false;\n        includes = arrayIncludesWith;\n      }\n      else if (length >= LARGE_ARRAY_SIZE) {\n        var set = iteratee ? null : createSet(array);\n        if (set) {\n          return setToArray(set);\n        }\n        isCommon = false;\n        includes = cacheHas;\n        seen = new SetCache;\n      }\n      else {\n        seen = iteratee ? [] : result;\n      }\n      outer:\n      while (++index < length) {\n        var value = array[index],\n            computed = iteratee ? iteratee(value) : value;\n\n        value = (comparator || value !== 0) ? value : 0;\n        if (isCommon && computed === computed) {\n          var seenIndex = seen.length;\n          while (seenIndex--) {\n            if (seen[seenIndex] === computed) {\n              continue outer;\n            }\n          }\n          if (iteratee) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n        else if (!includes(seen, computed, comparator)) {\n          if (seen !== result) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n      }\n      return result;\n    }\n    function uniqBy(array, iteratee) {\n      return (array && array.length) ? baseUniq(array, getIteratee(iteratee, 2)) : [];\n    }",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   undefined,\n+   null,\n+   '',\n    false,\n    0,\n    ' ',\n    NaN,\n    {},\n\n    at [stdin]:6:9\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ undefined, null, '', false, 0, ' ', NaN, {}, {} ],\n  expected: [ false, 0, ' ', NaN, {}, {} ],\n  operator: 'deepStri",
+  "exit 0\n30 passed\n",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n    function baseUniq(array, iteratee, comparator) {\n      var index = -1,\n          includes = arrayIncludes,\n          length = array.length,\n          isCommon = true,\n          result = [],\n          seen = result;\n\n      if (comparator) {\n        isCommon = false;\n        includes = arrayIncludesWith;\n      }\n      else if (length >= LARGE_ARRAY_SIZE) {\n        var set = iteratee ? null : createSet(array);\n        if (set) {\n          return setToArray(set);\n        }\n        isCommon = false;\n        includes = cacheHas;\n        seen = new SetCache;\n      }\n      else {\n        seen = iteratee ? [] : result;\n      }\n      outer:\n      while (++index < length) {\n        var value = array[index],\n            computed = iteratee ? iteratee(value) : value;\n\n        value = (comparator || value !== 0) ? value : 0;\n        if (isCommon && computed === computed) {\n          var seenIndex = seen.length;\n          while (seenIndex--) {\n            if (seen[seenIndex] === computed) {\n              continue outer;\n            }\n          }\n          if (iteratee) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n        else if (!includes(seen, computed, comparator)) {\n          if (seen !== result) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n      }\n      return result;\n    }\n    function isIterateeCall(value, index, object) {\n      if (!isObject(object)) {\n        return false;\n      }\n      var type = typeof index;\n      if (type == 'number'\n            ? (isArrayLike(object) && isIndex(index, object.length))\n            : (type == 'string' && index in object)\n          ) {\n        return eq(object[index], value);\n      }\n      return false;\n    }",
+  "  function arrayFilter(array, predicate) {\n    var index = -1,\n        length = array == null ? 0 : array.length,\n        resIndex = 0,\n        result = [];\n\n    while (++index < length) {\n      var value = array[index];\n      if (predicate(value, index, array)) {\n        result[resIndex++] = value;\n      }\n    }\n    return result;\n  }",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n    function baseUniq(array, iteratee, comparator) {\n      var index = -1,\n          includes = arrayIncludes,\n          length = array.length,\n          isCommon = true,\n          result = [],\n          seen = result;\n\n      if (comparator) {\n        isCommon = false;\n        includes = arrayIncludesWith;\n      }\n      else if (length >= LARGE_ARRAY_SIZE) {\n        var set = iteratee ? null : createSet(array);\n        if (set) {\n          return setToArray(set);\n        }\n        isCommon = false;\n        includes = cacheHas;\n        seen = new SetCache;\n      }\n      else {\n        seen = iteratee ? [] : result;\n      }\n      outer:\n      while (++index < length) {\n        var value = array[index],\n            computed = iteratee ? iteratee(value) : value;\n\n        value = (comparator || value !== 0) ? value : 0;\n        if (isCommon && computed === computed) {\n          var seenIndex = seen.length;\n          while (seenIndex--) {\n            if (seen[seenIndex] === computed) {\n              continue outer;\n            }\n          }\n          if (iteratee) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n        else if (!includes(seen, computed, comparator)) {\n          if (seen !== result) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n      }\n      return result;\n    }\n    function uniqBy(array, iteratee) {\n      return (array && array.length) ? baseUniq(array, getIteratee(iteratee, 2)) : [];\n    }\n    function uniqWith(array, comparator) {\n      comparator = typeof comparator == 'function' ? comparator : undefined;\n      return (array && array.length) ? baseUniq(array, undefined, comparator) : [];\n    }\n    function isIterateeCall(value, index, object) {\n      if (!isObject(object)) {\n        return false;\n      }\n      var type = typeof index;\n      if (type == 'number'\n            ? (isArrayLike(object) && isIndex(index, object.length))\n            : (type == 'string' && index in object)\n          ) {\n        return eq(object[index], value);\n      }\n      return false;\n    }",
+  "exit 0\n[ null, undefined, '', ' ', false, 0, NaN ] [ null, undefined, '', ' ', false, 0, NaN ] [\n  [ null, undefined, '', ' ', false, 0, NaN ],\n  [ null, undefined, '', ' ', false, 0, NaN ]\n]\n",
+  "  function arrayFilter(array, predicate) {\n    var index = -1,\n        length = array == null ? 0 : array.length,\n        resIndex = 0,\n        result = [];\n\n    while (++index < length) {\n      var value = array[index];\n      if (predicate(value, index, array)) {\n        result[resIndex++] = value;\n      }\n    }\n    return result;\n  }\n    function map(collection, iteratee) {\n      var func = isArray(collection) ? arrayMap : baseMap;\n      return func(collection, getIteratee(iteratee, 3));\n    }",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    null,\n-   undefined,\n    '',\n    ' ',\n    false,\n    0,\n    NaN,\n    {},\n    {},\n+   undefined,\n    'a'\n  ]\n\n    at [stdin]:8:87\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ null, '', ' ', false, 0, NaN, {}, {}, undefined, 'a' ],\n  expected: [ null, unde",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n    function baseUniq(array, iteratee, comparator) {\n      var index = -1,\n          includes = arrayIncludes,\n          length = array.length,\n          isCommon = true,\n          result = [],\n          seen = result;\n\n      if (comparator) {\n        isCommon = false;\n        includes = arrayIncludesWith;\n      }\n      else if (length >= LARGE_ARRAY_SIZE) {\n        var set = iteratee ? null : createSet(array);\n        if (set) {\n          return setToArray(set);\n        }\n        isCommon = false;\n        includes = cacheHas;\n        seen = new SetCache;\n      }\n      else {\n        seen = iteratee ? [] : result;\n      }\n      outer:\n      while (++index < length) {\n        var value = array[index],\n            computed = iteratee ? iteratee(value) : value;\n\n        value = (comparator || value !== 0) ? value : 0;\n        if (isCommon && computed === computed) {\n          var seenIndex = seen.length;\n          while (seenIndex--) {\n            if (seen[seenIndex] === computed) {\n              continue outer;\n            }\n          }\n          if (iteratee) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n        else if (!includes(seen, computed, comparator)) {\n          if (seen !== result) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n      }\n      return result;\n    }\n    function uniqBy(array, iteratee) {\n      return (array && array.length) ? baseUniq(array, getIteratee(iteratee, 2)) : [];\n    }\n    function isIterateeCall(value, index, object) {\n      if (!isObject(object)) {\n        return false;\n      }\n      var type = typeof index;\n      if (type == 'number'\n            ? (isArrayLike(object) && isIndex(index, object.length))\n            : (type == 'string' && index in object)\n          ) {\n        return eq(object[index], value);\n      }\n      return false;\n    }",
+  "    function uniq(array) {\n      return (array && array.length) ? baseUniq(array) : [];\n    }\n    function baseUniq(array, iteratee, comparator) {\n      var index = -1,\n          includes = arrayIncludes,\n          length = array.length,\n          isCommon = true,\n          result = [],\n          seen = result;\n\n      if (comparator) {\n        isCommon = false;\n        includes = arrayIncludesWith;\n      }\n      else if (length >= LARGE_ARRAY_SIZE) {\n        var set = iteratee ? null : createSet(array);\n        if (set) {\n          return setToArray(set);\n        }\n        isCommon = false;\n        includes = cacheHas;\n        seen = new SetCache;\n      }\n      else {\n        seen = iteratee ? [] : result;\n      }\n      outer:\n      while (++index < length) {\n        var value = array[index],\n            computed = iteratee ? iteratee(value) : value;\n\n        value = (comparator || value !== 0) ? value : 0;\n        if (isCommon && computed === computed) {\n          var seenIndex = seen.length;\n          while (seenIndex--) {\n            if (seen[seenIndex] === computed) {\n              continue outer;\n            }\n          }\n          if (iteratee) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n        else if (!includes(seen, computed, comparator)) {\n          if (seen !== result) {\n            seen.push(computed);\n          }\n          result.push(value);\n        }\n      }\n      return result;\n    }\n    function isIterateeCall(value, index, object) {\n      if (!isObject(object)) {\n        return false;\n      }\n      var type = typeof index;\n      if (type == 'number'\n            ? (isArrayLike(object) && isIndex(index, object.length))\n            : (type == 'string' && index in object)\n          ) {\n        return eq(object[index], value);\n      }\n      return false;\n    }\n    function map(collection, iteratee) {\n      var func = isArray(collection) ? arrayMap : baseMap;\n      return func(collection, getIteratee(iteratee, 3));\n    }",
+  "  function arrayFilter(array, predicate) {\n    var index = -1,\n        length = array == null ? 0 : array.length,\n        resIndex = 0,\n        result = [];\n\n    while (++index < length) {\n      var value = array[index];\n      if (predicate(value, index, array)) {\n        result[resIndex++] = value;\n      }\n    }\n    return result;\n  }\n    function uniqBy(array, iteratee) {\n      return (array && array.length) ? baseUniq(array, getIteratee(iteratee, 2)) : [];\n    }\n    function uniqWith(array, comparator) {\n      comparator = typeof comparator == 'function' ? comparator : undefined;\n      return (array && array.length) ? baseUniq(array, undefined, comparator) : [];\n    }"
+ ]
+}
