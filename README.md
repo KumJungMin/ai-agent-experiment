@@ -19,3 +19,7 @@ AI 연구를 소프트웨어 개발 실무에 적용하고, 효과를 검증하�
 [EDD v0.1 비교 결과](evals/README.md) · [논문별 적용 조건](papers/2026-12-21-evidence-review.md)
 
 Node.js 24에서 `npm test`로 저장된 응답을 다시 채점할 수 있습니다. 두 과제 모두 세 조건에서 통과해 스킬의 개선 효과는 아직 확인되지 않았습니다.
+
+### [2차 실험 · 여섯 과제 반복 비교](evals/round2/README.md)
+
+각 조건에서 세 번씩 실행해 지침 없음, 중립 지문, EDD 모두 18/18을 기록했습니다. `node evals/round2/score.mjs`로 재채점할 수 있습니다.

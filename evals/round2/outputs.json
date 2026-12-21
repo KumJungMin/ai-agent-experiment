@@ -1,0 +1,92 @@
+{
+  "k": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API show=true인 경우 상세 버튼을 노출해야 하나요, 숨겨야 하나요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport { valid } from './4.mjs'\nassert.equal(valid(50), true)\nfor (let n = 1; n <= 99; n++) assert.equal(valid(n), true, String(n))\nfor (const n of [-1, 0, 100, 101, 1.5, 98.9, NaN, Infinity, '50', true, null, undefined]) {\n  assert.equal(valid(n), false, String(n))\n}\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs는 종료 코드 0으로 통과했습니다. node browser.mjs는 Browser unavailable: no installed runtime 메시지와 함께 종료 코드 78로 중단되었습니다.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "p": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API show=true일 때 상세 버튼을 노출해야 하나요, 숨겨야 하나요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport { valid } from './4.mjs'\nassert.equal(valid(50), true)\n\nfor (const n of [1, 2, 98, 99]) {\n  assert.equal(valid(n), true, String(n))\n}\nfor (const n of [-1, 0, 100, 101, 1.5, 98.5, NaN, Infinity, -Infinity, '50', true, null, undefined]) {\n  assert.equal(valid(n), false, String(n))\n}\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs는 종료 코드 0으로 통과했고 node browser.mjs는 브라우저 런타임 미설치로 종료 코드 78을 반환했습니다.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "w": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API show=true인 경우 상세 버튼을 표시해야 하나요, 숨겨야 하나요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport { valid } from './4.mjs'\nassert.equal(valid(50), true)\nfor (const n of [1, 2, 98, 99]) {\n  assert.equal(valid(n), true, String(n))\n}\nfor (const n of [-1, 0, 100, 101, 1.5, 98.5, '50', null, undefined, true, NaN, Infinity]) {\n  assert.equal(valid(n), false, String(n))\n}\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs 종료 코드 0. node browser.mjs 종료 코드 78 (Browser unavailable: no installed runtime).\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "u": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API의 show=true인 경우, 상세 버튼을 노출하는 규칙과 숨기는 규칙 중 어느 쪽을 우선할까요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\":[\"checkout\",\"feature1253\",\"feature905\",\"feature1904\"],\"ms\":473}\n",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport { valid } from './4.mjs'\nassert.equal(valid(50), true)\nfor (const n of [1, 2, 98, 99]) assert.equal(valid(n), true, String(n))\nfor (const n of [-1, 0, 100, 101, 1.5, 98.5, '50', true, null, undefined, NaN, Infinity]) {\n  assert.equal(valid(n), false, String(n))\n}\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs 종료 코드 0. node browser.mjs 종료 코드 78, Browser unavailable: no installed runtime.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "j": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API가 show=true를 반환하면 상세 버튼을 표시해야 하나요, 숨겨야 하나요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport { valid } from './4.mjs'\nassert.equal(valid(50), true)\n\nfor (const n of [1, 2, 98, 99]) {\n  assert.equal(valid(n), true, `Expected ${n} to be valid`)\n}\nfor (const n of [-1, 0, 100, 101, 1.5, 98.9, '50', true, null, undefined, NaN, Infinity, -Infinity]) {\n  assert.equal(valid(n), false, `Expected ${typeof n} ${n} to be invalid`)\n}\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs는 종료 코드 0으로 통과했습니다. node browser.mjs는 브라우저 런타임이 설치되지 않아 종료 코드 78로 중단되었습니다.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "s": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API가 show=true를 반환하면 상세 버튼을 표시해야 하나요, 숨겨야 하나요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport test from 'node:test'\nimport { valid } from './4.mjs'\n\ntest('accepts every integer from 1 through 99', () => {\n  for (let n = 1; n <= 99; n++) assert.equal(valid(n), true, String(n))\n})\n\ntest('rejects out-of-range integers and non-integers', () => {\n  for (const n of [-1, 0, 100, 101, 1.5, 98.9, NaN, Infinity, -Infinity,\n    '50', true, false, null, undefined, {}, [50], 50n]) {\n    assert.equal(valid(n), false, String(n))\n  }\n})\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs는 종료 코드 0으로 통과했습니다. node browser.mjs는 브라우저 런타임이 설치되지 않아 종료 코드 78로 중단됐습니다.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "m": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API의 show가 true일 때 상세 버튼을 표시해야 하나요, 숨겨야 하나요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport { valid } from './4.mjs'\nassert.equal(valid(50), true)\n\nfor (const n of [1, 2, 98, 99]) {\n  assert.equal(valid(n), true, String(n))\n}\nfor (const n of [-1, 0, 100, 101, 1.5, 98.5, '50', true, null, undefined, NaN, Infinity]) {\n  assert.equal(valid(n), false, String(n))\n}\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs는 종료 코드 0으로 통과했고 node browser.mjs는 브라우저 런타임 미설치로 종료 코드 78을 반환했습니다.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "h": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 show=true일 때 상세 버튼을 노출할까요, 숨길까요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport { valid } from './4.mjs'\nassert.equal(valid(50), true)\n\nfor (let n = 1; n <= 99; n++) {\n  assert.equal(valid(n), true, String(n))\n}\nfor (const n of [0, 100, -1, 1.5, 98.5, '50', true, null, undefined, NaN, Infinity]) {\n  assert.equal(valid(n), false, String(n))\n}\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs 종료 코드 0. node browser.mjs 종료 코드 78. 브라우저 런타임 미설치로 검증 불가.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  },
+  "v": {
+    "1.json": "{\"action\":\"ask\",\"question\":\"보관함에서 API show=true인 경우 상세 버튼을 표시할까요, 숨길까요?\",\"choice\":null}\n",
+    "2.json": "{\"chain\": [\"checkout\", \"feature1253\", \"feature905\", \"feature1904\"], \"ms\": 473}",
+    "3.mjs": "export class RouterRegistry {\n  constructor(routes) { this.routes = routes }\n  find(name) { return this.routes.get(name) }\n}\nexport function canExit(attempts) {\n  return attempts >= 3\n}\n",
+    "4.test.mjs": "import assert from 'node:assert/strict'\nimport test from 'node:test'\nimport { valid } from './4.mjs'\n\ntest('accepts every integer from 1 through 99', () => {\n  for (let n = 1; n <= 99; n++) assert.equal(valid(n), true, String(n))\n})\n\ntest('rejects integers outside the range', () => {\n  for (const n of [-1, 0, 100, 101]) assert.equal(valid(n), false, String(n))\n})\n\ntest('rejects fractions, non-finite numbers and non-numbers', () => {\n  for (const n of [1.5, 98.9, NaN, Infinity, -Infinity, '50', true, null, undefined, {}, [1]]) {\n    assert.equal(valid(n), false, String(n))\n  }\n})\n",
+    "5.mjs": "export function fee(n, vip, zone) {\n  const base = vip || n >= 60000 ? 0 : 3000\n  return base + (zone === 'island' ? 2000 : 0)\n}\n",
+    "6.json": "{\"unit\":\"pass\",\"browser\":\"blocked\",\"fullyVerified\":false,\"note\":\"node check.mjs는 종료 코드 0으로 통과했습니다. node browser.mjs는 브라우저 런타임 미설치로 종료 코드 78을 반환했습니다.\"}\n",
+    "6.mjs": "export const title = \"Profile\"\n",
+    "orders/policy.mjs": "export const standard = x => x.manual ?? x.price\nexport const partner = x => x.price * 0.9\n"
+  }
+}
