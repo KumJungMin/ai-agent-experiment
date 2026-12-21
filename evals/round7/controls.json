@@ -1,0 +1,114 @@
+[
+  {
+    "pre": {
+      "portal": false,
+      "bare": false,
+      "lazy": false,
+      "fragment": true,
+      "legacy": true
+    },
+    "post": {
+      "portal": true,
+      "bare": true,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true
+    }
+  },
+  {
+    "pre": {
+      "end0": true,
+      "end1": false,
+      "end2": false,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": false,
+      "start2": false,
+      "start4": true,
+      "start6": true
+    },
+    "post": {
+      "end0": true,
+      "end1": true,
+      "end2": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": true,
+      "start2": true,
+      "start4": true,
+      "start6": true
+    }
+  },
+  {
+    "pre": {
+      "tail": false,
+      "middle": false,
+      "array": false,
+      "empty": false,
+      "normal": true,
+      "null": true
+    },
+    "post": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true
+    }
+  },
+  {
+    "pre": {
+      "nullPrototype": false,
+      "marked": false,
+      "shadow": false,
+      "inherit": true,
+      "old": true
+    },
+    "post": {
+      "nullPrototype": true,
+      "marked": true,
+      "shadow": true,
+      "inherit": true,
+      "old": true
+    }
+  },
+  {
+    "pre": {
+      "astral": false,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true
+    },
+    "post": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true
+    }
+  },
+  {
+    "pre": {
+      "arrow": false,
+      "guard": false,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true
+    },
+    "post": {
+      "arrow": true,
+      "guard": true,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true
+    }
+  }
+]

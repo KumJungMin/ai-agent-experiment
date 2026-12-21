@@ -1,0 +1,131 @@
+{
+  "base": {
+    "complete": 18,
+    "checks": 114,
+    "meanTokens": 968.5555555555555,
+    "meanSeconds": 15.510277777777775,
+    "medianTokens": 818.5,
+    "medianSeconds": 15.870000000000001,
+    "byAction": {
+      "start": {
+        "count": 18,
+        "tokensPerTicket": 51.666666666666664
+      },
+      "read": {
+        "count": 20,
+        "tokensPerTicket": 325
+      },
+      "notes": {
+        "count": 13,
+        "tokensPerTicket": 7.222222222222222
+      },
+      "patch": {
+        "count": 18,
+        "tokensPerTicket": 115.33333333333333
+      },
+      "run": {
+        "count": 33,
+        "tokensPerTicket": 156.33333333333334
+      },
+      "context": {
+        "count": 12,
+        "tokensPerTicket": 272.5
+      },
+      "done": {
+        "count": 18,
+        "tokensPerTicket": 28.055555555555557
+      },
+      "tests": {
+        "count": 8,
+        "tokensPerTicket": 12.444444444444445
+      }
+    }
+  },
+  "v0.2": {
+    "complete": 18,
+    "checks": 114,
+    "meanTokens": 1647.7777777777778,
+    "meanSeconds": 15.92288888888889,
+    "medianTokens": 1743,
+    "medianSeconds": 16.5345,
+    "byAction": {
+      "start": {
+        "count": 18,
+        "tokensPerTicket": 306.6666666666667
+      },
+      "read": {
+        "count": 18,
+        "tokensPerTicket": 249.33333333333334
+      },
+      "tests": {
+        "count": 18,
+        "tokensPerTicket": 27.5
+      },
+      "run": {
+        "count": 54,
+        "tokensPerTicket": 636.9444444444445
+      },
+      "context": {
+        "count": 15,
+        "tokensPerTicket": 272.8333333333333
+      },
+      "patch": {
+        "count": 18,
+        "tokensPerTicket": 101.22222222222223
+      },
+      "done": {
+        "count": 18,
+        "tokensPerTicket": 46.611111111111114
+      },
+      "notes": {
+        "count": 12,
+        "tokensPerTicket": 6.666666666666667
+      }
+    }
+  },
+  "v0.3": {
+    "complete": 18,
+    "checks": 114,
+    "meanTokens": 870.3333333333334,
+    "meanSeconds": 14.443777777777777,
+    "medianTokens": 569.5,
+    "medianSeconds": 13.685500000000001,
+    "byAction": {
+      "start": {
+        "count": 18,
+        "tokensPerTicket": 168.66666666666666
+      },
+      "read": {
+        "count": 18,
+        "tokensPerTicket": 249.33333333333334
+      },
+      "patch": {
+        "count": 18,
+        "tokensPerTicket": 104.44444444444444
+      },
+      "run": {
+        "count": 22,
+        "tokensPerTicket": 199.27777777777777
+      },
+      "context": {
+        "count": 5,
+        "tokensPerTicket": 102.5
+      },
+      "done": {
+        "count": 18,
+        "tokensPerTicket": 43.5
+      },
+      "Extended": {
+        "count": 1,
+        "tokensPerTicket": 2.611111111111111
+      }
+    }
+  },
+  "targets": {
+    "accuracy": true,
+    "tokens": true,
+    "time": true,
+    "tokenReduction": 0.471813890761969,
+    "timeReduction": 0.09289213291837062
+  }
+}

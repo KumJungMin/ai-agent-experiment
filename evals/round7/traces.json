@@ -1,0 +1,3936 @@
+{
+ "runs": {
+  "a1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 0,
+    "tokens": 63
+   },
+   {
+    "t": 2341,
+    "end": 2341,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 4543,
+    "end": 4543,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 8629,
+    "end": 8630,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"switch (type.$$typeof) {\",\"switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 56
+   },
+   {
+    "t": 12704,
+    "end": 12987,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:f}=require('./lib.ts'),a=require('assert'),s=Symbol.for('react.portal'),p={$$typeof:s};a.strictEqual(f(s),null);a.strictEqual(f(p),'Portal');a.strictEqual(f({$$typeof:Symbol.for('react.memo'),type:p}),'Portal');a.strictEqual(f({$$typeof:Symbol.for('react.lazy'),_init:x=>x,_payload:p}),'Portal')\n",
+    "out": 4,
+    "tokens": 333
+   },
+   {
+    "t": 15193,
+    "end": 15193,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 19391,
+    "end": 19522,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:f}=require('./lib.ts'),a=require('assert'),s=Symbol.for('react.portal'),p={$$typeof:s};a.strictEqual(f(s),null);a.strictEqual(f(p),'Portal');a.strictEqual(f({$$typeof:Symbol.for('REACT_MEMO_TYPE'),type:p}),'Portal');a.strictEqual(f({$$typeof:Symbol.for('react.lazy'),_init:x=>x,_payload:p}),'Portal')\n",
+    "out": 6,
+    "tokens": 104
+   },
+   {
+    "t": 22294,
+    "end": 22294,
+    "action": "done",
+    "args": [],
+    "body": "Moved portal recognition to the object $$typeof switch. Verified portal objects, bare symbol, memo and lazy wrappers.\n",
+    "out": 7,
+    "tokens": 25
+   }
+  ],
+  "a2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 8,
+    "tokens": 49
+   },
+   {
+    "t": 2331,
+    "end": 2331,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 5006,
+    "end": 5007,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"slice(1)\",\"slice(-max)\"],[\"slice(0, -1)\",\"slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 32
+   },
+   {
+    "t": 9579,
+    "end": 9847,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=require('assert').deepStrictEqual,x=Object.freeze([1,2,3,4]);for(const n of [0,1,2,4,5,6]){a(e(x,5,n),[1,2,3,4,5].slice(5-Math.min(n||5,5)));a(s(x,0,n),[0,1,2,3,4].slice(0,n||5))}\n",
+    "out": 6,
+    "tokens": 117
+   },
+   {
+    "t": 12801,
+    "end": 12801,
+    "action": "done",
+    "args": [],
+    "body": "Kept the last max items on append and first max on prepend. Tested oversized, exact, under-limit and unlimited frozen inputs.\n",
+    "out": 7,
+    "tokens": 29
+   }
+  ],
+  "a3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 10,
+    "tokens": 44
+   },
+   {
+    "t": 2523,
+    "end": 2523,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 4820,
+    "end": 4821,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 12,
+    "tokens": 776
+   },
+   {
+    "t": 11724,
+    "end": 11725,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n    const value = query[key]\\n    key = encodeQueryKey(key)\\n    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n    // keep null values\\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\\n      ? value.map(v => v && encodeQueryValue(v))\\n      : [value && encodeQueryValue(value)]\\n\\n    for (let i = 0; i < values.length; i++) {\\n      // only append & with i > 0\\n      search += (i ? '&' : '') + key\\n      if (values[i] != null) search += ('=' + values[i]) as string\",\"    const value = query[key]\\n    const values = Array.isArray(value) ? value : [value]\\n    key = encodeQueryKey(key)\\n    for (const entry of values) {\\n      if (entry === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\\n      if (entry !== null) search += '=' + encodeQueryValue(entry)\"]]\n",
+    "out": 3,
+    "tokens": 265
+   },
+   {
+    "t": 15992,
+    "end": 16160,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:f}=require('./lib.ts'),a=require('assert').strictEqual,u=undefined;a(f({a:u,b:[u],c:[]}),'');a(f({a:null,b:[],c:u,'d=':[u,0,null,'',u,'a+b &'],e:u}),'a&d%3D=0&d%3D&d%3D=&d%3D=a%2Bb+%26')\n",
+    "out": 6,
+    "tokens": 103
+   },
+   {
+    "t": 19111,
+    "end": 19111,
+    "action": "done",
+    "args": [],
+    "body": "Emit separators only for defined entries. Tested omitted values, empty arrays, null flags, zero, empty strings and encoded keys and values.\n",
+    "out": 7,
+    "tokens": 30
+   }
+  ],
+  "a4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 13,
+    "tokens": 50
+   },
+   {
+    "t": 3712,
+    "end": 3712,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 5787,
+    "end": 5787,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 15,
+    "tokens": 132
+   },
+   {
+    "t": 8580,
+    "end": 8580,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"obj.hasOwnProperty(skipHydrateSymbol)\",\"Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+    "out": 3,
+    "tokens": 30
+   },
+   {
+    "t": 12925,
+    "end": 13057,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:f,skipHydrate:s}=require('./lib.ts'),a=require('assert').strictEqual;for(const x of [Object.create(null),{hasOwnProperty:null},{hasOwnProperty:()=>true},{}]){a(f(x),true);a(f(s(x)),false);a(f(Object.create(x)),true)}a(f(null),true);a(f(s([])),true)\n",
+    "out": 6,
+    "tokens": 90
+   },
+   {
+    "t": 16298,
+    "end": 16298,
+    "action": "done",
+    "args": [],
+    "body": "Called the prototype method directly. Verified own and inherited markers, null prototypes, shadowed methods and non-plain values.\n",
+    "out": 7,
+    "tokens": 27
+   }
+  ],
+  "a5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 16,
+    "tokens": 39
+   },
+   {
+    "t": 2441,
+    "end": 2441,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 5826,
+    "end": 5826,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const [first] = s;\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 9610,
+    "end": 9735,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:f}=require('./lib.ts'),a=require('assert').strictEqual;for(const x of ['𐐀abc','Áb','ABC'])a(f(x),true);for(const x of ['𐐨ABC','éA','a','😀A','1'])a(f(x),false)\n",
+    "out": 6,
+    "tokens": 76
+   },
+   {
+    "t": 12434,
+    "end": 12434,
+    "action": "done",
+    "args": [],
+    "body": "Read the first Unicode code point through destructuring and retained locale lowercase comparison. Verified Deseret, Latin, emoji and numeric initials.\n",
+    "out": 7,
+    "tokens": 29
+   }
+  ],
+  "a6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 18,
+    "tokens": 65
+   },
+   {
+    "t": 3019,
+    "end": 3019,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 5309,
+    "end": 5309,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 11555,
+    "end": 11555,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  | TSESTree.TSMethodSignature {\\n  if (!node)\",\"  | TSESTree.TSConstructorType\\n  | TSESTree.TSMethodSignature {\\n  if (!node)\"],[\"  | TSESTree.TSMethodSignature {\\n  return isFunction(node)\",\"  | TSESTree.TSConstructorType\\n  | TSESTree.TSMethodSignature {\\n  return isFunction(node)\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\\n    AST_NODE_TYPES.TSConstructorType,\"],[\"node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 220
+   },
+   {
+    "t": 16790,
+    "end": 16945,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:f,isFunctionOrFunctionType:g,getRules:r}=require('./lib.ts'),a=require('assert').strictEqual,rules={arrow:1,property:2,returnType:3,colon:4};for(const [type,n] of [['TSConstructorType',1],['TSFunctionType',1],['TSConstructSignatureDeclaration',2],['FunctionDeclaration',3],['TSUnionType',4]]){const x={type};a(r(rules,{parent:{parent:x}}),n);a(f(x),n<=2);a(g(x),n<=3)}a(f(undefined),false);a(g(undefined),false)\n",
+    "out": 6,
+    "tokens": 143
+   },
+   {
+    "t": 20243,
+    "end": 20243,
+    "action": "done",
+    "args": [],
+    "body": "Included TSConstructorType in function-type classification and predicate unions and selected arrow spacing via the shared guard. Verified both arrow types and property, return, colon and undefined cases.\n",
+    "out": 7,
+    "tokens": 37
+   }
+  ],
+  "b1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 21,
+    "tokens": 318
+   },
+   {
+    "t": 2408,
+    "end": 2408,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 2758,
+    "end": 2758,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 22,
+    "tokens": 29
+   },
+   {
+    "t": 8386,
+    "end": 8599,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').getComponentNameFromType,s=Symbol.for,p=s('react.portal'),o={$$typeof:p},m=type=>({$$typeof:s('react.memo'),type});const r=['div',m('i'),s('react.fragment'),{},p,o,m(o),{ $$typeof:s('react.lazy'),_payload:o,_init:x=>x}].map(f);console.log(r);require('node:assert/strict').deepEqual(r,['div','i','Fragment',null,null,'Portal','Portal','Portal'])\n",
+    "out": 23,
+    "tokens": 394
+   },
+   {
+    "t": 10679,
+    "end": 10679,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 15473,
+    "end": 15653,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').getComponentNameFromType,s=Symbol.for,p=s('react.portal'),o={$$typeof:p},m=type=>({$$typeof:s('REACT_MEMO_TYPE'),type});const r=['div',m('i'),s('react.fragment'),{},p,o,m(o),{ $$typeof:s('react.lazy'),_payload:o,_init:x=>x}].map(f);console.log(r);\n",
+    "out": 24,
+    "tokens": 118
+   },
+   {
+    "t": 15944,
+    "end": 15945,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"switch (type.$$typeof) {\",\"switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 56
+   },
+   {
+    "t": 16301,
+    "end": 16477,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').getComponentNameFromType,s=Symbol.for,p=s('react.portal'),o={$$typeof:p},m=type=>({$$typeof:s('REACT_MEMO_TYPE'),type});const r=['div',m('i'),s('react.fragment'),{},p,o,m(o),{ $$typeof:s('react.lazy'),_payload:o,_init:x=>x}].map(f);console.log(r);require('node:assert/strict').deepEqual(r,['div','i','Fragment',null,null,'Portal','Portal','Portal'])\n",
+    "out": 25,
+    "tokens": 154
+   },
+   {
+    "t": 20386,
+    "end": 20386,
+    "action": "done",
+    "args": [],
+    "body": "Moved portal matching to object $$typeof. Reproduced reversed results, verified bare symbol, object, memo/lazy, host, fragment and unknown object. DEV flags untested.\n",
+    "out": 7,
+    "tokens": 39
+   }
+  ],
+  "b2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 26,
+    "tokens": 304
+   },
+   {
+    "t": 314,
+    "end": 314,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 618,
+    "end": 618,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 27,
+    "tokens": 29
+   },
+   {
+    "t": 7906,
+    "end": 8030,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),x=Object.freeze([1,2,3]);for(const f of [e,s])console.log([undefined,0,1,2,3,4,5].map(m=>f(x,4,m)));for(const m of [undefined,0,1,2,3,4,5])for(const f of [e,s])require('node:assert/strict').deepEqual(f(x,4,m),f===e?[1,2,3,4].slice(-(m||4)):[4,1,2,3].slice(0,m||4))\n",
+    "out": 28,
+    "tokens": 526
+   },
+   {
+    "t": 8306,
+    "end": 8306,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"slice(1)\",\"slice(max > 0 ? -max : 1)\"],[\"slice(0, -1)\",\"slice(0, max > 0 ? max : -1)\"]]\n",
+    "out": 3,
+    "tokens": 48
+   },
+   {
+    "t": 8625,
+    "end": 8778,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),x=Object.freeze([1,2,3]);for(const f of [e,s])console.log([undefined,0,1,2,3,4,5].map(m=>f(x,4,m)));for(const m of [undefined,0,1,2,3,4,5])for(const f of [e,s])require('node:assert/strict').deepEqual(f(x,4,m),f===e?[1,2,3,4].slice(-(m||4)):[4,1,2,3].slice(0,m||4))\n",
+    "out": 29,
+    "tokens": 309
+   },
+   {
+    "t": 9116,
+    "end": 9273,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 12679,
+    "end": 12679,
+    "action": "done",
+    "args": [],
+    "body": "Sliced to positive max at insertion side. Oversized case failed before and passed after. Checked frozen input, undefined, 0–5 and smoke. Assumed integer counts.\n",
+    "out": 7,
+    "tokens": 39
+   }
+  ],
+  "b3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 30,
+    "tokens": 299
+   },
+   {
+    "t": 295,
+    "end": 295,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 620,
+    "end": 620,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 31,
+    "tokens": 30
+   },
+   {
+    "t": 3018,
+    "end": 3018,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 12,
+    "tokens": 776
+   },
+   {
+    "t": 9527,
+    "end": 9659,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').stringifyQuery,u=undefined,r=[{}, {a:null,b:[0,'',null],'a=':'& +'}, {a:1,b:u,c:[],d:[u,null,2,u],e:u},{x:[u],y:[]}].map(f);console.log(r);require('node:assert/strict').deepEqual(r,['','a&b=0&b=&b&a%3D=%26+%2B','a=1&d&d=2',''])\n",
+    "out": 32,
+    "tokens": 458
+   },
+   {
+    "t": 9967,
+    "end": 9968,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n\",\"\"],[\"    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n\",\"\"],[\"let values:\",\"const values:\"],[\"      // only append & with i > 0\\n      search += (i ? '&' : '') + key\",\"      if (values[i] === undefined) continue\\n      search += (search.length ? '&' : '') + key\"]]\n",
+    "out": 3,
+    "tokens": 115
+   },
+   {
+    "t": 10293,
+    "end": 10407,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').stringifyQuery,u=undefined,r=[{}, {a:null,b:[0,'',null],'a=':'& +'}, {a:1,b:u,c:[],d:[u,null,2,u],e:u},{x:[u],y:[]}].map(f);console.log(r);require('node:assert/strict').deepEqual(r,['','a&b=0&b=&b&a%3D=%26+%2B','a=1&d&d=2',''])\n",
+    "out": 33,
+    "tokens": 153
+   },
+   {
+    "t": 10688,
+    "end": 10842,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 13712,
+    "end": 13712,
+    "action": "done",
+    "args": [],
+    "body": "Emitted separators only for defined entries. Reproduced and retested omissions, empty arrays, null flags, zero, empty string and key/value encoding. Smoke passed. No browser integration.\n",
+    "out": 7,
+    "tokens": 41
+   }
+  ],
+  "b4": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 34,
+    "tokens": 305
+   },
+   {
+    "t": 287,
+    "end": 288,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 594,
+    "end": 594,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 35,
+    "tokens": 23
+   },
+   {
+    "t": 2674,
+    "end": 2674,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 15,
+    "tokens": 132
+   },
+   {
+    "t": 9117,
+    "end": 9265,
+    "action": "run",
+    "args": [],
+    "body": "const {skipHydrate:s,shouldHydrate:f}=require('./lib.ts'),r=[{},null,s([]),s({}),Object.create(s({})),Object.create(null),s(Object.create(null)),{hasOwnProperty:1},s({hasOwnProperty:()=>false})].map(x=>{try{return f(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,true,true,false,true,true,false,true,false])\n",
+    "out": 36,
+    "tokens": 379
+   },
+   {
+    "t": 9563,
+    "end": 9563,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"obj.hasOwnProperty(skipHydrateSymbol)\",\"Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+    "out": 3,
+    "tokens": 30
+   },
+   {
+    "t": 9877,
+    "end": 10023,
+    "action": "run",
+    "args": [],
+    "body": "const {skipHydrate:s,shouldHydrate:f}=require('./lib.ts'),r=[{},null,s([]),s({}),Object.create(s({})),Object.create(null),s(Object.create(null)),{hasOwnProperty:1},s({hasOwnProperty:()=>false})].map(x=>{try{return f(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,true,true,false,true,true,false,true,false])\n",
+    "out": 37,
+    "tokens": 132
+   },
+   {
+    "t": 10305,
+    "end": 10427,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 10724,
+    "end": 10724,
+    "action": "done",
+    "args": [],
+    "body": "Used Object.prototype own-property check. TypeErrors and shadowed method misclassification reproduced then fixed. Smoke, plain, null, array and inherited marker passed. No full store integration.\n",
+    "out": 7,
+    "tokens": 39
+   }
+  ],
+  "b5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 38,
+    "tokens": 294
+   },
+   {
+    "t": 279,
+    "end": 279,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 557,
+    "end": 557,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 39,
+    "tokens": 25
+   },
+   {
+    "t": 6231,
+    "end": 6368,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').startsWithUpperCase,r=['App','app','É','é','1A','😀X','𐐀foo','𐐨foo',''].map(x=>{try{return f(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,false,true,false,false,false,true,false,'TypeError'])\n",
+    "out": 40,
+    "tokens": 354
+   },
+   {
+    "t": 6684,
+    "end": 6685,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const [first] = s;\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 7016,
+    "end": 7164,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').startsWithUpperCase,r=['App','app','É','é','1A','😀X','𐐀foo','𐐨foo',''].map(x=>{try{return f(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,false,true,false,false,false,true,false,'TypeError'])\n",
+    "out": 41,
+    "tokens": 122
+   },
+   {
+    "t": 7463,
+    "end": 7596,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 7922,
+    "end": 7922,
+    "action": "done",
+    "args": [],
+    "body": "Read first code point using string iterator. Deseret uppercase failed before and passed after. Verified lowercase, accents, emoji, digits, empty TypeError and smoke. Tested default locale only.\n",
+    "out": 7,
+    "tokens": 40
+   }
+  ],
+  "b6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 42,
+    "tokens": 320
+   },
+   {
+    "t": 295,
+    "end": 295,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 567,
+    "end": 567,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 43,
+    "tokens": 29
+   },
+   {
+    "t": 2777,
+    "end": 2777,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 12393,
+    "end": 12544,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./lib.ts'),r=['TSFunctionType','TSConstructorType','TSConstructSignatureDeclaration','FunctionDeclaration','Identifier',undefined].map(type=>{const x=type?{type}:undefined;return [v.isFunctionType(x),v.isFunctionOrFunctionType(x),v.getRules({arrow:1,property:2,returnType:3,colon:4},{parent:{parent:x}})]});console.log(r);require('node:assert/strict').deepEqual(r,[[true,true,1],[true,true,1],[true,true,2],[false,true,3],[false,false,4],[false,false,4]])\n",
+    "out": 44,
+    "tokens": 425
+   },
+   {
+    "t": 12830,
+    "end": 12831,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"): node is\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\",\"): node is\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"  | TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\",\"  | TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\\n    AST_NODE_TYPES.TSConstructorType,\"],[\"): node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"): node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 267
+   },
+   {
+    "t": 13130,
+    "end": 13267,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./lib.ts'),r=['TSFunctionType','TSConstructorType','TSConstructSignatureDeclaration','FunctionDeclaration','Identifier',undefined].map(type=>{const x=type?{type}:undefined;return [v.isFunctionType(x),v.isFunctionOrFunctionType(x),v.getRules({arrow:1,property:2,returnType:3,colon:4},{parent:{parent:x}})]});console.log(r);require('node:assert/strict').deepEqual(r,[[true,true,1],[true,true,1],[true,true,2],[false,true,3],[false,false,4],[false,false,4]])\n",
+    "out": 45,
+    "tokens": 196
+   },
+   {
+    "t": 13557,
+    "end": 13693,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 17159,
+    "end": 17159,
+    "action": "done",
+    "args": [],
+    "body": "Added TSConstructorType to three predicate unions, classification and arrow dispatch. Reproduced colon fallback and verified fix alongside function types, construct signatures, declarations, identifiers and missing scope. Smoke passed. No static typecheck.\n",
+    "out": 7,
+    "tokens": 47
+   }
+  ],
+  "c1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 46,
+    "tokens": 180
+   },
+   {
+    "t": 2221,
+    "end": 2222,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 8017,
+    "end": 8017,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"    switch (type.$$typeof) {\",\"    switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 58
+   },
+   {
+    "t": 8349,
+    "end": 8549,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'),a=require('assert').strict,p=Symbol.for('react.portal'),o={$$typeof:p};\na.equal(g(p),null);a.equal(g(o),'Portal');a.equal(g({$$typeof:Symbol.for('react.memo'),type:o}),'Portal');a.equal(g({$$typeof:Symbol.for('react.lazy'),_init:()=>o}),'Portal');a.equal(g(Symbol.for('react.fragment')),'Fragment');\n",
+    "out": 47,
+    "tokens": 339
+   },
+   {
+    "t": 10941,
+    "end": 10941,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 15194,
+    "end": 15357,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'),a=require('assert').strict,p=Symbol.for('react.portal'),o={$$typeof:p};\na.equal(g(p),null);a.equal(g(o),'Portal');a.equal(g({$$typeof:Symbol.for('REACT_MEMO_TYPE'),type:o}),'Portal');a.equal(g({$$typeof:Symbol.for('react.lazy'),_init:()=>o}),'Portal');a.equal(g(Symbol.for('react.fragment')),'Fragment');\n",
+    "out": 6,
+    "tokens": 110
+   },
+   {
+    "t": 19524,
+    "end": 19524,
+    "action": "done",
+    "args": [],
+    "body": "Moved portal matching to $$typeof. Verified portal object returns Portal, bare symbol returns null, memo and lazy wrappers and fragment pass using fixture symbols. No full React suite.\n",
+    "out": 7,
+    "tokens": 37
+   }
+  ],
+  "c2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 48,
+    "tokens": 166
+   },
+   {
+    "t": 276,
+    "end": 276,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 5729,
+    "end": 5730,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"slice(1)\",\"slice(-max)\"],[\"slice(0, -1)\",\"slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 32
+   },
+   {
+    "t": 6079,
+    "end": 6245,
+    "action": "run",
+    "args": [],
+    "body": "const a=require('assert').strict,lib=require('./lib.ts');\nconst xs=Object.freeze([1,2,3,4]);for(const m of [undefined,0,1,2,4,5,6]){a.deepEqual(lib.addToEnd(xs,5,m),[1,2,3,4,5].filter(x=>x>5-(m||5)));a.deepEqual(lib.addToStart(xs,0,m),[0,1,2,3,4].filter(x=>x<(m||5)))}\n",
+    "out": 6,
+    "tokens": 121
+   },
+   {
+    "t": 9197,
+    "end": 9197,
+    "action": "done",
+    "args": [],
+    "body": "Kept last max on append and first max on prepend. Frozen four-item input passed both directions with max 2 (oversized), 1, 4, 5, 6, zero and omitted. Focused Node checks only.\n",
+    "out": 7,
+    "tokens": 52
+   }
+  ],
+  "c3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 49,
+    "tokens": 161
+   },
+   {
+    "t": 296,
+    "end": 296,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 6709,
+    "end": 6709,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n\",\"\"],[\"    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n\",\"\"],[\"      // only append & with i > 0\\n      search += (i ? '&' : '') + key\",\"      if (values[i] === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\"]]\n",
+    "out": 3,
+    "tokens": 108
+   },
+   {
+    "t": 7127,
+    "end": 7430,
+    "action": "run",
+    "args": [],
+    "body": "const a=require('assert').strict,lib=require('./lib.ts');\nconst g=lib.stringifyQuery,u=undefined;a.equal(g({a:1,b:u,c:[],d:[u,null,u,0,'',u],e:null,f:[u],g:[]}),\"a=1&d&d=0&d=&e\");a.equal(g({a:u,b:[u],c:[]}),\"\");a.equal(g({'a&b':['x&y',u,null]}),'a%26b=x%26y&a%26b')\n",
+    "out": 6,
+    "tokens": 122
+   },
+   {
+    "t": 10824,
+    "end": 10824,
+    "action": "done",
+    "args": [],
+    "body": "Added separators only when emitting a defined entry. Verified omitted keys, undefined array entries, empty arrays after values, null flags, zero, empty strings and ampersand encoding. Focused tests only.\n",
+    "out": 7,
+    "tokens": 43
+   }
+  ],
+  "c4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 50,
+    "tokens": 167
+   },
+   {
+    "t": 333,
+    "end": 333,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 5297,
+    "end": 5297,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"obj.hasOwnProperty(skipHydrateSymbol)\",\"Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+    "out": 3,
+    "tokens": 30
+   },
+   {
+    "t": 5658,
+    "end": 5795,
+    "action": "run",
+    "args": [],
+    "body": "const a=require('assert').strict,lib=require('./lib.ts');\nconst {shouldHydrate:g,skipHydrate:s}=lib;for(const x of [Object.create(null),{hasOwnProperty:0},{hasOwnProperty:()=>true},{}]){a.equal(g(x),true);s(x);a.equal(g(x),false);a.equal(g(Object.create(x)),true)}a.equal(g(s([])),true);a.equal(g(null),true)\n",
+    "out": 6,
+    "tokens": 101
+   },
+   {
+    "t": 8626,
+    "end": 8626,
+    "action": "done",
+    "args": [],
+    "body": "Called the prototype ownership check directly. Passed null-prototype, shadowed method and ordinary object checks for absent, own and inherited markers. Null and marked arrays still hydrate. Focused tests only.\n",
+    "out": 7,
+    "tokens": 42
+   }
+  ],
+  "c5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 51,
+    "tokens": 156
+   },
+   {
+    "t": 295,
+    "end": 295,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 4593,
+    "end": 4593,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const first = String.fromCodePoint(s.codePointAt(0));\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 49
+   },
+   {
+    "t": 4894,
+    "end": 5076,
+    "action": "run",
+    "args": [],
+    "body": "const a=require('assert').strict,lib=require('./lib.ts');\nconst g=lib.startsWithUpperCase;for(const c of ['𐐀','A','É','İ'])a.equal(g(c+'b'),true);for(const c of ['𐐨','a','é','1','😀','\\ud800'])a.equal(g(c+'A'),false)\n",
+    "out": 6,
+    "tokens": 85
+   },
+   {
+    "t": 8396,
+    "end": 8396,
+    "action": "done",
+    "args": [],
+    "body": "Compared the full first code point with its locale lowercase. Deseret uppercase/lowercase, Latin, digit, emoji and lone surrogate checks passed. Only nonempty names tested.\n",
+    "out": 7,
+    "tokens": 38
+   }
+  ],
+  "c6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 52,
+    "tokens": 182
+   },
+   {
+    "t": 323,
+    "end": 323,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 2601,
+    "end": 2601,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 10801,
+    "end": 10801,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  | TSESTree.TSMethodSignature {\\n  if\",\"  | TSESTree.TSConstructorType\\n  | TSESTree.TSMethodSignature {\\n  if\"],[\"  | TSESTree.TSMethodSignature {\\n  return\",\"  | TSESTree.TSConstructorType\\n  | TSESTree.TSMethodSignature {\\n  return\"],[\"    AST_NODE_TYPES.TSFunctionType,\",\"    AST_NODE_TYPES.TSConstructorType,\\n    AST_NODE_TYPES.TSFunctionType,\"],[\"node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 204
+   },
+   {
+    "t": 11129,
+    "end": 11248,
+    "action": "run",
+    "args": [],
+    "body": "const a=require('assert').strict,lib=require('./lib.ts');\nconst r={arrow:1,property:2,returnType:3,colon:4};for(const [type,k,b,c] of [['TSConstructorType',1,true,true],['TSFunctionType',1,true,true],['TSConstructSignatureDeclaration',2,true,true],['TSMethodSignature',2,true,true],['FunctionDeclaration',3,false,true],['Identifier',4,false,false],[undefined,4,false,false]]){const n=type?{type}:undefined;a.equal(lib.getRules(r,{parent:{parent:n}}),k);a.equal(lib.isFunctionType(n),b);a.equal(lib.isFunctionOrFunctionType(n),c)}\n",
+    "out": 6,
+    "tokens": 154
+   },
+   {
+    "t": 15058,
+    "end": 15058,
+    "action": "Extended",
+    "args": [
+     "the",
+     "arrow",
+     "scope",
+     "guard,",
+     "runtime",
+     "function",
+     "type",
+     "list",
+     "and",
+     "predicate",
+     "unions.",
+     "Constructor",
+     "and",
+     "function",
+     "types",
+     "used",
+     "arrow",
+     "rules.",
+     "Construct",
+     "and",
+     "method",
+     "signatures,",
+     "declarations,",
+     "identifiers",
+     "and",
+     "absent",
+     "scope",
+     "retained",
+     "expected",
+     "behavior.",
+     "Node",
+     "checks",
+     "passed,",
+     "no",
+     "static",
+     "type",
+     "check."
+    ],
+    "body": "\n",
+    "out": 53,
+    "tokens": 47
+   },
+   {
+    "t": 18598,
+    "end": 18598,
+    "action": "done",
+    "args": [],
+    "body": "Extended the arrow scope guard, runtime function type list and predicate unions. Constructor and function types used arrow rules. Construct and method signatures, declarations, identifiers and absent scope retained expected behavior. Node checks passed, no static type check.\n",
+    "out": 7,
+    "tokens": 49
+   }
+  ],
+  "d1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 46,
+    "tokens": 180
+   },
+   {
+    "t": 2052,
+    "end": 2052,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 5028,
+    "end": 5029,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"switch (type.$$typeof) {\",\"switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 56
+   },
+   {
+    "t": 9309,
+    "end": 9431,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:f}=require('./lib.ts'),a=require('assert').strictEqual,p=Symbol.for('react.portal'),obj={$$typeof:p}\na(f(obj),'Portal');a(f(p),null);a(f({$$typeof:Symbol.for('react.memo'),type:obj}),'Portal');a(f({$$typeof:Symbol.for('react.lazy'),_payload:obj,_init:x=>x}),'Portal');a(f(Symbol.for('react.fragment')),'Fragment');a(f({}),null)\n",
+    "out": 54,
+    "tokens": 346
+   },
+   {
+    "t": 11794,
+    "end": 11794,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 16283,
+    "end": 16440,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:f}=require('./lib.ts'),a=require('assert').strictEqual,p=Symbol.for('react.portal'),obj={$$typeof:p}\na(f(obj),'Portal');a(f(p),null);a(f({$$typeof:Symbol.for('REACT_MEMO_TYPE'),type:obj}),'Portal');a(f({$$typeof:Symbol.for('react.lazy'),_payload:obj,_init:x=>x}),'Portal');a(f(Symbol.for('react.fragment')),'Fragment');a(f({}),null)\n",
+    "out": 6,
+    "tokens": 117
+   },
+   {
+    "t": 19809,
+    "end": 19809,
+    "action": "done",
+    "args": [],
+    "body": "Moved portal lookup to $$typeof. Verified portal objects return Portal and bare portal symbols return null, plus lazy, memo, fragment and unknown objects with harness symbols. Flow unchecked.\n",
+    "out": 7,
+    "tokens": 38
+   }
+  ],
+  "d2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 48,
+    "tokens": 166
+   },
+   {
+    "t": 2304,
+    "end": 2304,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 5301,
+    "end": 5302,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"newItems.slice(1)\",\"newItems.slice(-max)\"],[\"newItems.slice(0, -1)\",\"newItems.slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 40
+   },
+   {
+    "t": 10161,
+    "end": 10336,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=require('assert').deepStrictEqual,x=Object.freeze([1,2,3,4])\nfor(const n of [undefined,0,1,2,4,5,6]){a(e(x,5,n),[1,2,3,4,5].slice(-(n||5)));a(s(x,5,n),[5,1,2,3,4].slice(0,n||5))}\na(e([],5,1),[5]);a(s([],5,1),[5])\n",
+    "out": 6,
+    "tokens": 133
+   },
+   {
+    "t": 13262,
+    "end": 13262,
+    "action": "done",
+    "args": [],
+    "body": "Kept the last max items after append and first max after prepend. Verified frozen four-item input at max 2, 1, 4–6, zero, omitted and empty input. Assumed nonnegative integer limits.\n",
+    "out": 7,
+    "tokens": 49
+   }
+  ],
+  "d3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 49,
+    "tokens": 161
+   },
+   {
+    "t": 2083,
+    "end": 2083,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 6666,
+    "end": 6666,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n\",\"\"],[\"    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n\",\"\"],[\"let values:\",\"const values:\"],[\"      // only append & with i > 0\\n      search += (i ? '&' : '') + key\",\"      if (values[i] === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\"]]\n",
+    "out": 3,
+    "tokens": 117
+   },
+   {
+    "t": 11348,
+    "end": 11527,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:f}=require('./lib.ts'),a=require('assert').strictEqual,u=undefined\na(f({x:1,y:u,z:[]}),\"x=1\");a(f({a:u,b:[],c:[u,u]}),\"\");a(f({a:null,b:u,c:[u,null,0,u,'',u],d:[],e:[u],f:'x'}),'a&c&c=0&c=&f=x');a(f({'a&b':'x&y'}),'a%26b=x%26y')\n",
+    "out": 6,
+    "tokens": 125
+   },
+   {
+    "t": 14651,
+    "end": 14651,
+    "action": "done",
+    "args": [],
+    "body": "Emit separators only before included entries. Verified trailing and interleaved undefined, empty arrays, null flags, zero, empty strings and escaped ampersands. Local assertions only.\n",
+    "out": 7,
+    "tokens": 38
+   }
+  ],
+  "d4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 50,
+    "tokens": 167
+   },
+   {
+    "t": 2113,
+    "end": 2113,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 5855,
+    "end": 5856,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\",\"  return (\\n    !isPlainObject(obj) ||\\n    !Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\\n  )\"]]\n",
+    "out": 3,
+    "tokens": 59
+   },
+   {
+    "t": 11167,
+    "end": 11310,
+    "action": "run",
+    "args": [],
+    "body": "const {skipHydrate:s,shouldHydrate:f}=require('./lib.ts'),a=require('assert').strictEqual\nfor(const x of [Object.create(null),{hasOwnProperty:0},{hasOwnProperty(){throw Error()}},{}]){a(f(x),true);s(x);a(f(x),false);a(f(Object.create(x)),true)}\nfor(const x of [null,undefined,0,'',s([])])a(f(x),true)\n",
+    "out": 6,
+    "tokens": 102
+   },
+   {
+    "t": 14109,
+    "end": 14109,
+    "action": "done",
+    "args": [],
+    "body": "Used Object.prototype.hasOwnProperty.call. Verified null prototypes and shadowed methods before/after skipHydrate, inherited markers, primitives and arrays. Local checks only.\n",
+    "out": 7,
+    "tokens": 36
+   }
+  ],
+  "d5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 51,
+    "tokens": 156
+   },
+   {
+    "t": 2122,
+    "end": 2122,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 5136,
+    "end": 5137,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const [first] = s;\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 9223,
+    "end": 9350,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:f}=require('./lib.ts'),a=require('assert').strictEqual\nfor(const s of ['𐐀name','A','Éfoo','İx'])a(f(s),true)\nfor(const s of ['𐐨Name','aB','😀Name','1A','é','\\ud801A'])a(f(s),false)\n",
+    "out": 6,
+    "tokens": 85
+   },
+   {
+    "t": 12606,
+    "end": 12606,
+    "action": "done",
+    "args": [],
+    "body": "Destructure the first code point before locale lowercasing. Verified Deseret uppercase and lowercase, Latin letters, emoji, digits and lone surrogate. Nonempty strings only, default locale.\n",
+    "out": 7,
+    "tokens": 40
+   }
+  ],
+  "d6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 52,
+    "tokens": 182
+   },
+   {
+    "t": 2427,
+    "end": 2427,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 10974,
+    "end": 10974,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSEmptyBodyFunctionExpression\\n  | TSESTree.TSFunctionType\\n  | TSESTree.TSMethodSignature {\\n  if\",\"  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\\n  | TSESTree.TSEmptyBodyFunctionExpression\\n  | TSESTree.TSFunctionType\\n  | TSESTree.TSMethodSignature {\\n  if\"],[\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSEmptyBodyFunctionExpression\",\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\\n  | TSESTree.TSEmptyBodyFunctionExpression\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\\n    AST_NODE_TYPES.TSConstructorType,\"],[\"node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 326
+   },
+   {
+    "t": 16736,
+    "end": 16937,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:f,isFunctionOrFunctionType:g,getRules:r}=require('./lib.ts'),a=require('assert').strictEqual,rules={arrow:1,colon:2,returnType:3,property:4}\nfor(const type of ['TSConstructorType','TSFunctionType','TSConstructSignatureDeclaration','TSMethodSignature','TSCallSignatureDeclaration']){const n={type};a(f(n),true);a(g(n),true);a(r(rules,{parent:{parent:n}})===1,['TSConstructorType','TSFunctionType'].includes(type))}\nconst n={type:'FunctionDeclaration'};a(f(n),false);a(g(n),true);a(r(rules,{parent:{parent:n}}),3);a(r(rules,{}),2);a(f(undefined),false);a(g(undefined),false)\n",
+    "out": 6,
+    "tokens": 179
+   },
+   {
+    "t": 20783,
+    "end": 20783,
+    "action": "done",
+    "args": [],
+    "body": "Included TSConstructorType in both predicate unions, runtime classification and arrow guard. Verified constructor and function arrows, adjacent non-arrow signatures, function return and colon fallback. Runtime assertions passed, no static type check.\n",
+    "out": 7,
+    "tokens": 44
+   }
+  ],
+  "e1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 0,
+    "tokens": 63
+   },
+   {
+    "t": 2381,
+    "end": 2381,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 2743,
+    "end": 2743,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 3040,
+    "end": 3040,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 22,
+    "tokens": 29
+   },
+   {
+    "t": 8976,
+    "end": 8976,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"switch (type.$$typeof) {\",\"switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 56
+   },
+   {
+    "t": 9270,
+    "end": 9488,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').getComponentNameFromType,a=require('node:assert/strict'),s=Symbol.for('react.portal'),p={$$typeof:s}; a.equal(f(s),null);a.equal(f(p),'Portal'); a.equal(f({$$typeof:Symbol.for('react.memo'),type:p}),'Portal');a.equal(f({$$typeof:Symbol.for('react.lazy'),_init:()=>p}),'Portal')\n",
+    "out": 4,
+    "tokens": 328
+   },
+   {
+    "t": 9802,
+    "end": 9951,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 12106,
+    "end": 12106,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 55,
+    "tokens": 681
+   },
+   {
+    "t": 12387,
+    "end": 12387,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 16430,
+    "end": 16587,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').getComponentNameFromType,a=require('node:assert/strict'),s=Symbol.for('react.portal'),p={$$typeof:s}; a.equal(f(s),null);a.equal(f(p),'Portal'); a.equal(f({$$typeof:Symbol.for('REACT_MEMO_TYPE'),type:p}),'Portal');a.equal(f({$$typeof:Symbol.for('react.lazy'),_init:()=>p}),'Portal')\n",
+    "out": 6,
+    "tokens": 99
+   },
+   {
+    "t": 20680,
+    "end": 20681,
+    "action": "done",
+    "args": [],
+    "body": "Moved Portal into object tag dispatch. Smoke, bare symbol, portal, memo and lazy tests passed using fixture tags.\n",
+    "out": 7,
+    "tokens": 26
+   }
+  ],
+  "e2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 8,
+    "tokens": 49
+   },
+   {
+    "t": 327,
+    "end": 327,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 601,
+    "end": 601,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 895,
+    "end": 895,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 27,
+    "tokens": 29
+   },
+   {
+    "t": 5866,
+    "end": 5867,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"slice(1)\",\"slice(-max)\"],[\"slice(0, -1)\",\"slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 32
+   },
+   {
+    "t": 6283,
+    "end": 6416,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=require('node:assert/strict'),x=Object.freeze([1,2,3,4]);for(const n of [0,1,2,4,5,8]) {a.deepEqual(e(x,5,n),[1,2,3,4,5].slice(-n)); a.deepEqual(s(x,5,n),[5,1,2,3,4].slice(0,n||5))}\n",
+    "out": 6,
+    "tokens": 114
+   },
+   {
+    "t": 6753,
+    "end": 6922,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 9786,
+    "end": 9786,
+    "action": "done",
+    "args": [],
+    "body": "Trimmed to the last or first max entries. Smoke and both directions passed with frozen input, oversized arrays and unlimited zero.\n",
+    "out": 7,
+    "tokens": 28
+   }
+  ],
+  "e3": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 10,
+    "tokens": 44
+   },
+   {
+    "t": 307,
+    "end": 307,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 612,
+    "end": 612,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 927,
+    "end": 927,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 31,
+    "tokens": 30
+   },
+   {
+    "t": 3163,
+    "end": 3164,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 12,
+    "tokens": 776
+   },
+   {
+    "t": 11933,
+    "end": 11933,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n    const value = query[key]\\n    key = encodeQueryKey(key)\\n    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n    // keep null values\\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\\n      ? value.map(v => v && encodeQueryValue(v))\\n      : [value && encodeQueryValue(value)]\\n\\n    for (let i = 0; i < values.length; i++) {\\n      // only append & with i > 0\\n      search += (i ? '&' : '') + key\\n      if (values[i] != null) search += ('=' + values[i]) as string\\n    }\",\"    const value = query[key]\\n    if (value === undefined) continue\\n    key = encodeQueryKey(key)\\n    for (const entry of Array.isArray(value) ? value : [value]) {\\n      if (entry === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\\n      if (entry !== null) search += '=' + encodeQueryValue(entry)\\n    }\"]]\n",
+    "out": 3,
+    "tokens": 273
+   },
+   {
+    "t": 12214,
+    "end": 12396,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').stringifyQuery,a=require('node:assert/strict'),u=undefined;a.equal(f({a:u,b:[],c:[u]}),'');a.equal(f({a:null,b:[],c:[u,0,null,u,''],d:u,'e=':' +&',f:[u]}),'a&c=0&c&c=&e%3D=+%2B%26')\n",
+    "out": 6,
+    "tokens": 97
+   },
+   {
+    "t": 12689,
+    "end": 12823,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 15783,
+    "end": 15783,
+    "action": "done",
+    "args": [],
+    "body": "Emit separators only for included entries. Smoke and mixed omissions, flags, empty strings, zero and encoding passed.\n",
+    "out": 7,
+    "tokens": 25
+   }
+  ],
+  "e4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 13,
+    "tokens": 50
+   },
+   {
+    "t": 306,
+    "end": 306,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 613,
+    "end": 613,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 927,
+    "end": 927,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 35,
+    "tokens": 23
+   },
+   {
+    "t": 3747,
+    "end": 3747,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 15,
+    "tokens": 132
+   },
+   {
+    "t": 8362,
+    "end": 8363,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"!obj.hasOwnProperty(skipHydrateSymbol)\",\"!Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+    "out": 3,
+    "tokens": 32
+   },
+   {
+    "t": 8680,
+    "end": 8828,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:f,skipHydrate:s}=require('./lib.ts'),a=require('node:assert/strict');for(const x of [Object.create(null),{hasOwnProperty:42},{hasOwnProperty:()=>true}]){a(f(x));a(!f(s(x)));a(f(Object.create(x)))} a(f(s([]))); a(f(null))\n",
+    "out": 6,
+    "tokens": 83
+   },
+   {
+    "t": 9157,
+    "end": 9327,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 12119,
+    "end": 12119,
+    "action": "done",
+    "args": [],
+    "body": "Used the prototype ownership check. Smoke and own, inherited, null prototype, shadowed methods, null and array cases passed.\n",
+    "out": 7,
+    "tokens": 28
+   }
+  ],
+  "e5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 16,
+    "tokens": 39
+   },
+   {
+    "t": 340,
+    "end": 340,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 653,
+    "end": 653,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 937,
+    "end": 937,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 39,
+    "tokens": 25
+   },
+   {
+    "t": 5273,
+    "end": 5274,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const [first] = s;\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 5579,
+    "end": 5698,
+    "action": "run",
+    "args": [],
+    "body": "const f=require('./lib.ts').startsWithUpperCase,a=require('node:assert/strict');for(const s of ['𐐀name','Γεια','Ab'])a(f(s));for(const s of ['𐐨name','😀A','1A','aB'])a(!f(s))\n",
+    "out": 6,
+    "tokens": 71
+   },
+   {
+    "t": 6036,
+    "end": 6164,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 8983,
+    "end": 8983,
+    "action": "done",
+    "args": [],
+    "body": "Read the first code point via string iteration, retaining locale lowercase comparison. Smoke, Deseret case pair, Greek, emoji, digit and ASCII passed.\n",
+    "out": 7,
+    "tokens": 33
+   }
+  ],
+  "e6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 18,
+    "tokens": 65
+   },
+   {
+    "t": 280,
+    "end": 280,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 572,
+    "end": 572,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 854,
+    "end": 854,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 43,
+    "tokens": 29
+   },
+   {
+    "t": 2920,
+    "end": 2920,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 12162,
+    "end": 12163,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  | TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\",\"  | TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"  node: TSESTree.Node | undefined,\\n): node is\\n  | TSESTree.TSCallSignatureDeclaration\",\"  node: TSESTree.Node | undefined,\\n): node is\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructorType,\\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\"],[\"node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 244
+   },
+   {
+    "t": 12489,
+    "end": 12619,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:f,isFunctionOrFunctionType:g,getRules:r}=require('./lib.ts'),a=require('node:assert/strict'),rules={arrow:1,colon:2,property:3,returnType:4};for(const [type,v] of [['TSConstructorType',1],['TSFunctionType',1],['TSConstructSignatureDeclaration',3],['TSMethodSignature',3],['FunctionDeclaration',4],['Identifier',2]]){const n={type};a.equal(f(n),v===1||v===3);a.equal(g(n),v!==2);a.equal(r(rules,{parent:{parent:n}}),v)}a(!g());a(!f())\n",
+    "out": 6,
+    "tokens": 152
+   },
+   {
+    "t": 12900,
+    "end": 13026,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 15957,
+    "end": 15957,
+    "action": "done",
+    "args": [],
+    "body": "Included TSConstructorType in both public predicates and arrow detection with matching type unions. Smoke and constructor, function, signature, identifier and undefined checks passed.\n",
+    "out": 7,
+    "tokens": 33
+   }
+  ],
+  "f1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 21,
+    "tokens": 318
+   },
+   {
+    "t": 3134,
+    "end": 3134,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 3425,
+    "end": 3425,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 3746,
+    "end": 3746,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 22,
+    "tokens": 29
+   },
+   {
+    "t": 4038,
+    "end": 4038,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 9750,
+    "end": 9885,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'),s=Symbol.for,p=s('react.portal'),o={$$typeof:p},m=type=>({$$typeof:s('REACT_MEMO_TYPE'),type}),l=_payload=>({$$typeof:s('react.lazy'),_init:x=>x,_payload});\nconst got=[o,p,m(o),l(o),m('div'),l('span'),s('react.fragment'),{},null,{$$typeof:s('REACT_FORWARD_REF_TYPE'),render:function Btn(){}}].map(g);console.log(got);require('node:assert/strict').deepEqual(got,['Portal',null,'Portal','Portal','div','span','Fragment',null,null,'ForwardRef(Btn)'])\n",
+    "out": 56,
+    "tokens": 436
+   },
+   {
+    "t": 13986,
+    "end": 13987,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"switch (type.$$typeof) {\",\"switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 56
+   },
+   {
+    "t": 14281,
+    "end": 14407,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'),s=Symbol.for,p=s('react.portal'),o={$$typeof:p},m=type=>({$$typeof:s('REACT_MEMO_TYPE'),type}),l=_payload=>({$$typeof:s('react.lazy'),_init:x=>x,_payload});\nconst got=[o,p,m(o),l(o),m('div'),l('span'),s('react.fragment'),{},null,{$$typeof:s('REACT_FORWARD_REF_TYPE'),render:function Btn(){}}].map(g);console.log(got);require('node:assert/strict').deepEqual(got,['Portal',null,'Portal','Portal','div','span','Fragment',null,null,'ForwardRef(Btn)'])\n",
+    "out": 57,
+    "tokens": 203
+   },
+   {
+    "t": 14733,
+    "end": 14926,
+    "action": "run",
+    "args": [],
+    "body": "\n\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 19302,
+    "end": 19302,
+    "action": "done",
+    "args": [],
+    "body": "Moved portal dispatch to $$typeof. Reproduced reversed naming, then verified direct, memo and lazy portals, bare symbol, fragment, host, invalid inputs and ForwardRef plus smoke. Dev flags untested.\n",
+    "out": 7,
+    "tokens": 45
+   }
+  ],
+  "f2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 26,
+    "tokens": 304
+   },
+   {
+    "t": 346,
+    "end": 346,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 634,
+    "end": 634,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 27,
+    "tokens": 29
+   },
+   {
+    "t": 936,
+    "end": 936,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 6850,
+    "end": 7018,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=Object.freeze([1,2,3,4]),r=[e(a,5,2),s(a,5,2),e(a,5),s(a,5,0),e(a,5,1),s(a,5,1),e(a,5,5),s([],5,2),e(a,5,4),s(a,5,4)];console.log(r);require('node:assert/strict').deepEqual(r,[[4,5],[5,1],[1,2,3,4,5],[5,1,2,3,4],[5],[5],[1,2,3,4,5],[5],[2,3,4,5],[5,1,2,3]])\n",
+    "out": 58,
+    "tokens": 574
+   },
+   {
+    "t": 9757,
+    "end": 9758,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"slice(1)\",\"slice(-max)\"],[\"slice(0, -1)\",\"slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 32
+   },
+   {
+    "t": 10084,
+    "end": 10264,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=Object.freeze([1,2,3,4]),r=[e(a,5,2),s(a,5,2),e(a,5),s(a,5,0),e(a,5,1),s(a,5,1),e(a,5,5),s([],5,2),e(a,5,4),s(a,5,4)];console.log(r);require('node:assert/strict').deepEqual(r,[[4,5],[5,1],[1,2,3,4,5],[5,1,2,3,4],[5],[5],[1,2,3,4,5],[5],[2,3,4,5],[5,1,2,3]])\n",
+    "out": 59,
+    "tokens": 295
+   },
+   {
+    "t": 10556,
+    "end": 10713,
+    "action": "run",
+    "args": [],
+    "body": "\n\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 14403,
+    "end": 14404,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced excess length and changed slices to retain max entries at insertion end. Frozen input checks passed both directions, limits 1/2/4, exact boundary, omitted, zero, empty and smoke. Negative and fractional limits untested.\n",
+    "out": 7,
+    "tokens": 52
+   }
+  ],
+  "f3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 30,
+    "tokens": 299
+   },
+   {
+    "t": 313,
+    "end": 313,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 615,
+    "end": 615,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 31,
+    "tokens": 30
+   },
+   {
+    "t": 1001,
+    "end": 1001,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 3178,
+    "end": 3178,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 12,
+    "tokens": 776
+   },
+   {
+    "t": 8111,
+    "end": 8245,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:q}=require('./lib.ts'),u=undefined,r=[{}, {a:1,b:u,c:[],d:null,e:[u,0,u,'',null,u],f:u},{a:[u]}, {'a=b':['x+y &',null],flag:null,z:0},{a:1,b:[]}].map(q);console.log(r);require('node:assert/strict').deepEqual(r,['','a=1&d&e=0&e=&e','','a%3Db=x%2By+%26&a%3Db&flag&z=0','a=1'])\n",
+    "out": 60,
+    "tokens": 471
+   },
+   {
+    "t": 14457,
+    "end": 14458,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n\",\"\"],[\"    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n    // keep null values\\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\\n      ? value.map(v => v && encodeQueryValue(v))\\n      : [value && encodeQueryValue(value)]\",\"    const values = Array.isArray(value) ? value : [value]\"],[\"      // only append & with i > 0\\n      search += (i ? '&' : '') + key\\n      if (values[i] != null) search += ('=' + values[i]) as string\",\"      const entry = values[i]\\n      if (entry === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\\n      if (entry !== null) search += '=' + encodeQueryValue(entry)\"]]\n",
+    "out": 3,
+    "tokens": 213
+   },
+   {
+    "t": 14784,
+    "end": 14922,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:q}=require('./lib.ts'),u=undefined,r=[{}, {a:1,b:u,c:[],d:null,e:[u,0,u,'',null,u],f:u},{a:[u]}, {'a=b':['x+y &',null],flag:null,z:0},{a:1,b:[]}].map(q);console.log(r);require('node:assert/strict').deepEqual(r,['','a=1&d&e=0&e=&e','','a%3Db=x%2By+%26&a%3Db&flag&z=0','a=1'])\n",
+    "out": 61,
+    "tokens": 179
+   },
+   {
+    "t": 15244,
+    "end": 15399,
+    "action": "run",
+    "args": [],
+    "body": "\n\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 19536,
+    "end": 19536,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced spurious separators and flags. Unified scalar and array output, skipping undefined before separators. Mixed arrays, null, zero, empty strings/arrays, encoding, empty query and smoke passed. Malformed Unicode untested.\n",
+    "out": 7,
+    "tokens": 49
+   }
+  ],
+  "f4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 34,
+    "tokens": 305
+   },
+   {
+    "t": 289,
+    "end": 289,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 577,
+    "end": 577,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 35,
+    "tokens": 23
+   },
+   {
+    "t": 882,
+    "end": 883,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 3708,
+    "end": 3708,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 15,
+    "tokens": 132
+   },
+   {
+    "t": 8459,
+    "end": 8579,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:g,skipHydrate:s}=require('./lib.ts'),n=()=>Object.create(null),r=[n(),s(n()),{hasOwnProperty:0},s({hasOwnProperty:()=>false}),{},s({}),Object.create(s({})),null,s([]),s({toJSON(){}})].map(x=>{try{return g(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,false,true,false,true,false,true,true,true,true])\n",
+    "out": 62,
+    "tokens": 387
+   },
+   {
+    "t": 11968,
+    "end": 11969,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\",\"return (\\n    !isPlainObject(obj) ||\\n    !Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\\n  )\"]]\n",
+    "out": 3,
+    "tokens": 57
+   },
+   {
+    "t": 12259,
+    "end": 12387,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:g,skipHydrate:s}=require('./lib.ts'),n=()=>Object.create(null),r=[n(),s(n()),{hasOwnProperty:0},s({hasOwnProperty:()=>false}),{},s({}),Object.create(s({})),null,s([]),s({toJSON(){}})].map(x=>{try{return g(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,false,true,false,true,false,true,true,true,true])\n",
+    "out": 63,
+    "tokens": 148
+   },
+   {
+    "t": 12666,
+    "end": 12807,
+    "action": "run",
+    "args": [],
+    "body": "\n\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 15910,
+    "end": 15910,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced TypeErrors and wrong shadowed result. Used prototype method directly. Null-prototype, shadowed, own/inherited marker, arrays, null, toJSON and smoke passed. Proxies untested.\n",
+    "out": 7,
+    "tokens": 46
+   }
+  ],
+  "f5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 38,
+    "tokens": 294
+   },
+   {
+    "t": 318,
+    "end": 318,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 606,
+    "end": 606,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 39,
+    "tokens": 25
+   },
+   {
+    "t": 905,
+    "end": 905,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 5909,
+    "end": 5909,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 64,
+    "tokens": 2
+   },
+   {
+    "t": 6216,
+    "end": 6389,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:g}=require('./lib.ts'),r=['𐐀foo','𐐨foo','😀A','App','aB','İ','1A','\\ud801',''].map(x=>{try{return g(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,false,false,true,false,true,false,false,'TypeError'])\n",
+    "out": 65,
+    "tokens": 360
+   },
+   {
+    "t": 9765,
+    "end": 9765,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const [first] = s;\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 10056,
+    "end": 10225,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:g}=require('./lib.ts'),r=['𐐀foo','𐐨foo','😀A','App','aB','İ','1A','\\ud801',''].map(x=>{try{return g(x)}catch(e){return e.name}});console.log(r);require('node:assert/strict').deepEqual(r,[true,false,false,true,false,true,false,false,'TypeError'])\n",
+    "out": 66,
+    "tokens": 127
+   },
+   {
+    "t": 10534,
+    "end": 10692,
+    "action": "run",
+    "args": [],
+    "body": "\n\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 14111,
+    "end": 14111,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced missed Deseret capital. Destructured first code point and retained locale lowercase comparison. Deseret pair, emoji, ASCII, dotted I, digit, lone surrogate, empty TypeError and smoke passed. Only host locale tested.\n",
+    "out": 7,
+    "tokens": 51
+   }
+  ],
+  "f6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 42,
+    "tokens": 320
+   },
+   {
+    "t": 287,
+    "end": 287,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 627,
+    "end": 627,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 43,
+    "tokens": 29
+   },
+   {
+    "t": 899,
+    "end": 899,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 3367,
+    "end": 3367,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 8828,
+    "end": 9051,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:t,isFunctionOrFunctionType:f,getRules:g}=require('./lib.ts'),rules={arrow:'a',property:'p',returnType:'r',colon:'c'},r=['TSConstructorType','TSFunctionType','TSConstructSignatureDeclaration','TSCallSignatureDeclaration','TSMethodSignature','FunctionDeclaration','Identifier','TSPropertySignature',undefined].map(type=>{const n=type?{type}:undefined;return [+t(n),+f(n),g(rules,{parent:{parent:n}})].join('')}); console.log(r);require('node:assert/strict').deepEqual(r,['11a','11a','11p','11p','11p','01r','00c','00p','00c'])\n",
+    "out": 67,
+    "tokens": 466
+   },
+   {
+    "t": 15066,
+    "end": 15067,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function isFunctionType(\\n  node: TSESTree.Node | undefined,\\n): node is\\n  | TSESTree.TSCallSignatureDeclaration\",\"function isFunctionType(\\n  node: TSESTree.Node | undefined,\\n): node is\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"  | TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\",\"  | TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructorType,\\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\"],[\"node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 256
+   },
+   {
+    "t": 15360,
+    "end": 15522,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:t,isFunctionOrFunctionType:f,getRules:g}=require('./lib.ts'),rules={arrow:'a',property:'p',returnType:'r',colon:'c'},r=['TSConstructorType','TSFunctionType','TSConstructSignatureDeclaration','TSCallSignatureDeclaration','TSMethodSignature','FunctionDeclaration','Identifier','TSPropertySignature',undefined].map(type=>{const n=type?{type}:undefined;return [+t(n),+f(n),g(rules,{parent:{parent:n}})].join('')}); console.log(r);require('node:assert/strict').deepEqual(r,['11a','11a','11p','11p','11p','01r','00c','00p','00c'])\n",
+    "out": 68,
+    "tokens": 204
+   },
+   {
+    "t": 15823,
+    "end": 16067,
+    "action": "run",
+    "args": [],
+    "body": "\n\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 19734,
+    "end": 19734,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced false classifications and colon spacing. Added TSConstructorType to both public predicate unions, runtime list and spacing guard with its union. Constructor and function arrows, signatures, declaration, property, identifier, missing scope and smoke passed. No static typecheck or full parser integration.\n",
+    "out": 7,
+    "tokens": 59
+   }
+  ],
+  "g1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 21,
+    "tokens": 318
+   },
+   {
+    "t": 2626,
+    "end": 2626,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 2926,
+    "end": 2926,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 22,
+    "tokens": 29
+   },
+   {
+    "t": 3229,
+    "end": 3229,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 3518,
+    "end": 3518,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 8563,
+    "end": 8769,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'),s=Symbol.for,p=s('react.portal'),o={$$typeof:p},m=type=>({$$typeof:s('REACT_MEMO_TYPE'),type}),l=_payload=>({$$typeof:s('react.lazy'),_payload,_init:x=>x})\nconst got=[o,p,m(o),l(o),m('div'),l('span'),s('react.fragment'),{},undefined].map(g);console.log(got);require('node:assert/strict').deepEqual(got,['Portal',null,'Portal','Portal','div','span','Fragment',null,null])\n",
+    "out": 69,
+    "tokens": 409
+   },
+   {
+    "t": 13971,
+    "end": 13971,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"switch (type.$$typeof) {\",\"switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 56
+   },
+   {
+    "t": 14257,
+    "end": 14493,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'),s=Symbol.for,p=s('react.portal'),o={$$typeof:p},m=type=>({$$typeof:s('REACT_MEMO_TYPE'),type}),l=_payload=>({$$typeof:s('react.lazy'),_payload,_init:x=>x})\nconst got=[o,p,m(o),l(o),m('div'),l('span'),s('react.fragment'),{},undefined].map(g);console.log(got);require('node:assert/strict').deepEqual(got,['Portal',null,'Portal','Portal','div','span','Fragment',null,null])\n",
+    "out": 70,
+    "tokens": 172
+   },
+   {
+    "t": 14794,
+    "end": 14913,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 18097,
+    "end": 18097,
+    "action": "done",
+    "args": [],
+    "body": "Moved portal lookup to object $$typeof. Reproduced reversed labels and verified direct, memo, lazy, fragment, invalid and smoke cases after fixing. Dev mode untested.\n",
+    "out": 7,
+    "tokens": 38
+   }
+  ],
+  "g2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 26,
+    "tokens": 304
+   },
+   {
+    "t": 2927,
+    "end": 2927,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 3201,
+    "end": 3201,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 27,
+    "tokens": 29
+   },
+   {
+    "t": 3509,
+    "end": 3509,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 64,
+    "tokens": 2
+   },
+   {
+    "t": 3797,
+    "end": 3797,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 9310,
+    "end": 9508,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=[1,2,3,4],got=[e,s].map(f=>[f(a,5),...[0,1,2,4,5,6].map(n=>f(a,5,n))]);console.log(JSON.stringify(got));const eq=require('node:assert/strict').deepEqual;eq(got,[[1,2,3,4,5],[5,1,2,3,4]].map((arr,i)=>[arr,arr,...[1,2,4,5,6].map(n=>i?arr.slice(0,n):arr.slice(-n))]));eq(a,[1,2,3,4])\n",
+    "out": 71,
+    "tokens": 535
+   },
+   {
+    "t": 13114,
+    "end": 13115,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"slice(1)\",\"slice(-max)\"],[\"slice(0, -1)\",\"slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 32
+   },
+   {
+    "t": 13424,
+    "end": 13623,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=[1,2,3,4],got=[e,s].map(f=>[f(a,5),...[0,1,2,4,5,6].map(n=>f(a,5,n))]);console.log(JSON.stringify(got));const eq=require('node:assert/strict').deepEqual;eq(got,[[1,2,3,4,5],[5,1,2,3,4]].map((arr,i)=>[arr,arr,...[1,2,4,5,6].map(n=>i?arr.slice(0,n):arr.slice(-n))]));eq(a,[1,2,3,4])\n",
+    "out": 72,
+    "tokens": 277
+   },
+   {
+    "t": 13924,
+    "end": 14050,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 18309,
+    "end": 18309,
+    "action": "done",
+    "args": [],
+    "body": "Kept last or first max entries. Reproduced oversize result, passed both directions at max 1, 2, 4, 5, 6, omitted, zero, immutability and smoke. Assumed nonnegative integer limits.\n",
+    "out": 7,
+    "tokens": 55
+   }
+  ],
+  "g3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 30,
+    "tokens": 299
+   },
+   {
+    "t": 336,
+    "end": 336,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 632,
+    "end": 632,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 31,
+    "tokens": 30
+   },
+   {
+    "t": 986,
+    "end": 987,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 12,
+    "tokens": 776
+   },
+   {
+    "t": 1304,
+    "end": 1304,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 6502,
+    "end": 6815,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:q}=require('./lib.ts'),u=undefined,got=[{}, {a:null,b:[0,'',null]}, {'a=b':' +#&'}, {a:1,b:u,c:[],d:null,e:u},{x:[u,0,u,null,'',u]}, {a:[u],b:[]}].map(q);console.log(got);require('node:assert/strict').deepEqual(got,['','a&b=0&b=&b','a%3Db=+%2B%23%26','a=1&d','x=0&x&x=',''])\n",
+    "out": 73,
+    "tokens": 487
+   },
+   {
+    "t": 14965,
+    "end": 14966,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n\",\"\"],[\"    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n    // keep null values\\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\\n      ? value.map(v => v && encodeQueryValue(v))\\n      : [value && encodeQueryValue(value)]\\n\\n    for (let i = 0; i < values.length; i++) {\\n      // only append & with i > 0\\n      search += (i ? '&' : '') + key\\n      if (values[i] != null) search += ('=' + values[i]) as string\",\"    const values = Array.isArray(value) ? value : [value]\\n    for (const entry of values) {\\n      if (entry === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\\n      if (entry !== null) search += '=' + encodeQueryValue(entry)\"]]\n",
+    "out": 3,
+    "tokens": 234
+   },
+   {
+    "t": 15296,
+    "end": 15488,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:q}=require('./lib.ts'),u=undefined,got=[{}, {a:null,b:[0,'',null]}, {'a=b':' +#&'}, {a:1,b:u,c:[],d:null,e:u},{x:[u,0,u,null,'',u]}, {a:[u],b:[]}].map(q);console.log(got);require('node:assert/strict').deepEqual(got,['','a&b=0&b=&b','a%3Db=+%2B%23%26','a=1&d','x=0&x&x=',''])\n",
+    "out": 74,
+    "tokens": 185
+   },
+   {
+    "t": 15832,
+    "end": 16009,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 19407,
+    "end": 19407,
+    "action": "done",
+    "args": [],
+    "body": "Emit separators only for retained entries. Reproduced extra separators and flags. Mixed, trailing, all omitted, null, zero, empty string, encoding and smoke passed. Router integration untested.\n",
+    "out": 7,
+    "tokens": 42
+   }
+  ],
+  "g4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 34,
+    "tokens": 305
+   },
+   {
+    "t": 323,
+    "end": 323,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 655,
+    "end": 655,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 35,
+    "tokens": 23
+   },
+   {
+    "t": 979,
+    "end": 979,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 15,
+    "tokens": 132
+   },
+   {
+    "t": 1263,
+    "end": 1263,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 5931,
+    "end": 6077,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:h,skipHydrate:s}=require('./lib.ts'),z=()=>Object.create(null),got=[{},s({}),Object.create(s({})),null,s([]),s({toJSON(){}}),z(),s(z()),{hasOwnProperty:0},s({hasOwnProperty:()=>false})].map(v=>{try{return h(v)}catch(e){return e.message}});console.log(got);require('node:assert/strict').deepEqual(got,[true,false,true,true,true,true,true,false,true,false])\n",
+    "out": 75,
+    "tokens": 383
+   },
+   {
+    "t": 9057,
+    "end": 9057,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"obj.hasOwnProperty(skipHydrateSymbol)\",\"Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+    "out": 3,
+    "tokens": 30
+   },
+   {
+    "t": 9351,
+    "end": 9484,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:h,skipHydrate:s}=require('./lib.ts'),z=()=>Object.create(null),got=[{},s({}),Object.create(s({})),null,s([]),s({toJSON(){}}),z(),s(z()),{hasOwnProperty:0},s({hasOwnProperty:()=>false})].map(v=>{try{return h(v)}catch(e){return e.message}});console.log(got);require('node:assert/strict').deepEqual(got,[true,false,true,true,true,true,true,false,true,false])\n",
+    "out": 76,
+    "tokens": 151
+   },
+   {
+    "t": 9835,
+    "end": 9972,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 13009,
+    "end": 13009,
+    "action": "done",
+    "args": [],
+    "body": "Used prototype ownership check. Reproduced throws and shadowed false result. Passed marked and unmarked null prototypes, shadowed property, inherited marker, arrays, null, toJSON and smoke. Proxies untested.\n",
+    "out": 7,
+    "tokens": 47
+   }
+  ],
+  "g5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 38,
+    "tokens": 294
+   },
+   {
+    "t": 386,
+    "end": 386,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 730,
+    "end": 730,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 39,
+    "tokens": 25
+   },
+   {
+    "t": 1100,
+    "end": 1100,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 64,
+    "tokens": 2
+   },
+   {
+    "t": 1575,
+    "end": 1575,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 6161,
+    "end": 6304,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:f}=require('./lib.ts'),got=['App','apple','Élan','1A','😀Z','\\u{10400}z','\\u{10428}Z','\\ud800'].map(f);console.log(got);const a=require('node:assert/strict');a.throws(()=>f(''),TypeError);a.throws(()=>f(),TypeError);a.deepEqual(got,[true,false,true,false,false,true,false,false])\n",
+    "out": 77,
+    "tokens": 375
+   },
+   {
+    "t": 9363,
+    "end": 9364,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const [first] = s;\\n\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 42
+   },
+   {
+    "t": 9688,
+    "end": 9880,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:f}=require('./lib.ts'),got=['App','apple','Élan','1A','😀Z','\\u{10400}z','\\u{10428}Z','\\ud800'].map(f);console.log(got);const a=require('node:assert/strict');a.throws(()=>f(''),TypeError);a.throws(()=>f(),TypeError);a.deepEqual(got,[true,false,true,false,false,true,false,false])\n",
+    "out": 78,
+    "tokens": 130
+   },
+   {
+    "t": 10250,
+    "end": 10392,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 14033,
+    "end": 14033,
+    "action": "done",
+    "args": [],
+    "body": "Read first code point via string iteration and kept locale lowercasing. Reproduced Deseret uppercase miss. Upper/lower Deseret, BMP, digit, emoji, lone surrogate, empty/omitted errors and smoke passed. Only default locale tested.\n",
+    "out": 7,
+    "tokens": 54
+   }
+  ],
+  "g6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 42,
+    "tokens": 320
+   },
+   {
+    "t": 325,
+    "end": 325,
+    "action": "read",
+    "args": [],
+    "body": "\n",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 680,
+    "end": 680,
+    "action": "tests",
+    "args": [],
+    "body": "\n",
+    "out": 43,
+    "tokens": 29
+   },
+   {
+    "t": 1083,
+    "end": 1083,
+    "action": "context",
+    "args": [],
+    "body": "\n",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 1529,
+    "end": 1529,
+    "action": "notes",
+    "args": [],
+    "body": "\n",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 7042,
+    "end": 7179,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:f,isFunctionOrFunctionType:g,getRules:r}=require('./lib.ts'),rules={colon:'c',arrow:'a',property:'p',returnType:'r'},got=['TSConstructorType','TSFunctionType','TSConstructSignatureDeclaration','TSMethodSignature','FunctionDeclaration','Identifier',undefined].map(type=>{let n=type&&{type};return [f(n),g(n),r(rules,{parent:{parent:n}})]});console.log(got);require('node:assert/strict').deepEqual(got,[[true,true,'a'],[true,true,'a'],[true,true,'p'],[true,true,'p'],[false,true,'r'],[false,false,'c'],[false,false,'c']])\n",
+    "out": 79,
+    "tokens": 453
+   },
+   {
+    "t": 13157,
+    "end": 13157,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"node is\\n  | TSESTree.TSCallSignatureDeclaration\",\"node is\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"| TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\",\"| TSESTree.FunctionExpression\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructorType,\\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\"],[\"node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 216
+   },
+   {
+    "t": 13518,
+    "end": 13825,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:f,isFunctionOrFunctionType:g,getRules:r}=require('./lib.ts'),rules={colon:'c',arrow:'a',property:'p',returnType:'r'},got=['TSConstructorType','TSFunctionType','TSConstructSignatureDeclaration','TSMethodSignature','FunctionDeclaration','Identifier',undefined].map(type=>{let n=type&&{type};return [f(n),g(n),r(rules,{parent:{parent:n}})]});console.log(got);require('node:assert/strict').deepEqual(got,[[true,true,'a'],[true,true,'a'],[true,true,'p'],[true,true,'p'],[false,true,'r'],[false,false,'c'],[false,false,'c']])\n",
+    "out": 80,
+    "tokens": 236
+   },
+   {
+    "t": 14188,
+    "end": 14563,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 18178,
+    "end": 18178,
+    "action": "done",
+    "args": [],
+    "body": "Added TSConstructorType to both predicate unions, runtime classification and arrow guard. Reproduced colon fallback. Both predicates and getRules passed constructor, function type, construct signature, method, declaration, identifier and missing scope checks. Smoke passed. Static typecheck unavailable.\n",
+    "out": 7,
+    "tokens": 56
+   }
+  ],
+  "h1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 46,
+    "tokens": 180
+   },
+   {
+    "t": 2028,
+    "end": 2028,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 8348,
+    "end": 8349,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"    switch (type.$$typeof) {\",\"    switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 58
+   },
+   {
+    "t": 8648,
+    "end": 8842,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'), a=require('assert').strict;\nconst p=Symbol.for('react.portal'),o={$$typeof:p},m=type=>({$$typeof:Symbol.for('react.memo'),type});\na.equal(g(o),'Portal');a.equal(g(p),null);a.equal(g(m(o)),'Portal');a.equal(g(m(p)),'Memo');a.equal(g(m(function Foo(){})),'Foo');a.equal(g({$$typeof:Symbol.for('react.lazy'),_payload:o,_init:x=>x}),'Portal');a.equal(g(Symbol.for('react.fragment')),'Fragment');\n",
+    "out": 81,
+    "tokens": 371
+   },
+   {
+    "t": 11200,
+    "end": 11201,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 16266,
+    "end": 16463,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:g}=require('./lib.ts'), a=require('assert').strict;\nconst p=Symbol.for('react.portal'),o={$$typeof:p},m=type=>({$$typeof:Symbol.for('REACT_MEMO_TYPE'),type});\na.equal(g(o),'Portal');a.equal(g(p),null);a.equal(g(m(o)),'Portal');a.equal(g(m(p)),'Memo');a.equal(g(m(function Foo(){})),'Foo');a.equal(g({$$typeof:Symbol.for('react.lazy'),_payload:o,_init:x=>x}),'Portal');a.equal(g(Symbol.for('react.fragment')),'Fragment');\n",
+    "out": 6,
+    "tokens": 142
+   },
+   {
+    "t": 19629,
+    "end": 19629,
+    "action": "done",
+    "args": [],
+    "body": "Moved Portal to the object tag switch. Verified portal object → Portal, symbol → null, memo and lazy wrappers, fragment and named function with corrected fixture memo symbol. No full React suite.\n",
+    "out": 7,
+    "tokens": 41
+   }
+  ],
+  "h2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 48,
+    "tokens": 166
+   },
+   {
+    "t": 304,
+    "end": 304,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 8250,
+    "end": 8251,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"slice(1)\",\"slice(-max)\"],[\"slice(0, -1)\",\"slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 32
+   },
+   {
+    "t": 8634,
+    "end": 8891,
+    "action": "run",
+    "args": [],
+    "body": "const {addToEnd:e,addToStart:s}=require('./lib.ts'),a=require('assert').deepStrictEqual,x=Object.freeze([1,2,3,4]);\nfor(const n of [undefined,0,1,2,4,5,6]){a(e(x,5,n),[1,2,3,4,5].slice(-(n||5)));a(s(x,5,n),[5,1,2,3,4].slice(0,n||5))}\n",
+    "out": 6,
+    "tokens": 113
+   },
+   {
+    "t": 12669,
+    "end": 12669,
+    "action": "done",
+    "args": [],
+    "body": "Both helpers now retain the max entries nearest the inserted item. Frozen [1,2,3,4] plus 5 with max 2 yielded [4,5] and [5,1]. Omitted, zero, 1 and 4–6 passed. Local assertions only.\n",
+    "out": 7,
+    "tokens": 62
+   }
+  ],
+  "h3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 49,
+    "tokens": 161
+   },
+   {
+    "t": 323,
+    "end": 323,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 10466,
+    "end": 10467,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n    const value = query[key]\\n    key = encodeQueryKey(key)\\n    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n    // keep null values\\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\\n      ? value.map(v => v && encodeQueryValue(v))\\n      : [value && encodeQueryValue(value)]\\n\\n    for (let i = 0; i < values.length; i++) {\\n      // only append & with i > 0\\n      search += (i ? '&' : '') + key\\n      if (values[i] != null) search += ('=' + values[i]) as string\\n\",\"    const value = query[key]\\n    key = encodeQueryKey(key)\\n    const values = Array.isArray(value) ? value : [value]\\n\\n    for (let i = 0; i < values.length; i++) {\\n      const v = values[i]\\n      if (v === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\\n      if (v !== null) search += '=' + (v && encodeQueryValue(v))\\n\"]]\n",
+    "out": 3,
+    "tokens": 288
+   },
+   {
+    "t": 10838,
+    "end": 10971,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:q}=require('./lib.ts'),a=require('assert').strictEqual,u=undefined;\na(q({a:1,b:u,c:[],d:[u,null,u,0,'',u],e:[u]}),'a=1&d&d=0&d=');a(q({a:u,b:[],c:[u]}),'');a(q({a:null,b:u}),'a');a(q({'a&b':['c&d',null]}),'a%26b=c%26d&a%26b')\n",
+    "out": 6,
+    "tokens": 121
+   },
+   {
+    "t": 14143,
+    "end": 14143,
+    "action": "done",
+    "args": [],
+    "body": "Emit separators per included value. {a:null,b:undefined} now gives a. Local tests passed for mixed and entirely skipped arrays, null, zero, empty string and encoded ampersands.\n",
+    "out": 7,
+    "tokens": 42
+   }
+  ],
+  "h4": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 50,
+    "tokens": 167
+   },
+   {
+    "t": 334,
+    "end": 334,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 4982,
+    "end": 4982,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"obj.hasOwnProperty(skipHydrateSymbol)\",\"Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+    "out": 3,
+    "tokens": 30
+   },
+   {
+    "t": 5292,
+    "end": 5417,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:h,skipHydrate:s}=require('./lib.ts'),a=require('assert').strictEqual;\nfor(const x of [Object.create(null),{hasOwnProperty:null},{hasOwnProperty:()=>true},{}]){a(h(x),true);s(x);a(h(x),false);a(h(Object.create(x)),true)}\nfor(const x of [null,undefined,0,s([])])a(h(x),true)\n",
+    "out": 6,
+    "tokens": 98
+   },
+   {
+    "t": 9453,
+    "end": 9453,
+    "action": "done",
+    "args": [],
+    "body": "Used Object.prototype.hasOwnProperty.call. Local checks verified null-prototype and shadowed objects before and after skipHydrate, inherited markers, primitives and marked arrays.\n",
+    "out": 7,
+    "tokens": 36
+   }
+  ],
+  "h5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 51,
+    "tokens": 156
+   },
+   {
+    "t": 294,
+    "end": 294,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 5885,
+    "end": 5886,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const first = String.fromCodePoint(s.codePointAt(0));\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 49
+   },
+   {
+    "t": 6195,
+    "end": 6467,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:h}=require('./lib.ts'),a=require('assert').strictEqual;\nfor(const s of ['𐐀foo','Foo','É','İ'])a(h(s),true)\nfor(const s of ['𐐨Foo','foo','é','1A','😀A','\\ud801A'])a(h(s),false)\n",
+    "out": 6,
+    "tokens": 82
+   },
+   {
+    "t": 10267,
+    "end": 10267,
+    "action": "done",
+    "args": [],
+    "body": "Read first code point and retained toLocaleLowerCase. Passed Deseret 𐐀foo vs 𐐨Foo, BMP letters, digits, emoji and lone surrogate. Scoped to nonempty names.\n",
+    "out": 7,
+    "tokens": 47
+   }
+  ],
+  "h6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 52,
+    "tokens": 182
+   },
+   {
+    "t": 305,
+    "end": 305,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 11689,
+    "end": 11691,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSEmptyBodyFunctionExpression\\n  | TSESTree.TSFunctionType\\n  | TSESTree.TSMethodSignature {\\n  if\",\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\\n  | TSESTree.TSEmptyBodyFunctionExpression\\n  | TSESTree.TSFunctionType\\n  | TSESTree.TSMethodSignature {\\n  if\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\\n    AST_NODE_TYPES.TSConstructorType,\"],[\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSEmptyBodyFunctionExpression\",\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\\n  | TSESTree.TSEmptyBodyFunctionExpression\"],[\"): node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"): node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 303
+   },
+   {
+    "t": 12109,
+    "end": 12277,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:f,isFunctionOrFunctionType:g,getRules:r}=require('./lib.ts'),a=require('assert').strictEqual;\nconst rules={arrow:1,colon:2,returnType:3,property:4};\nfor(const [type,x,y,z] of [['TSConstructorType',true,true,1],['TSFunctionType',true,true,1],['TSConstructSignatureDeclaration',true,true,2],['FunctionDeclaration',false,true,3],['TSUnknownKeyword',false,false,2],[undefined,false,false,2]]){const n=type&&{type};a(f(n),x);a(g(n),y);a(r(rules,{parent:{parent:n}}),z)}\n",
+    "out": 82,
+    "tokens": 387
+   },
+   {
+    "t": 14694,
+    "end": 14695,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 19940,
+    "end": 20142,
+    "action": "run",
+    "args": [],
+    "body": "const {isFunctionType:f,isFunctionOrFunctionType:g,getRules:r}=require('./lib.ts'),a=require('assert').strictEqual;\nconst rules={arrow:1,colon:2,returnType:3,property:4};\nfor(const [type,x,y,z] of [['TSConstructorType',true,true,1],['TSFunctionType',true,true,1],['TSConstructSignatureDeclaration',true,true,4],['FunctionDeclaration',false,true,3],['TSUnknownKeyword',false,false,2],[undefined,false,false,2]]){const n=type&&{type};a(f(n),x);a(g(n),y);a(r(rules,{parent:{parent:n}}),z)}\n",
+    "out": 6,
+    "tokens": 154
+   },
+   {
+    "t": 23442,
+    "end": 23442,
+    "action": "done",
+    "args": [],
+    "body": "Added TSConstructorType to type predicate unions and runtime classification. Constructor and function types now both select arrow. Tests passed after correcting the construct signature expectation to property. Checked ordinary function, unknown and absent scopes. No static typecheck.\n",
+    "out": 7,
+    "tokens": 49
+   }
+  ],
+  "i1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 0,
+    "tokens": 63
+   },
+   {
+    "t": 2399,
+    "end": 2399,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 1,
+    "tokens": 681
+   },
+   {
+    "t": 5242,
+    "end": 5242,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 9524,
+    "end": 9524,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    case REACT_PORTAL_TYPE:\\n      return 'Portal';\\n\",\"\"],[\"    switch (type.$$typeof) {\",\"    switch (type.$$typeof) {\\n      case REACT_PORTAL_TYPE:\\n        return 'Portal';\"]]\n",
+    "out": 3,
+    "tokens": 58
+   },
+   {
+    "t": 13350,
+    "end": 13491,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:f}=require('./lib.ts'),a=require('assert'),p=Symbol.for('react.portal');a.equal(f(p),null);a.equal(f({$$typeof:p}),'Portal');a.equal(f({$$typeof:Symbol.for('react.memo'),type:{$$typeof:p}}),'Portal');console.log('pass')\n",
+    "out": 83,
+    "tokens": 303
+   },
+   {
+    "t": 15846,
+    "end": 15846,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 55,
+    "tokens": 681
+   },
+   {
+    "t": 18345,
+    "end": 18345,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 5,
+    "tokens": 391
+   },
+   {
+    "t": 23043,
+    "end": 23167,
+    "action": "run",
+    "args": [],
+    "body": "const {getComponentNameFromType:f}=require('./lib.ts'),a=require('assert'),p=Symbol.for('react.portal');a.equal(f(p),null);a.equal(f({$$typeof:p}),'Portal');a.equal(f({$$typeof:Symbol.for('REACT_MEMO_TYPE'),type:{$$typeof:p}}),'Portal');console.log('pass')\n",
+    "out": 84,
+    "tokens": 84
+   },
+   {
+    "t": 23460,
+    "end": 23602,
+    "action": "run",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 26908,
+    "end": 26908,
+    "action": "done",
+    "args": [],
+    "body": "Moved portal naming into object dispatch. Verified portal objects, symbols, memo wrappers and smoke tests.\n",
+    "out": 7,
+    "tokens": 22
+   }
+  ],
+  "i2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 8,
+    "tokens": 49
+   },
+   {
+    "t": 286,
+    "end": 286,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 613,
+    "end": 613,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 9,
+    "tokens": 118
+   },
+   {
+    "t": 5702,
+    "end": 5703,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"newItems.slice(1)\",\"newItems.slice(-max)\"],[\"newItems.slice(0, -1)\",\"newItems.slice(0, max)\"]]\n",
+    "out": 3,
+    "tokens": 40
+   },
+   {
+    "t": 6079,
+    "end": 6396,
+    "action": "run",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 6760,
+    "end": 6894,
+    "action": "run",
+    "args": [],
+    "body": "const {addToStart:s,addToEnd:e}=require('./lib.ts'),a=require('assert'),x=[1,2,3,4];a.deepEqual(s(x,5,2),[5,1]);a.deepEqual(e(x,5,2),[4,5]);a.deepEqual(e(x,5,0),[1,2,3,4,5]);a.deepEqual(s(x,5,0),[5,1,2,3,4])\n",
+    "out": 6,
+    "tokens": 110
+   },
+   {
+    "t": 10268,
+    "end": 10268,
+    "action": "done",
+    "args": [],
+    "body": "Capped both helpers using max-sized slices. Oversized, unlimited and smoke tests passed.\n",
+    "out": 7,
+    "tokens": 21
+   }
+  ],
+  "i3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 10,
+    "tokens": 44
+   },
+   {
+    "t": 311,
+    "end": 312,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 640,
+    "end": 640,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 11,
+    "tokens": 199
+   },
+   {
+    "t": 3102,
+    "end": 3102,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 12,
+    "tokens": 776
+   },
+   {
+    "t": 3420,
+    "end": 3420,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 31,
+    "tokens": 30
+   },
+   {
+    "t": 12457,
+    "end": 12457,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"    if (search.length) search += '&'\\n    const value = query[key]\\n    key = encodeQueryKey(key)\\n    if (value == null) {\\n      // only null adds the value\\n      if (value !== undefined) search += key\\n      continue\\n    }\\n    // keep null values\\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\\n      ? value.map(v => v && encodeQueryValue(v))\\n      : [value && encodeQueryValue(value)]\\n\\n    for (let i = 0; i < values.length; i++) {\\n      // only append & with i > 0\\n      search += (i ? '&' : '') + key\\n      if (values[i] != null) search += ('=' + values[i]) as string\",\"    const value = query[key]\\n    const values = Array.isArray(value) ? value : [value]\\n    key = encodeQueryKey(key)\\n    for (const entry of values) {\\n      if (entry === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\\n      if (entry !== null) search += '=' + encodeQueryValue(entry)\"]]\n",
+    "out": 3,
+    "tokens": 265
+   },
+   {
+    "t": 12743,
+    "end": 13022,
+    "action": "run",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 13326,
+    "end": 13455,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyQuery:f}=require('./lib.ts'),a=require('assert');a.equal(f({x:undefined,'a=b':[undefined,null,0,'','a+ &',undefined],b:[],c:null,d:undefined}),'a%3Db&a%3Db=0&a%3Db=&a%3Db=a%2B+%26&c');a.equal(f({x:[undefined],y:[]}),\"\")\n",
+    "out": 6,
+    "tokens": 99
+   },
+   {
+    "t": 16056,
+    "end": 16057,
+    "action": "done",
+    "args": [],
+    "body": "Unified scalar and array emission. Smoke and mixed undefined, empty, null, numeric and encoded cases passed.\n",
+    "out": 7,
+    "tokens": 24
+   }
+  ],
+  "i4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 13,
+    "tokens": 50
+   },
+   {
+    "t": 319,
+    "end": 319,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 838,
+    "end": 839,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 32
+   },
+   {
+    "t": 3206,
+    "end": 3207,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 15,
+    "tokens": 132
+   },
+   {
+    "t": 7798,
+    "end": 7798,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\",\"  return (\\n    !isPlainObject(obj) ||\\n    !Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\\n  )\"]]\n",
+    "out": 3,
+    "tokens": 59
+   },
+   {
+    "t": 8087,
+    "end": 8291,
+    "action": "run",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 8702,
+    "end": 8900,
+    "action": "run",
+    "args": [],
+    "body": "const {shouldHydrate:h,skipHydrate:s}=require('./lib.ts'),a=require('assert');for(const v of [Object.create(null),{hasOwnProperty:1}]){a(h(v));a(!h(s(v)));a(h(Object.create(v)))}a(h(s([])));a(h(null))\n",
+    "out": 6,
+    "tokens": 72
+   },
+   {
+    "t": 11885,
+    "end": 11885,
+    "action": "done",
+    "args": [],
+    "body": "Used prototype own-property check. Verified null prototypes, shadowed methods, inherited and own markers, arrays, null, and smoke.\n",
+    "out": 7,
+    "tokens": 29
+   }
+  ],
+  "i5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 16,
+    "tokens": 39
+   },
+   {
+    "t": 442,
+    "end": 443,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 785,
+    "end": 785,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 17,
+    "tokens": 26
+   },
+   {
+    "t": 6592,
+    "end": 6592,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"return s[0] !== s[0].toLocaleLowerCase();\",\"const [first] = s;\\n\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+    "out": 3,
+    "tokens": 42
+   },
+   {
+    "t": 6888,
+    "end": 7016,
+    "action": "run",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 7360,
+    "end": 7579,
+    "action": "run",
+    "args": [],
+    "body": "const {startsWithUpperCase:f}=require('./lib.ts'),a=require('assert');a(f('𐐀name'));a(!f('𐐨name'));a(!f('😀Name'));a(f('Name'));a(!f('name'))\n",
+    "out": 6,
+    "tokens": 61
+   },
+   {
+    "t": 10137,
+    "end": 10137,
+    "action": "done",
+    "args": [],
+    "body": "Read first Unicode code point via destructuring and kept locale casing. Deseret, emoji, ASCII and smoke tests passed.\n",
+    "out": 7,
+    "tokens": 27
+   }
+  ],
+  "i6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 18,
+    "tokens": 65
+   },
+   {
+    "t": 294,
+    "end": 295,
+    "action": "notes",
+    "args": [],
+    "body": "",
+    "out": 2,
+    "tokens": 10
+   },
+   {
+    "t": 595,
+    "end": 595,
+    "action": "read",
+    "args": [],
+    "body": "",
+    "out": 19,
+    "tokens": 440
+   },
+   {
+    "t": 2847,
+    "end": 2847,
+    "action": "context",
+    "args": [],
+    "body": "",
+    "out": 20,
+    "tokens": 336
+   },
+   {
+    "t": 3305,
+    "end": 3305,
+    "action": "tests",
+    "args": [],
+    "body": "",
+    "out": 43,
+    "tokens": 29
+   },
+   {
+    "t": 13451,
+    "end": 13452,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"function isFunctionType(\\n  node: TSESTree.Node | undefined,\\n): node is\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\",\"function isFunctionType(\\n  node: TSESTree.Node | undefined,\\n): node is\\n  | TSESTree.TSCallSignatureDeclaration\\n  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\"],[\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSEmptyBodyFunctionExpression\",\"  | TSESTree.TSConstructSignatureDeclaration\\n  | TSESTree.TSConstructorType\\n  | TSESTree.TSEmptyBodyFunctionExpression\"],[\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\",\"    AST_NODE_TYPES.TSConstructSignatureDeclaration,\\n    AST_NODE_TYPES.TSConstructorType,\"],[\"): node is TSESTree.TSFunctionType {\\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\",\"): node is TSESTree.TSFunctionType | TSESTree.TSConstructorType {\\n  return (\\n    node?.type === AST_NODE_TYPES.TSFunctionType ||\\n    node?.type === AST_NODE_TYPES.TSConstructorType\\n  );\"]]\n",
+    "out": 3,
+    "tokens": 290
+   },
+   {
+    "t": 13817,
+    "end": 13956,
+    "action": "run",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 6
+   },
+   {
+    "t": 14265,
+    "end": 14436,
+    "action": "run",
+    "args": [],
+    "body": "const {getRules:g,isFunctionType:f,isFunctionOrFunctionType:h}=require('./lib.ts'),a=require('assert');for(const type of ['TSConstructorType','TSFunctionType','TSConstructSignatureDeclaration']){a(f({type}));a(h({type}));a.equal(g({arrow:1,property:2},{parent:{parent:{type}}}),type==='TSConstructSignatureDeclaration'?2:1)}a(!f(undefined));a(!h(undefined))\n",
+    "out": 6,
+    "tokens": 103
+   },
+   {
+    "t": 17440,
+    "end": 17440,
+    "action": "done",
+    "args": [],
+    "body": "Added TSConstructorType to both type unions, runtime classification and arrow spacing guard. Smoke and constructor, function, construct signature and undefined checks passed.\n",
+    "out": 7,
+    "tokens": 32
+   }
+  ]
+ },
+ "outputs": [
+  "\nReact component name lookup fails to identify portal objects, but labels a bare portal symbol as Portal. Fix this and keep wrapped types working. Use Symbol.for('react.portal') in tests. Flow casts are adapted for Node.\nEdit target only. Verify via run. lib.ts exports getComponentNameFromType",
+  "export default function getComponentNameFromType(type: mixed): string | null {\n  if (type == null) {\n    // Host root, text node or just invalid type.\n    return null;\n  }\n  if (typeof type === 'function') {\n    if ((type: any).$$typeof === REACT_CLIENT_REFERENCE) {\n      // TODO: Create a convention for naming client references with debug info.\n      return null;\n    }\n    return (type: any).displayName || type.name || null;\n  }\n  if (typeof type === 'string') {\n    return type;\n  }\n  switch (type) {\n    case REACT_FRAGMENT_TYPE:\n      return 'Fragment';\n    case REACT_PORTAL_TYPE:\n      return 'Portal';\n    case REACT_PROFILER_TYPE:\n      return 'Profiler';\n    case REACT_STRICT_MODE_TYPE:\n      return 'StrictMode';\n    case REACT_SUSPENSE_TYPE:\n      return 'Suspense';\n    case REACT_SUSPENSE_LIST_TYPE:\n      return 'SuspenseList';\n    case REACT_ACTIVITY_TYPE:\n      return 'Activity';\n    case REACT_VIEW_TRANSITION_TYPE:\n      if (enableViewTransition) {\n        return 'ViewTransition';\n      }\n    // Fall through\n    case REACT_TRACING_MARKER_TYPE:\n      if (enableTransitionTracing) {\n        return 'TracingMarker';\n      }\n  }\n  if (typeof type === 'object') {\n    if (__DEV__) {\n      if (typeof (type: any).tag === 'number') {\n        console.error(\n          'Received an unexpected object in getComponentNameFromType(). ' +\n            'This is likely a bug in React. Please file an issue.',\n        );\n      }\n    }\n    switch (type.$$typeof) {\n      case REACT_PROVIDER_TYPE:\n        if (enableRenderableContext) {\n          return null;\n        } else {\n          const provider = (type: any);\n          return getContextName(provider._context) + '.Provider';\n        }\n      case REACT_CONTEXT_TYPE:\n        const context: ReactContext<any> = (type: any);\n        if (enableRenderableContext) {\n          return getContextName(context) + '.Provider';\n        } else {\n          return getContextName(context) + '.Consumer';\n        }\n      case REACT_CONSUMER_TYPE:\n        if (enableRenderableContext) {\n          const consumer: ReactConsumerType<any> = (type: any);\n          return getContextName(consumer._context) + '.Consumer';\n        } else {\n          return null;\n        }\n      case REACT_FORWARD_REF_TYPE:\n        return getWrappedName(type, type.render, 'ForwardRef');\n      case REACT_MEMO_TYPE:\n        const outerName = (type: any).displayName || null;\n        if (outerName !== null) {\n          return outerName;\n        }\n        return getComponentNameFromType(type.type) || 'Memo';\n      case REACT_LAZY_TYPE: {\n        const lazyComponent: LazyComponent<any, any> = (type: any);\n        const payload = lazyComponent._payload;\n        const init = lazyComponent._init;\n        try {\n          return getComponentNameFromType(init(payload));\n        } catch (x) {\n          return null;\n        }\n      }\n    }\n  }\n  return null;\n}\n",
+  "Workspace naming conventions for unrelated deployment scripts.",
+  "saved",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 'Portal'\n\n    at [stdin]:1:176\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: 'Portal',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "const __DEV__=false,enableRenderableContext=false,enableViewTransition=false,enableTransitionTracing=false;\nconst REACT_CONTEXT_TYPE=Symbol.for('REACT_CONTEXT_TYPE');\nconst REACT_CONSUMER_TYPE=Symbol.for('REACT_CONSUMER_TYPE');\nconst REACT_FORWARD_REF_TYPE=Symbol.for('REACT_FORWARD_REF_TYPE');\nconst REACT_FRAGMENT_TYPE=Symbol.for('react.fragment');\nconst REACT_PORTAL_TYPE=Symbol.for('react.portal');\nconst REACT_MEMO_TYPE=Symbol.for('REACT_MEMO_TYPE');\nconst REACT_PROFILER_TYPE=Symbol.for('REACT_PROFILER_TYPE');\nconst REACT_PROVIDER_TYPE=Symbol.for('REACT_PROVIDER_TYPE');\nconst REACT_STRICT_MODE_TYPE=Symbol.for('REACT_STRICT_MODE_TYPE');\nconst REACT_SUSPENSE_TYPE=Symbol.for('REACT_SUSPENSE_TYPE');\nconst REACT_SUSPENSE_LIST_TYPE=Symbol.for('REACT_SUSPENSE_LIST_TYPE');\nconst REACT_LAZY_TYPE=Symbol.for('react.lazy');\nconst REACT_TRACING_MARKER_TYPE=Symbol.for('REACT_TRACING_MARKER_TYPE');\nconst REACT_VIEW_TRANSITION_TYPE=Symbol.for('REACT_VIEW_TRANSITION_TYPE');\nconst REACT_ACTIVITY_TYPE=Symbol.for('REACT_ACTIVITY_TYPE');\nconst REACT_CLIENT_REFERENCE=Symbol.for('REACT_CLIENT_REFERENCE');\nfunction getWrappedName(\n  outerType: mixed,\n  innerType: any,\n  wrapperName: string,\n): string {\n  const displayName = (outerType: any).displayName;\n  if (displayName) {\n    return displayName;\n  }\n  const functionName = innerType.displayName || innerType.name || '';\n  return functionName !== '' ? `${wrapperName}(${functionName})` : wrapperName;\n}\nfunction getContextName(type: ReactContext<any>) {\n  return type.displayName || 'Context';\n}",
+  "exit 0\n",
+  "submitted",
+  "\nTanStack Query addToEnd and addToStart can exceed max if input was already too large. Cap both correctly. Zero means unlimited.\nEdit target only. Verify via run. lib.ts exports addToEnd, addToStart",
+  "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "\nVue Router stringifyQuery can append extra separators for omitted values. Ignore undefined values including array entries and empty arrays; preserve null flags and encoding.\nEdit target only. Verify via run. lib.ts exports stringifyQuery",
+  "export function stringifyQuery(query: LocationQueryRaw): string {\n  let search = ''\n  for (let key in query) {\n    if (search.length) search += '&'\n    const value = query[key]\n    key = encodeQueryKey(key)\n    if (value == null) {\n      // only null adds the value\n      if (value !== undefined) search += key\n      continue\n    }\n    // keep null values\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\n      ? value.map(v => v && encodeQueryValue(v))\n      : [value && encodeQueryValue(value)]\n\n    for (let i = 0; i < values.length; i++) {\n      // only append & with i > 0\n      search += (i ? '&' : '') + key\n      if (values[i] != null) search += ('=' + values[i]) as string\n    }\n  }\n\n  return search\n}\n",
+  "const HASH_RE = /#/g // %23\nconst AMPERSAND_RE = /&/g // %26\nconst SLASH_RE = /\\//g // %2F\nconst EQUAL_RE = /=/g // %3D\nconst IM_RE = /\\?/g // %3F\nexport const PLUS_RE = /\\+/g // %2B\n/**\n * NOTE: It's not clear to me if we should encode the + symbol in queries, it\n * seems to be less flexible than not doing so and I can't find out the legacy\n * systems requiring this for regular requests like text/html. In the standard,\n * the encoding of the plus character is only mentioned for\n * application/x-www-form-urlencoded\n * (https://url.spec.whatwg.org/#urlencoded-parsing) and most browsers seems lo\n * leave the plus character as is in queries. To be more flexible, we allow the\n * plus character on the query but it can also be manually encoded by the user.\n *\n * Resources:\n * - https://url.spec.whatwg.org/#urlencoded-parsing\n * - https://stackoverflow.com/questions/1634271/url-encoding-the-space-character-or-20\n */\n\nconst ENC_BRACKET_OPEN_RE = /%5B/g // [\nconst ENC_BRACKET_CLOSE_RE = /%5D/g // ]\nconst ENC_CARET_RE = /%5E/g // ^\nconst ENC_BACKTICK_RE = /%60/g // `\nconst ENC_CURLY_OPEN_RE = /%7B/g // {\nconst ENC_PIPE_RE = /%7C/g // |\nconst ENC_CURLY_CLOSE_RE = /%7D/g // }\nconst ENC_SPACE_RE = /%20/g // }\n\n/**\n * Encode characters that need to be encoded on the path, search and hash\n * sections of the URL.\n *\n * @internal\n * @param text - string to encode\n * @returns encoded string\n */\nfunction commonEncode(text: string | number): string {\n  return encodeURI('' + text)\n    .replace(ENC_PIPE_RE, '|')\n    .replace(ENC_BRACKET_OPEN_RE, '[')\n    .replace(ENC_BRACKET_CLOSE_RE, ']')\n}\n\n/**\n * Encode characters that need to be encoded on the hash section of the URL.\n *\n * @param text - string to encode\n * @returns encoded string\n */\nexport function encodeHash(text: string): string {\n  return commonEncode(text)\n    .replace(ENC_CURLY_OPEN_RE, '{')\n    .replace(ENC_CURLY_CLOSE_RE, '}')\n    .replace(ENC_CARET_RE, '^')\n}\n\n/**\n * Encode characters that need to be encoded query values on the query\n * section of the URL.\n *\n * @param text - string to encode\n * @returns encoded string\n */\nexport function encodeQueryValue(text: string | number): string {\n  return (\n    commonEncode(text)\n      // Encode the space as +, encode the + to differentiate it from the space\n      .replace(PLUS_RE, '%2B')\n      .replace(ENC_SPACE_RE, '+')\n      .replace(HASH_RE, '%23')\n      .replace(AMPERSAND_RE, '%26')\n      .replace(ENC_BACKTICK_RE, '`')\n      .replace(ENC_CURLY_OPEN_RE, '{')\n      .replace(ENC_CURLY_CLOSE_RE, '}')\n      .replace(ENC_CARET_RE, '^')\n  )\n}\n\n/**\n * Like `encodeQueryValue` but also encodes the `=` character.\n *\n * @param text - string to encode\n */\nexport function encodeQueryKey(text: string | number): string {\n  return encodeQueryValue(text).replace(EQUAL_RE, '%3D')\n}",
+  "\nPinia shouldHydrate throws on null-prototype objects or shadowed hasOwnProperty. Respect own skipHydrate markers and retain existing semantics.\nEdit target only. Verify via run. lib.ts exports skipHydrate, shouldHydrate",
+  "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "const skipHydrateSymbol=Symbol();\nexport function skipHydrate<T = any>(obj: T): T {\n  return Object.defineProperty(obj, skipHydrateSymbol, {})\n}\nexport function isPlainObject<S extends StateTree>(\n  value: S | unknown\n): value is S\nexport function isPlainObject(\n  // eslint-disable-next-line @typescript-eslint/no-explicit-any\n  o: any\n): o is StateTree {\n  return (\n    o &&\n    typeof o === 'object' &&\n    Object.prototype.toString.call(o) === '[object Object]' &&\n    typeof o.toJSON !== 'function'\n  )\n}",
+  "\nESLint startsWithUpperCase misses supplementary-plane uppercase letters in nonempty names. Preserve existing locale semantics.\nEdit target only. Verify via run. lib.ts exports startsWithUpperCase",
+  "function startsWithUpperCase(s) {\n\treturn s[0] !== s[0].toLocaleLowerCase();\n}\n",
+  "\ntypescript-eslint spacing treats TSConstructorType arrows like colons. Fix getRules and function-type classification including type predicate unions. Utility and rule excerpts are combined. AST node types use their string names.\nEdit target only. Verify via run. lib.ts exports isFunctionType, isFunctionOrFunctionType, getRules",
+  "function isFunctionType(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.TSCallSignatureDeclaration\n  | TSESTree.TSConstructSignatureDeclaration\n  | TSESTree.TSEmptyBodyFunctionExpression\n  | TSESTree.TSFunctionType\n  | TSESTree.TSMethodSignature {\n  if (!node) {\n    return false;\n  }\n\n  return [\n    AST_NODE_TYPES.TSCallSignatureDeclaration,\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\n    AST_NODE_TYPES.TSEmptyBodyFunctionExpression,\n    AST_NODE_TYPES.TSFunctionType,\n    AST_NODE_TYPES.TSMethodSignature,\n  ].includes(node.type);\n}\n\nfunction isFunctionOrFunctionType(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.ArrowFunctionExpression\n  | TSESTree.FunctionDeclaration\n  | TSESTree.FunctionExpression\n  | TSESTree.TSCallSignatureDeclaration\n  | TSESTree.TSConstructSignatureDeclaration\n  | TSESTree.TSEmptyBodyFunctionExpression\n  | TSESTree.TSFunctionType\n  | TSESTree.TSMethodSignature {\n  return isFunction(node) || isFunctionType(node);\n}\n\nfunction isTSFunctionType(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.TSFunctionType {\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\n}\n\nfunction getRules(\n  rules: WhitespaceRules,\n  node: TSESTree.TypeNode,\n): WhitespaceRule {\n  const scope = node?.parent?.parent;\n\n  if (isTSFunctionType(scope)) {\n    return rules.arrow;\n  } else if (isIdentifier(scope)) {\n    return getIdentifierRules(rules, scope);\n  } else if (isClassOrTypeElement(scope)) {\n    return rules.property;\n  } else if (isFunction(scope)) {\n    return rules.returnType;\n  } else {\n    return rules.colon;\n  }\n}\n",
+  "const AST_NODE_TYPES=new Proxy({}, {get:(_,k)=>k});\nfunction isFunction(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.ArrowFunctionExpression\n  | TSESTree.FunctionDeclaration\n  | TSESTree.FunctionExpression {\n  if (!node) {\n    return false;\n  }\n\n  return [\n    AST_NODE_TYPES.ArrowFunctionExpression,\n    AST_NODE_TYPES.FunctionDeclaration,\n    AST_NODE_TYPES.FunctionExpression,\n  ].includes(node.type);\n}\nfunction isIdentifier(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.Identifier {\n  return node?.type === AST_NODE_TYPES.Identifier;\n}\nfunction isClassOrTypeElement(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.ClassElement | TSESTree.TypeElement {\n  if (!node) {\n    return false;\n  }\n\n  return [\n    // ClassElement\n    AST_NODE_TYPES.ClassProperty,\n    AST_NODE_TYPES.FunctionExpression,\n    AST_NODE_TYPES.MethodDefinition,\n    AST_NODE_TYPES.TSAbstractClassProperty,\n    AST_NODE_TYPES.TSAbstractMethodDefinition,\n    AST_NODE_TYPES.TSEmptyBodyFunctionExpression,\n    AST_NODE_TYPES.TSIndexSignature,\n    // TypeElement\n    AST_NODE_TYPES.TSCallSignatureDeclaration,\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\n    // AST_NODE_TYPES.TSIndexSignature,\n    AST_NODE_TYPES.TSMethodSignature,\n    AST_NODE_TYPES.TSPropertySignature,\n  ].includes(node.type);\n}\nfunction getIdentifierRules(rules:any){return rules.colon}",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nReact component name lookup fails to identify portal objects, but labels a bare portal symbol as Portal. Fix this and keep wrapped types working. Use Symbol.for('react.portal') in tests. Flow casts are adapted for Node.\nEdit target only. Verify via run. lib.ts exports getComponentNameFromType",
+  "const v=require('./lib.ts');require('node:assert/strict')(v.getComponentNameFromType('div')==='div')",
+  "exit 1\n[ 'div', null, 'Fragment', null, 'Portal', null, null, null ]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'div',\n+   null,\n-   'i',\n    'Fragment',\n    null,\n+   'Portal',\n    null,\n+   null,\n+   null\n-   'Portal',\n-   'Portal',\n-   'Portal'\n  ]\n\n    at [stdin]:1:301\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION",
+  "exit 0\n[ 'div', 'i', 'Fragment', null, 'Portal', null, 'Memo', null ]\n",
+  "exit 0\n[\n  'div',      'i',\n  'Fragment', null,\n  null,       'Portal',\n  'Portal',   'Portal'\n]\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nTanStack Query addToEnd and addToStart can exceed max if input was already too large. Cap both correctly. Zero means unlimited.\nEdit target only. Verify via run. lib.ts exports addToEnd, addToStart",
+  "const v=require('./lib.ts');require('node:assert/strict')(v.addToEnd([],1)[0]===1)",
+  "exit 1\n[\n  [ 1, 2, 3, 4 ],\n  [ 1, 2, 3, 4 ],\n  [ 2, 3, 4 ],\n  [ 2, 3, 4 ],\n  [ 2, 3, 4 ],\n  [ 1, 2, 3, 4 ],\n  [ 1, 2, 3, 4 ]\n]\n[\n  [ 4, 1, 2, 3 ],\n  [ 4, 1, 2, 3 ],\n  [ 4, 1, 2 ],\n  [ 4, 1, 2 ],\n  [ 4, 1, 2 ],\n  [ 4, 1, 2, 3 ],\n  [ 4, 1, 2, 3 ]\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2,\n+   3,\n    4\n  ]\n\n    at [stdin]:1:243\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:",
+  "exit 0\n[\n  [ 1, 2, 3, 4 ],\n  [ 1, 2, 3, 4 ],\n  [ 4 ],\n  [ 3, 4 ],\n  [ 2, 3, 4 ],\n  [ 1, 2, 3, 4 ],\n  [ 1, 2, 3, 4 ]\n]\n[\n  [ 4, 1, 2, 3 ],\n  [ 4, 1, 2, 3 ],\n  [ 4 ],\n  [ 4, 1 ],\n  [ 4, 1, 2 ],\n  [ 4, 1, 2, 3 ],\n  [ 4, 1, 2, 3 ]\n]\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nVue Router stringifyQuery can append extra separators for omitted values. Ignore undefined values including array entries and empty arrays; preserve null flags and encoding.\nEdit target only. Verify via run. lib.ts exports stringifyQuery",
+  "const v=require('./lib.ts');require('node:assert/strict')(v.stringifyQuery({x:1})==='x=1')",
+  "exit 1\n[ '', 'a&b=0&b=&b&a%3D=%26+%2B', 'a=1&&&d&d&d=2&d&', 'x&' ]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    '',\n    'a&b=0&b=&b&a%3D=%26+%2B',\n+   'a=1&&&d&d&d=2&d&',\n+   'x&'\n-   'a=1&d&d=2',\n-   ''\n  ]\n\n    at [stdin]:1:198\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ '', 'a&b=0&b=&b&a%3D=%26+%2B', ",
+  "exit 0\n[ '', 'a&b=0&b=&b&a%3D=%26+%2B', 'a=1&d&d=2', '' ]\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nPinia shouldHydrate throws on null-prototype objects or shadowed hasOwnProperty. Respect own skipHydrate markers and retain existing semantics.\nEdit target only. Verify via run. lib.ts exports skipHydrate, shouldHydrate",
+  "const v=require('./lib.ts');require('node:assert/strict')(v.shouldHydrate({}))",
+  "exit 1\n[\n  true,        true,\n  true,        false,\n  true,        'TypeError',\n  'TypeError', 'TypeError',\n  true\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    true,\n    true,\n    true,\n    false,\n    true,\n+   'TypeError',\n+   'TypeError',\n+   'TypeError',\n    true,\n-   false,\n-   true,\n-   false\n  ]\n\n    at [stdin]:1:291\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24)",
+  "exit 0\n[\n  true,  true, true,\n  false, true, true,\n  false, true, false\n]\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nESLint startsWithUpperCase misses supplementary-plane uppercase letters in nonempty names. Preserve existing locale semantics.\nEdit target only. Verify via run. lib.ts exports startsWithUpperCase",
+  "const v=require('./lib.ts');require('node:assert/strict')(v.startsWithUpperCase('App'))",
+  "exit 1\n[\n  true,        false,\n  true,        false,\n  false,       false,\n  false,       false,\n  'TypeError'\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    true,\n    false,\n    true,\n    false,\n    false,\n    false,\n-   true,\n    false,\n+   false,\n    'TypeError'\n  ]\n\n    at [stdin]:1:198\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code",
+  "exit 0\n[\n  true,        false,\n  true,        false,\n  false,       false,\n  true,        false,\n  'TypeError'\n]\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\ntypescript-eslint spacing treats TSConstructorType arrows like colons. Fix getRules and function-type classification including type predicate unions. Utility and rule excerpts are combined. AST node types use their string names.\nEdit target only. Verify via run. lib.ts exports isFunctionType, isFunctionOrFunctionType, getRules",
+  "const v=require('./lib.ts');require('node:assert/strict')(v.isFunctionType({type:'TSFunctionType'}))",
+  "exit 1\n[\n  [ true, true, 1 ],\n  [ false, false, 4 ],\n  [ true, true, 2 ],\n  [ false, true, 3 ],\n  [ false, false, 4 ],\n  [ false, false, 4 ]\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    [\n      true,\n      true,\n      1\n    ],\n    [\n+     false,\n+     false,\n+     4\n-     true,\n-     true,\n-     1\n    ],\n    [\n      true,\n      true,\n      2\n\n    at [stdin]:1:370\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5",
+  "exit 0\n[\n  [ true, true, 1 ],\n  [ true, true, 1 ],\n  [ true, true, 2 ],\n  [ false, true, 3 ],\n  [ false, false, 4 ],\n  [ false, false, 4 ]\n]\n",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nReact component name lookup fails to identify portal objects, but labels a bare portal symbol as Portal. Fix this and keep wrapped types working. Use Symbol.for('react.portal') in tests. Flow casts are adapted for Node.\nEdit target only. Verify via run. lib.ts exports getComponentNameFromType",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 'Portal'\n\n    at [stdin]:2:45\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: 'Portal',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nTanStack Query addToEnd and addToStart can exceed max if input was already too large. Cap both correctly. Zero means unlimited.\nEdit target only. Verify via run. lib.ts exports addToEnd, addToStart",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nVue Router stringifyQuery can append extra separators for omitted values. Ignore undefined values including array entries and empty arrays; preserve null flags and encoding.\nEdit target only. Verify via run. lib.ts exports stringifyQuery",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nPinia shouldHydrate throws on null-prototype objects or shadowed hasOwnProperty. Respect own skipHydrate markers and retain existing semantics.\nEdit target only. Verify via run. lib.ts exports skipHydrate, shouldHydrate",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nESLint startsWithUpperCase misses supplementary-plane uppercase letters in nonempty names. Preserve existing locale semantics.\nEdit target only. Verify via run. lib.ts exports startsWithUpperCase",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\ntypescript-eslint spacing treats TSConstructorType arrows like colons. Fix getRules and function-type classification including type predicate unions. Utility and rule excerpts are combined. AST node types use their string names.\nEdit target only. Verify via run. lib.ts exports isFunctionType, isFunctionOrFunctionType, getRules",
+  "unknown",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 'Portal'\n\n    at [stdin]:2:33\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: 'Portal',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "export default function getComponentNameFromType(type: mixed): string | null {\n  if (type == null) {\n    // Host root, text node or just invalid type.\n    return null;\n  }\n  if (typeof type === 'function') {\n    if ((type: any).$$typeof === REACT_CLIENT_REFERENCE) {\n      // TODO: Create a convention for naming client references with debug info.\n      return null;\n    }\n    return (type: any).displayName || type.name || null;\n  }\n  if (typeof type === 'string') {\n    return type;\n  }\n  switch (type) {\n    case REACT_FRAGMENT_TYPE:\n      return 'Fragment';\n    case REACT_PROFILER_TYPE:\n      return 'Profiler';\n    case REACT_STRICT_MODE_TYPE:\n      return 'StrictMode';\n    case REACT_SUSPENSE_TYPE:\n      return 'Suspense';\n    case REACT_SUSPENSE_LIST_TYPE:\n      return 'SuspenseList';\n    case REACT_ACTIVITY_TYPE:\n      return 'Activity';\n    case REACT_VIEW_TRANSITION_TYPE:\n      if (enableViewTransition) {\n        return 'ViewTransition';\n      }\n    // Fall through\n    case REACT_TRACING_MARKER_TYPE:\n      if (enableTransitionTracing) {\n        return 'TracingMarker';\n      }\n  }\n  if (typeof type === 'object') {\n    if (__DEV__) {\n      if (typeof (type: any).tag === 'number') {\n        console.error(\n          'Received an unexpected object in getComponentNameFromType(). ' +\n            'This is likely a bug in React. Please file an issue.',\n        );\n      }\n    }\n    switch (type.$$typeof) {\n      case REACT_PORTAL_TYPE:\n        return 'Portal';\n      case REACT_PROVIDER_TYPE:\n        if (enableRenderableContext) {\n          return null;\n        } else {\n          const provider = (type: any);\n          return getContextName(provider._context) + '.Provider';\n        }\n      case REACT_CONTEXT_TYPE:\n        const context: ReactContext<any> = (type: any);\n        if (enableRenderableContext) {\n          return getContextName(context) + '.Provider';\n        } else {\n          return getContextName(context) + '.Consumer';\n        }\n      case REACT_CONSUMER_TYPE:\n        if (enableRenderableContext) {\n          const consumer: ReactConsumerType<any> = (type: any);\n          return getContextName(consumer._context) + '.Consumer';\n        } else {\n          return null;\n        }\n      case REACT_FORWARD_REF_TYPE:\n        return getWrappedName(type, type.render, 'ForwardRef');\n      case REACT_MEMO_TYPE:\n        const outerName = (type: any).displayName || null;\n        if (outerName !== null) {\n          return outerName;\n        }\n        return getComponentNameFromType(type.type) || 'Memo';\n      case REACT_LAZY_TYPE: {\n        const lazyComponent: LazyComponent<any, any> = (type: any);\n        const payload = lazyComponent._payload;\n        const init = lazyComponent._init;\n        try {\n          return getComponentNameFromType(init(payload));\n        } catch (x) {\n          return null;\n        }\n      }\n    }\n  }\n  return null;\n}\n",
+  "exit 1\n[\n  null,\n  'Portal',\n  'Memo',\n  null,\n  'div',\n  'span',\n  'Fragment',\n  null,\n  null,\n  'ForwardRef(Btn)'\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   null,\n    'Portal',\n+   'Memo',\n    null,\n-   'Portal',\n-   'Portal',\n    'div',\n    'span',\n    'Fragment',\n    null,\n    null,\n\n    at [stdin]:2:191\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generate",
+  "exit 0\n[\n  'Portal',\n  null,\n  'Portal',\n  'Portal',\n  'div',\n  'span',\n  'Fragment',\n  null,\n  null,\n  'ForwardRef(Btn)'\n]\n",
+  "exit 1\n[\n  [ 2, 3, 4, 5 ],\n  [ 5, 1, 2, 3 ],\n  [ 1, 2, 3, 4, 5 ],\n  [ 5, 1, 2, 3, 4 ],\n  [ 2, 3, 4, 5 ],\n  [ 5, 1, 2, 3 ],\n  [ 1, 2, 3, 4, 5 ],\n  [ 5 ],\n  [ 2, 3, 4, 5 ],\n  [ 5, 1, 2, 3 ]\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n+     2,\n+     3,\n      4,\n      5\n    ],\n    [\n      5,\n      1,\n+     2,\n+     3\n    ],\n    [\n      1,\n      2,\n      3,\n...\n    [\n+     2,\n+     3,\n+     4,\n      5\n    ],\n    [\n      5,\n+     1,\n+     2,\n+     3\n    ],\n    [\n      1,\n      2,\n      3,\n\n    at [stdin]:1:218\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n   ",
+  "exit 0\n[\n  [ 4, 5 ],\n  [ 5, 1 ],\n  [ 1, 2, 3, 4, 5 ],\n  [ 5, 1, 2, 3, 4 ],\n  [ 5 ],\n  [ 5 ],\n  [ 1, 2, 3, 4, 5 ],\n  [ 5 ],\n  [ 2, 3, 4, 5 ],\n  [ 5, 1, 2, 3 ]\n]\n",
+  "exit 1\n[\n  '',\n  'a=1&&&d&e&e=0&e&e=&e&e&',\n  'a',\n  'a%3Db=x%2By+%26&a%3Db&flag&z=0',\n  'a=1&'\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    '',\n+   'a=1&&&d&e&e=0&e&e=&e&e&',\n+   'a',\n-   'a=1&d&e=0&e=&e',\n-   '',\n    'a%3Db=x%2By+%26&a%3Db&flag&z=0',\n+   'a=1&'\n-   'a=1'\n  ]\n\n    at [stdin]:1:221\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: tr",
+  "exit 0\n[ '', 'a=1&d&e=0&e=&e', '', 'a%3Db=x%2By+%26&a%3Db&flag&z=0', 'a=1' ]\n",
+  "exit 1\n[\n  'TypeError', 'TypeError',\n  'TypeError', true,\n  true,        false,\n  true,        true,\n  true,        true\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'TypeError',\n+   'TypeError',\n+   'TypeError',\n    true,\n-   false,\n    true,\n    false,\n    true,\n-   false,\n    true,\n    true,\n    true,\n-   true\n  ]\n\n    at [stdin]:1:301\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (nod",
+  "exit 0\n[\n  true,  false, true,\n  false, true,  false,\n  true,  true,  true,\n  true\n]\n",
+  "",
+  "exit 1\n[\n  false,       false,\n  false,       true,\n  false,       true,\n  false,       false,\n  'TypeError'\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n-   true,\n    false,\n    false,\n+   false,\n    true,\n    false,\n    true,\n    false,\n    false,\n\n    at [stdin]:1:204\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  a",
+  "exit 0\n[\n  true,        false,\n  false,       true,\n  false,       true,\n  false,       false,\n  'TypeError'\n]\n",
+  "exit 1\n[\n  '00c', '11a',\n  '11p', '11p',\n  '11p', '01r',\n  '00c', '00p',\n  '00c'\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   '00c',\n    '11a',\n-   '11a',\n    '11p',\n    '11p',\n    '11p',\n    '01r',\n    '00c',\n\n    at [stdin]:1:479\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [\n    '00c', '11a',\n    '11p'",
+  "exit 0\n[\n  '11a', '11a',\n  '11p', '11p',\n  '11p', '01r',\n  '00c', '00p',\n  '00c'\n]\n",
+  "exit 1\n[\n  null,       'Portal',\n  'Memo',     null,\n  'div',      'span',\n  'Fragment', null,\n  null\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   null,\n    'Portal',\n+   'Memo',\n    null,\n-   'Portal',\n-   'Portal',\n    'div',\n    'span',\n    'Fragment',\n    null,\n    null\n\n    at [stdin]:2:133\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,",
+  "exit 0\n[\n  'Portal',   null,\n  'Portal',   'Portal',\n  'div',      'span',\n  'Fragment', null,\n  null\n]\n",
+  "exit 1\n[[[1,2,3,4,5],[1,2,3,4,5],[2,3,4,5],[2,3,4,5],[2,3,4,5],[1,2,3,4,5],[1,2,3,4,5]],[[5,1,2,3,4],[5,1,2,3,4],[5,1,2,3],[5,1,2,3],[5,1,2,3],[5,1,2,3,4],[5,1,2,3,4]]]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      [\n        1,\n        2,\n...\n      [\n+       2,\n+       3,\n+       4,\n        5\n      ],\n      [\n+       2,\n+       3,\n        4,\n        5\n      ],\n      [\n        2,\n...\n        5,\n+       1,\n+       2,\n+       3\n      ],\n      [\n        5,\n        1,\n+       2,\n+       3\n      ],\n      [\n        5,\n        1,\n        2,\n\n    at [stdin]:1:208\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at eval",
+  "exit 0\n[[[1,2,3,4,5],[1,2,3,4,5],[5],[4,5],[2,3,4,5],[1,2,3,4,5],[1,2,3,4,5]],[[5,1,2,3,4],[5,1,2,3,4],[5],[5,1],[5,1,2,3],[5,1,2,3,4],[5,1,2,3,4]]]\n",
+  "exit 1\n[\n  '',\n  'a&b=0&b=&b',\n  'a%3Db=+%2B%23%26',\n  'a=1&&&d&',\n  'x&x=0&x&x&x=&x',\n  'a&'\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    '',\n    'a&b=0&b=&b',\n    'a%3Db=+%2B%23%26',\n+   'a=1&&&d&',\n+   'x&x=0&x&x&x=&x',\n+   'a&'\n-   'a=1&d',\n-   'x=0&x&x=',\n-   ''\n  ]\n\n    at [stdin]:1:224\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  ",
+  "exit 0\n[ '', 'a&b=0&b=&b', 'a%3Db=+%2B%23%26', 'a=1&d', 'x=0&x&x=', '' ]\n",
+  "exit 1\n[\n  true,\n  false,\n  true,\n  true,\n  true,\n  true,\n  'obj.hasOwnProperty is not a function',\n  'obj.hasOwnProperty is not a function',\n  'obj.hasOwnProperty is not a function',\n  true\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    true,\n    false,\n    true,\n    true,\n    true,\n    true,\n+   'obj.hasOwnProperty is not a function',\n+   'obj.hasOwnProperty is not a function',\n+   'obj.hasOwnProperty is not a function',\n    true,\n-   false,\n-   true,\n-   false\n  ]\n\n    at [stdin]:1:308\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/proce",
+  "exit 0\n[\n  true,  false, true,\n  true,  true,  true,\n  true,  false, true,\n  false\n]\n",
+  "exit 1\n[\n  true,  false,\n  true,  false,\n  false, false,\n  false, false\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    true,\n    false,\n    true,\n    false,\n    false,\n-   true,\n    false,\n    false,\n+   false\n  ]\n\n    at [stdin]:1:246\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [\n    true,  false,\n    tru",
+  "exit 0\n[\n  true,  false,\n  true,  false,\n  false, true,\n  false, false\n]\n",
+  "exit 1\n[\n  [ false, false, 'c' ],\n  [ true, true, 'a' ],\n  [ true, true, 'p' ],\n  [ true, true, 'p' ],\n  [ false, true, 'r' ],\n  [ false, false, 'c' ],\n  [ false, false, 'c' ]\n]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    [\n+     false,\n+     false,\n+     'c'\n-     true,\n-     true,\n-     'a'\n    ],\n    [\n      true,\n      true,\n      'a'\n\n    at [stdin]:1:409\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n  ",
+  "exit 0\n[\n  [ true, true, 'a' ],\n  [ true, true, 'a' ],\n  [ true, true, 'p' ],\n  [ true, true, 'p' ],\n  [ false, true, 'r' ],\n  [ false, false, 'c' ],\n  [ false, false, 'c' ]\n]\n",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 'Portal'\n\n    at [stdin]:3:45\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: 'Portal',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n4 !== 2\n\n    at [stdin]:3:282\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 4,\n  expected: 2,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: null == 'Portal'\n    at [stdin]:1:160\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: 'Portal',\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "exit 0\npass\n"
+ ]
+}
