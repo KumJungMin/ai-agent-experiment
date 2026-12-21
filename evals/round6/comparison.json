@@ -1,0 +1,143 @@
+{
+  "base": {
+    "complete": 9,
+    "checks": 123,
+    "meanTokens": 635.1666666666666,
+    "meanSeconds": 16.310722222222225,
+    "medianTokens": 497,
+    "medianSeconds": 15.464,
+    "byAction": {
+      "start": {
+        "count": 18,
+        "tokensPerTicket": 49
+      },
+      "file": {
+        "count": 3,
+        "tokensPerTicket": 108.33333333333333
+      },
+      "patch": {
+        "count": 15,
+        "tokensPerTicket": 134.55555555555554
+      },
+      "run": {
+        "count": 19,
+        "tokensPerTicket": 99.94444444444444
+      },
+      "done": {
+        "count": 18,
+        "tokensPerTicket": 33.166666666666664
+      },
+      "read": {
+        "count": 9,
+        "tokensPerTicket": 82.27777777777777
+      },
+      "ask": {
+        "count": 6,
+        "tokensPerTicket": 18.88888888888889
+      },
+      "write": {
+        "count": 3,
+        "tokensPerTicket": 74.66666666666667
+      },
+      "tests": {
+        "count": 2,
+        "tokensPerTicket": 34.333333333333336
+      }
+    }
+  },
+  "v0.2": {
+    "complete": 18,
+    "checks": 132,
+    "meanTokens": 1909.8333333333333,
+    "meanSeconds": 24.681166666666666,
+    "medianTokens": 1705.5,
+    "medianSeconds": 24.4385,
+    "byAction": {
+      "start": {
+        "count": 18,
+        "tokensPerTicket": 304
+      },
+      "file": {
+        "count": 5,
+        "tokensPerTicket": 322.55555555555554
+      },
+      "run": {
+        "count": 34,
+        "tokensPerTicket": 478.6666666666667
+      },
+      "patch": {
+        "count": 17,
+        "tokensPerTicket": 176.16666666666666
+      },
+      "done": {
+        "count": 18,
+        "tokensPerTicket": 47.94444444444444
+      },
+      "read": {
+        "count": 16,
+        "tokensPerTicket": 198.33333333333334
+      },
+      "tests": {
+        "count": 16,
+        "tokensPerTicket": 295.72222222222223
+      },
+      "ask": {
+        "count": 6,
+        "tokensPerTicket": 20.666666666666668
+      },
+      "write": {
+        "count": 3,
+        "tokensPerTicket": 65.77777777777777
+      }
+    }
+  },
+  "v0.3": {
+    "complete": 18,
+    "checks": 132,
+    "meanTokens": 833.9444444444445,
+    "meanSeconds": 19.06277777777778,
+    "medianTokens": 878.5,
+    "medianSeconds": 19.0245,
+    "byAction": {
+      "start": {
+        "count": 18,
+        "tokensPerTicket": 166
+      },
+      "read": {
+        "count": 17,
+        "tokensPerTicket": 172.88888888888889
+      },
+      "patch": {
+        "count": 16,
+        "tokensPerTicket": 168.83333333333334
+      },
+      "run": {
+        "count": 18,
+        "tokensPerTicket": 133.05555555555554
+      },
+      "done": {
+        "count": 18,
+        "tokensPerTicket": 46.72222222222222
+      },
+      "ask": {
+        "count": 7,
+        "tokensPerTicket": 22.166666666666668
+      },
+      "write": {
+        "count": 3,
+        "tokensPerTicket": 88.16666666666667
+      },
+      "file": {
+        "count": 1,
+        "tokensPerTicket": 36.111111111111114
+      }
+    }
+  },
+  "targets": {
+    "accuracy": true,
+    "tokens": true,
+    "time": true,
+    "tokenReduction": 0.5633417692061553,
+    "timeReduction": 0.22763870787667606
+  }
+}

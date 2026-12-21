@@ -1,0 +1,3253 @@
+{
+ "runs": {
+  "a1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 0,
+    "tokens": 56
+   },
+   {
+    "t": 2053,
+    "end": 2053,
+    "action": "file",
+    "args": [
+     "normalizeProp.ts"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 650
+   },
+   {
+    "t": 13111,
+    "end": 13111,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\nconst propertyDelimiterRE = /:([^]+)/\\nconst styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\\n\",\"\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let item = ''\\n  let quote = ''\\n  let depth = 0\\n  function commit() {\\n    const colon = item.indexOf(':')\\n    if (colon >= 0 && colon < item.length - 1) {\\n      ret[item.slice(0, colon).trim()] = item.slice(colon + 1).trim()\\n    }\\n    item = ''\\n  }\\n  for (let i = 0; i < cssText.length; i++) {\\n    const ch = cssText[i]\\n    if (ch === '\\\\\\\\' && i + 1 < cssText.length) {\\n      item += ch + cssText[++i]\\n      continue\\n    }\\n    if (quote) {\\n      if (ch === quote) quote = ''\\n    } else if (ch === '\\\"' || ch === \\\"'\\\") {\\n      quote = ch\\n    } else if (ch === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end < 0) break\\n      i = end + 1\\n      continue\\n    } else if (ch === '(') {\\n      depth++\\n    } else if (ch === ')' && depth) {\\n      depth--\\n    } else if (ch === ';' && !depth) {\\n      commit()\\n      continue\\n    }\\n    item += ch\\n  }\\n  commit()\"]]\n",
+    "out": 2,
+    "tokens": 460
+   },
+   {
+    "t": 17904,
+    "end": 18391,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\nconst x='\"a;\\\\\";/*b*/\"',y=\"'c;\\\\';'\",z='f(g(x;y);h())'\na.deepEqual(v.parseStringStyle('x:'+x+';/*;*/y:'+y+';z:'+z+'; t: http://a'),{x,y,z,t:'http://a'})\nconsole.log('ok')\n",
+    "out": 3,
+    "tokens": 100
+   },
+   {
+    "t": 21661,
+    "end": 21661,
+    "action": "done",
+    "args": [],
+    "body": "Replaced regex splitting with a scanner tracking quotes, escapes, comments and parenthesis depth. Verified both quote styles, comment handling, nested functions and URL colons.\n",
+    "out": 4,
+    "tokens": 36
+   }
+  ],
+  "a2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 5,
+    "tokens": 54
+   },
+   {
+    "t": 2085,
+    "end": 2085,
+    "action": "read",
+    "args": [
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 6,
+    "tokens": 93
+   },
+   {
+    "t": 5513,
+    "end": 5513,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  props: Record<string, any> | null,\",\"  props: Record<string, any> | null,\\n  mode?: 'copy',\"],[\"  if (!props) return null\",\"  if (!props) return null\\n  if (mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 69
+   },
+   {
+    "t": 9573,
+    "end": 9861,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\nconst src=Object.freeze({class:['a',{b:true}],style:['x:y'],other:{}}), dest=v.normalizeProps(src,'copy')\na.notEqual(src,dest)\na.equal(src.other,dest.other)\na.deepEqual(dest,{class:'a b',style:{x:'y'},other:{}})\na.equal(v.normalizeProps(null,'copy'),null)\nconst old={...src};a.equal(v.normalizeProps(old),old);a.deepEqual(old,dest)\nconsole.log('ok')\n",
+    "out": 3,
+    "tokens": 127
+   },
+   {
+    "t": 12688,
+    "end": 12688,
+    "action": "done",
+    "args": [],
+    "body": "Added optional copy mode before existing normalization. Verified frozen input, shared unrelated reference, class and style, null and legacy in-place calls.\n",
+    "out": 4,
+    "tokens": 30
+   }
+  ],
+  "a3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 7,
+    "tokens": 43
+   },
+   {
+    "t": 2696,
+    "end": 2696,
+    "action": "ask",
+    "args": [],
+    "body": "What exact call signature and tokenization, ordering, case sensitivity, nested array and object behavior should the duplicate mode use?\n",
+    "out": 8,
+    "tokens": 56
+   },
+   {
+    "t": 6233,
+    "end": 6234,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"normalizeClass(value: unknown): string\",\"normalizeClass(value: unknown, mode?: 'unique'): string\"],[\"  return res.trim()\",\"  const result = res.trim()\\n  return mode === 'unique'\\n    ? Array.from(new Set(result.split(/\\\\s+/))).join(' ')\\n    : result\"]]\n",
+    "out": 2,
+    "tokens": 72
+   },
+   {
+    "t": 10149,
+    "end": 10284,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\nconst x=[' a\\tb a ',['A',{'b c':1,d:false}],'c\\nz']\na.equal(v.normalizeClass(x,'unique'),'a b A c z')\na.equal(v.normalizeClass(x),'a\\tb a A b c c\\nz')\na.equal(v.normalizeClass(x,'other'),v.normalizeClass(x))\na.equal(v.normalizeClass(null,'unique'),'')\nconsole.log('ok')\n",
+    "out": 3,
+    "tokens": 111
+   },
+   {
+    "t": 12786,
+    "end": 12786,
+    "action": "done",
+    "args": [],
+    "body": "Added unique mode deduplicating final whitespace-separated tokens in first-seen order. Verified case, nested arrays, object keys, null and unchanged default and other modes.\n",
+    "out": 4,
+    "tokens": 36
+   }
+  ],
+  "a4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 9,
+    "tokens": 52
+   },
+   {
+    "t": 2369,
+    "end": 2369,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 14317,
+    "end": 14317,
+    "action": "write",
+    "args": [],
+    "body": "'use strict'\nconst assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const value of [undefined, null, false, true, 0, 42, () => {}]) {\n  assert.equal(normalizeStyle(value), undefined)\n}\nfor (const value of ['', '  color: red; /* keep */ ', 'invalid']) {\n  assert.equal(normalizeStyle(value), value)\n}\nconst base = Object.freeze({ color: 'red', opacity: 1, marginTop: 3 })\nassert.equal(normalizeStyle(base), base)\nassert.deepEqual(normalizeStyle([]), {})\nassert.deepEqual(normalizeStyle([null, false, 1, undefined, [], '', 'invalid']), {})\nassert.deepEqual(normalizeStyle(['color: red; color: blue; broken; width: 0']), {\n  color: 'blue', width: '0'\n})\nassert.deepEqual(normalizeStyle([\n  ' /* ignore: this; */ --Accent: #abc; background-image: url(data:image/png;base64,ab:c);'\n]), { '--Accent': '#abc', 'background-image': 'url(data:image/png;base64,ab:c)' })\n\nconst nested = Object.freeze([\n  'color: blue; padding: 5px; opacity: .5',\n  Object.freeze([null, Object.freeze({ opacity: 0, padding: '' })])\n])\nconst input = Object.freeze([base, nested, false, 'marginTop: 4px'])\nconst expected = { color: 'blue', opacity: 0, marginTop: '4px', padding: '' }\nconst result = normalizeStyle(input)\nassert.deepEqual(result, expected)\nassert.notEqual(result, base)\nresult.color = 'changed'\nassert.equal(base.color, 'red')\nassert.deepEqual(normalizeStyle(input), expected)\nassert.deepEqual(normalizeStyle([nested, base]), { ...base, padding: '' })\nassert.deepEqual(normalizeStyle([{ x: 1 }, { x: 2 }]), { x: 2 })\nassert.deepEqual(normalizeStyle(['a:1', ['a:2'], 'a:3']), { a: '3' })\n",
+    "out": 2,
+    "tokens": 457
+   },
+   {
+    "t": 16567,
+    "end": 16760,
+    "action": "run",
+    "args": [],
+    "body": " \n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 19036,
+    "end": 19188,
+    "action": "run",
+    "args": [],
+    "body": "\n\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 21951,
+    "end": 21951,
+    "action": "done",
+    "args": [],
+    "body": "Added standalone Node assertions for pass-through, ignored inputs, nested merges, precedence, CSS parsing, frozen inputs and independent outputs. Run passed. No source edits.\n",
+    "out": 4,
+    "tokens": 35
+   }
+  ],
+  "a5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 12,
+    "tokens": 49
+   },
+   {
+    "t": 2221,
+    "end": 2221,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 5220,
+    "end": 5221,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"        const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 62
+   },
+   {
+    "t": 8406,
+    "end": 8578,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\na.deepEqual(v.parseStringStyle(':red;color:blue'),{color:'blue'})\na.deepEqual(v.parseStringStyle(' \\t :x;/*abc*/ :z; --Foo : http://x:y;bad; width: 0;'),{'--Foo':'http://x:y',width:'0'})\nconsole.log('ok')\n",
+    "out": 3,
+    "tokens": 96
+   },
+   {
+    "t": 11522,
+    "end": 11522,
+    "action": "done",
+    "args": [],
+    "body": "Ignored declarations whose trimmed name is empty. Verified the reported example, whitespace and comment-only names, custom properties and values containing colons.\n",
+    "out": 4,
+    "tokens": 30
+   }
+  ],
+  "a6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 40
+   },
+   {
+    "t": 2901,
+    "end": 2902,
+    "action": "ask",
+    "args": [],
+    "body": "What exact mode argument, property list and casing, units, numeric edge cases, custom properties, string and default behavior should stringifyStyle support?\n",
+    "out": 15,
+    "tokens": 59
+   },
+   {
+    "t": 5316,
+    "end": 5316,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 10018,
+    "end": 10018,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  styles: NormalizedStyle | string | undefined,\",\"  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const needsPx =\\n        mode === 'px' &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        Number.isFinite(value) &&\\n        value !== 0\\n      ret += `${normalizedKey}:${value}${needsPx ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 133
+   },
+   {
+    "t": 15333,
+    "end": 15535,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\nconst s=v.stringifyStyle,x={width:1.5,height:-2,maxWidth:4,'--width':2}\na.equal(s(x,'px'),'width:1.5px;height:-2px;max-width:4;--width:2;')\na.equal(s(x),'width:1.5;height:-2;max-width:4;--width:2;')\na.equal(s(x,'other'),s(x))\nfor(const width of [0,-0,NaN,Infinity,-Infinity,'4','4px'])a.equal(s({width},'px'),s({width}))\na.equal(s('width:3','px'),'width:3')\na.equal(s(undefined,'px'),'')\nconsole.log('ok')\n",
+    "out": 3,
+    "tokens": 175
+   },
+   {
+    "t": 19680,
+    "end": 19680,
+    "action": "done",
+    "args": [],
+    "body": "Added px mode for finite nonzero numeric width and height only. Verified negative and fractional dimensions, zero, nonfinite values, strings, custom and unrelated properties, default and other modes.\n",
+    "out": 4,
+    "tokens": 40
+   }
+  ],
+  "b1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 17,
+    "tokens": 311
+   },
+   {
+    "t": 2226,
+    "end": 2226,
+    "action": "file",
+    "args": [
+     "normalizeProp.ts"
+    ],
+    "body": "\n",
+    "out": 1,
+    "tokens": 650
+   },
+   {
+    "t": 4916,
+    "end": 4917,
+    "action": "file",
+    "args": [
+     "normalizeProp.spec.ts"
+    ],
+    "body": "\n",
+    "out": 18,
+    "tokens": 1502
+   },
+   {
+    "t": 11382,
+    "end": 11657,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.parseStringStyle\na.throws(()=>p(),TypeError)\neq(p(' x:a:b;/*hi;*/ y:url(data:a;b); x:c;bad;z:'),{x:'c',y:'url(data:a;b)'})\neq(v.normalizeStyle([['a:b'],{c:2}]),{a:'b',c:2})\nfor(const val of ['\"a;\\\\\";/*xx*/b\"',\"'a;\\\\';b'\",'f(a;g(x;y);z)']){\n const css='x:'+val+'; y:2', expected={x:val,y:'2'}\n console.log(p(css));eq(p(css),expected);eq(v.normalizeProps({style:[css]}).style,expected)\n}\n",
+    "out": 19,
+    "tokens": 483
+   },
+   {
+    "t": 22002,
+    "end": 22003,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\n\",\"\"],[\"const styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\",\"\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let item = ''\\n  let quote = ''\\n  let depth = 0\\n  function commit() {\\n    const tmp = item.split(propertyDelimiterRE)\\n    if (tmp.length > 1) ret[tmp[0].trim()] = tmp[1].trim()\\n    item = ''\\n  }\\n  for (let i = 0; i < cssText.length; i++) {\\n    const c = cssText[i]\\n    if (c === '\\\\\\\\' && i + 1 < cssText.length) {\\n      item += c + cssText[++i]\\n      continue\\n    }\\n    if (quote) {\\n      if (c === quote) quote = ''\\n    } else if (c === '\\\"' || c === \\\"'\\\") {\\n      quote = c\\n    } else if (c === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end >= 0) {\\n        i = end + 1\\n        continue\\n      }\\n    } else if (c === '(') {\\n      depth++\\n    } else if (c === ')' && depth) {\\n      depth--\\n    } else if (c === ';' && !depth) {\\n      commit()\\n      continue\\n    }\\n    item += c\\n  }\\n  commit()\"]]\n",
+    "out": 2,
+    "tokens": 434
+   },
+   {
+    "t": 24487,
+    "end": 24694,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.parseStringStyle\na.throws(()=>p(),TypeError)\neq(p(' x:a:b;/*hi;*/ y:url(data:a;b); x:c;bad;z:'),{x:'c',y:'url(data:a;b)'})\neq(v.normalizeStyle([['a:b'],{c:2}]),{a:'b',c:2})\nfor(const val of ['\"a;\\\\\";/*xx*/b\"',\"'a;\\\\';b'\",'f(a;g(x;y);z)']){\n const css='x:'+val+'; y:2', expected={x:val,y:'2'}\n console.log(p(css));eq(p(css),expected);eq(v.normalizeProps({style:[css]}).style,expected)\n}\n",
+    "out": 20,
+    "tokens": 241
+   },
+   {
+    "t": 27438,
+    "end": 27439,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced truncation and replaced delimiter splitting with a scanner. Focused checks passed for both quotes, escapes, comments, nested functions, duplicates, omitted input error and wrappers. Malformed unmatched quotes untested.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "b2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 21,
+    "tokens": 309
+   },
+   {
+    "t": 2396,
+    "end": 2396,
+    "action": "read",
+    "args": [
+     "normalizeProps",
+     "normalizeStyle",
+     "normalizeClass"
+    ],
+    "body": "\n",
+    "out": 22,
+    "tokens": 365
+   },
+   {
+    "t": 4493,
+    "end": 4493,
+    "action": "tests",
+    "args": [
+     "normalizeProps"
+    ],
+    "body": "\n",
+    "out": 23,
+    "tokens": 257
+   },
+   {
+    "t": 10687,
+    "end": 10819,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.normalizeProps,make=()=>({class:['a',{b:true}],style:['x:y'],id:{}}),expected={class:'a b',style:{x:'y'},id:{}}\neq(p(),null);eq(p(null),null);eq(p(null,'copy'),null)\na.throws(()=>p(Object.freeze(make())),TypeError)\nfor(const call of [x=>p(x),x=>p(x,undefined),x=>[x].map(p)[0],x=>{let obj={copy:x};return p(x,'copy',obj)}]){\nlet x=make();a.equal(call(x),x);eq(x,expected);a.equal(p(x),x)\n}\nconsole.log('legacy ok')\nlet x=Object.freeze(make()),y=p(x,'copy');eq(y,expected);a.notEqual(x,y);a.equal(x.id,y.id);eq(x,make())\n",
+    "out": 24,
+    "tokens": 417
+   },
+   {
+    "t": 17122,
+    "end": 17122,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeProps(\",\"export function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode?: 'copy',\\n): Record<string, any> | null\\nexport function normalizeProps(props: Record<string, any> | null): Record<string, any> | null\\nexport function normalizeProps(\"],[\"  props: Record<string, any> | null,\\n): Record<string, any> | null {\",\"  props: Record<string, any> | null,\\n  mode: unknown = undefined,\\n): Record<string, any> | null {\"],[\"  if (!props) return null\",\"  if (!props) return null\\n  // Iterators may pass a key named \\\"copy\\\" followed by the collection.\\n  if (arguments.length === 2 && mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 183
+   },
+   {
+    "t": 19538,
+    "end": 19708,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.normalizeProps,make=()=>({class:['a',{b:true}],style:['x:y'],id:{}}),expected={class:'a b',style:{x:'y'},id:{}}\neq(p(),null);eq(p(null),null);eq(p(null,'copy'),null)\na.throws(()=>p(Object.freeze(make())),TypeError)\nfor(const call of [x=>p(x),x=>p(x,undefined),x=>[x].map(p)[0],x=>{let obj={copy:x};return p(x,'copy',obj)}]){\nlet x=make();a.equal(call(x),x);eq(x,expected);a.equal(p(x),x)\n}\nconsole.log('legacy ok')\nlet x=Object.freeze(make()),y=p(x,'copy');eq(y,expected);a.notEqual(x,y);a.equal(x.id,y.id);eq(x,make())\n",
+    "out": 25,
+    "tokens": 218
+   },
+   {
+    "t": 24161,
+    "end": 24161,
+    "action": "done",
+    "args": [],
+    "body": "Added two-argument copy mode and kept unary overload for callbacks. Replayed identity, null, omitted, frozen errors, map and copy-key iterator checks. Frozen original and shared unrelated field passed. Static types not compiled.\n",
+    "out": 4,
+    "tokens": 47
+   }
+  ],
+  "b3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 26,
+    "tokens": 298
+   },
+   {
+    "t": 2670,
+    "end": 2670,
+    "action": "read",
+    "args": [
+     "normalizeClass",
+     "normalizeProps"
+    ],
+    "body": "\n",
+    "out": 27,
+    "tokens": 221
+   },
+   {
+    "t": 5353,
+    "end": 5353,
+    "action": "tests",
+    "args": [
+     "normalizeClass"
+    ],
+    "body": "\n",
+    "out": 28,
+    "tokens": 642
+   },
+   {
+    "t": 7666,
+    "end": 7666,
+    "action": "ask",
+    "args": [],
+    "body": "Which opt-in argument, token boundaries, ordering, casing and whitespace should apply across strings, nested arrays and object keys?\n",
+    "out": 8,
+    "tokens": 56
+   },
+   {
+    "t": 13114,
+    "end": 13257,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.normalizeClass,x=['a  B',['a',{'B c':1,d:0}],'b\\tc'],old='a  B a B c b\\tc'\neq(p(), '');eq(p(x),old);eq(p(x,true),old);eq([x,x].map(p),[old,old]);eq(p(x,'unique',{unique:x}),old);eq(v.normalizeProps({class:x}).class,old)\nconsole.log(p(x));eq(p(x,'unique'),'a B c b');eq(p('  a a\\nb a ','unique'),'a b');eq(p(null,'unique'),'')\n",
+    "out": 29,
+    "tokens": 438
+   },
+   {
+    "t": 18145,
+    "end": 18145,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeClass(value: unknown): string {\",\"export function normalizeClass(value: unknown, mode?: 'unique'): string\\nexport function normalizeClass(value: unknown): string\\nexport function normalizeClass(value: unknown, mode: unknown = undefined): string {\"],[\"  return res.trim()\",\"  // A third argument can be the collection from an iterator callback.\\n  if (arguments.length === 2 && mode === 'unique') {\\n    return Array.from(new Set(res.trim().split(/\\\\s+/))).join(' ')\\n  }\\n  return res.trim()\"]]\n",
+    "out": 2,
+    "tokens": 126
+   },
+   {
+    "t": 20393,
+    "end": 20540,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.normalizeClass,x=['a  B',['a',{'B c':1,d:0}],'b\\tc'],old='a  B a B c b\\tc'\neq(p(), '');eq(p(x),old);eq(p(x,true),old);eq([x,x].map(p),[old,old]);eq(p(x,'unique',{unique:x}),old);eq(v.normalizeProps({class:x}).class,old)\nconsole.log(p(x));eq(p(x,'unique'),'a B c b');eq(p('  a a\\nb a ','unique'),'a b');eq(p(null,'unique'),'')\n",
+    "out": 30,
+    "tokens": 169
+   },
+   {
+    "t": 24016,
+    "end": 24016,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed unique contract. Replayed unchanged whitespace, wrapper, map, omitted, other modes and object callback with unique key. New nested tokens, case, ordering, empty and whitespace checks passed. No static type check.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "b4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 31,
+    "tokens": 307
+   },
+   {
+    "t": 2200,
+    "end": 2200,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "\n",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 4427,
+    "end": 4427,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "\n",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 14534,
+    "end": 14534,
+    "action": "write",
+    "args": [],
+    "body": "const assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const input of [undefined, null, false, true, 0, 4, () => {}]) {\n  assert.equal(normalizeStyle(input), undefined)\n}\nfor (const css of ['', '  color: blue; ', 'bad']) {\n  assert.equal(normalizeStyle(css), css)\n}\nconst first = Object.freeze({ color: 'red', padding: 3, opacity: 1 })\nassert.equal(normalizeStyle(first), first)\nassert.notEqual(normalizeStyle([first]), first)\nassert.deepEqual(normalizeStyle([]), {})\nassert.deepEqual(normalizeStyle([null, , false, 8, [], '', 'invalid']), {})\n\nconst last = Object.freeze({ opacity: 0, margin: '', fontSize: '1em' })\nconst nested = Object.freeze([\n  'color:green; color:blue; opacity:0.5; margin:auto;',\n  Object.freeze([null, last]),\n])\nconst styles = Object.freeze([first, false, nested, 'padding: 5px'])\nconst before = structuredClone(styles)\nconst result = normalizeStyle(styles)\nassert.deepEqual(result, {\n  color: 'blue', padding: '5px', opacity: 0, margin: '', fontSize: '1em',\n})\nassert.deepEqual(styles, before)\nresult.color = 'black'\nassert.deepEqual(styles, before)\nassert.equal(normalizeStyle(styles).color, 'blue')\n\nassert.deepEqual(normalizeStyle([\n  '/* ignore: me; */ --myVar: a:b; bad; background:url(data:image/png;base64,abc);',\n  'border: 1px solid red;\\ncolor: white',\n]), {\n  '--myVar': 'a:b', background: 'url(data:image/png;base64,abc)',\n  border: '1px solid red', color: 'white',\n})\n\n",
+    "out": 2,
+    "tokens": 405
+   },
+   {
+    "t": 16579,
+    "end": 16775,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 20145,
+    "end": 20145,
+    "action": "done",
+    "args": [],
+    "body": "Standalone check.cjs passed. Tests cover passthrough identity, invalid values, sparse and nested arrays, comments, URLs, duplicate and zero/empty overrides, frozen input integrity and independent results. Reversing precedence would fail. No mutation runner used.\n",
+    "out": 4,
+    "tokens": 54
+   }
+  ],
+  "b5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 33,
+    "tokens": 304
+   },
+   {
+    "t": 2469,
+    "end": 2469,
+    "action": "read",
+    "args": [
+     "parseStringStyle",
+     "normalizeStyle"
+    ],
+    "body": "\n",
+    "out": 34,
+    "tokens": 287
+   },
+   {
+    "t": 4664,
+    "end": 4665,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "\n",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 9497,
+    "end": 9655,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.parseStringStyle\na.throws(()=>p(),TypeError)\neq(p(' x : ; a:b:c;--X:0;bad;y:;z:url(a;b)'),{x:'',a:'b:c','--X':'0',z:'url(a;b)'})\nfor(const s of [':red;color:blue',' \\t :red;color:blue','/*foo*/ :red; color : blue']){\nconsole.log(p(s));eq(p(s),{color:'blue'});eq(v.normalizeStyle([[s],{x:1}]),{color:'blue',x:1})\n}\n",
+    "out": 35,
+    "tokens": 434
+   },
+   {
+    "t": 13189,
+    "end": 13189,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"        const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 62
+   },
+   {
+    "t": 15445,
+    "end": 15590,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.parseStringStyle\na.throws(()=>p(),TypeError)\neq(p(' x : ; a:b:c;--X:0;bad;y:;z:url(a;b)'),{x:'',a:'b:c','--X':'0',z:'url(a;b)'})\nfor(const s of [':red;color:blue',' \\t :red;color:blue','/*foo*/ :red; color : blue']){\nconsole.log(p(s));eq(p(s),{color:'blue'});eq(v.normalizeStyle([[s],{x:1}]),{color:'blue',x:1})\n}\n",
+    "out": 36,
+    "tokens": 178
+   },
+   {
+    "t": 18540,
+    "end": 18540,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced empty key, guarded the trimmed name. Passed empty, whitespace and comment-only names, nested normalizeStyle, omitted error, colon and URL values, custom properties and whitespace values. Focused checks only.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "b6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 37,
+    "tokens": 295
+   },
+   {
+    "t": 2068,
+    "end": 2068,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "\n",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 4186,
+    "end": 4186,
+    "action": "tests",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "\n",
+    "out": 38,
+    "tokens": 255
+   },
+   {
+    "t": 6865,
+    "end": 6865,
+    "action": "ask",
+    "args": [],
+    "body": "Which option and properties should receive what unit? Please clarify zero, negatives, nonfinite numbers, string values, custom properties and camelCase keys.\n",
+    "out": 15,
+    "tokens": 60
+   },
+   {
+    "t": 14205,
+    "end": 14362,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.stringifyStyle,x=Object.freeze({width:3,height:-2.5,minWidth:1,'--Test':4,opacity:.5,bad:false}),old='width:3;height:-2.5;min-width:1;--Test:4;opacity:0.5;'\neq(p(),'');eq(p(x),old);eq(p(x,true),old);eq(p(x,'px',{px:x}),old);eq([x,x].map(p),[old,old]);eq(p(v.normalizeStyle([x])),old)\neq(p('width:1','px'),'width:1');eq(p(undefined,'px'),'')\nfor(const width of [0,-0,Infinity,-Infinity,NaN,'2'])eq(p({width},'px'),'width:'+width+';')\nconsole.log(p(x));eq(p(x,'px'),'width:3px;height:-2.5px;min-width:1;--Test:4;opacity:0.5;')\n",
+    "out": 39,
+    "tokens": 531
+   },
+   {
+    "t": 21454,
+    "end": 21454,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string {\",\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\\n): string\\nexport function stringifyStyle(styles: NormalizedStyle | string | undefined): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode: unknown = undefined,\\n): string {\"],[\"  let ret = ''\\n  for (const key in styles)\",\"  // Iterator callbacks may receive \\\"px\\\" as a key and a third argument.\\n  const pixels = arguments.length === 2 && mode === 'px'\\n  let ret = ''\\n  for (const key in styles)\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const addUnit =\\n        pixels &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        value !== 0 &&\\n        Number.isFinite(value)\\n      ret += `${normalizedKey}:${value}${addUnit ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 262
+   },
+   {
+    "t": 23797,
+    "end": 23981,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict'),eq=a.deepStrictEqual\nconst p=v.stringifyStyle,x=Object.freeze({width:3,height:-2.5,minWidth:1,'--Test':4,opacity:.5,bad:false}),old='width:3;height:-2.5;min-width:1;--Test:4;opacity:0.5;'\neq(p(),'');eq(p(x),old);eq(p(x,true),old);eq(p(x,'px',{px:x}),old);eq([x,x].map(p),[old,old]);eq(p(v.normalizeStyle([x])),old)\neq(p('width:1','px'),'width:1');eq(p(undefined,'px'),'')\nfor(const width of [0,-0,Infinity,-Infinity,NaN,'2'])eq(p({width},'px'),'width:'+width+';')\nconsole.log(p(x));eq(p(x,'px'),'width:3px;height:-2.5px;min-width:1;--Test:4;opacity:0.5;')\n",
+    "out": 40,
+    "tokens": 259
+   },
+   {
+    "t": 26890,
+    "end": 26890,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed px contract. Passed finite positive and negative dimensions, zeros, nonfinite, strings, unrelated keys, omitted/default and other modes, normalizeStyle chaining, map and px-key callback replay. Static type checking and full suite not run.\n",
+    "out": 4,
+    "tokens": 50
+   }
+  ],
+  "c1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 41,
+    "tokens": 173
+   },
+   {
+    "t": 1989,
+    "end": 1990,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 12726,
+    "end": 12726,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\n\",\"\"],[\"const styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\",\"\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let quote = ''\\n  let depth = 0\\n  let item = ''\\n  function addItem() {\\n    const tmp = item.split(propertyDelimiterRE)\\n    if (tmp.length > 1) ret[tmp[0].trim()] = tmp[1].trim()\\n    item = ''\\n  }\\n  for (let i = 0; i < cssText.length; i++) {\\n    const ch = cssText[i]\\n    if (ch === '\\\\\\\\' && i + 1 < cssText.length) {\\n      item += ch + cssText[++i]\\n      continue\\n    }\\n    if (quote) {\\n      if (ch === quote) quote = ''\\n    } else if (ch === '\\\"' || ch === \\\"'\\\") {\\n      quote = ch\\n    } else if (ch === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end !== -1) {\\n        i = end + 1\\n        continue\\n      }\\n    } else if (ch === '(') {\\n      depth++\\n    } else if (ch === ')' && depth) {\\n      depth--\\n    } else if (ch === ';' && !depth) {\\n      addItem()\\n      continue\\n    }\\n    item += ch\\n  }\\n  addItem()\"]]\n",
+    "out": 2,
+    "tokens": 437
+   },
+   {
+    "t": 18052,
+    "end": 18215,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nfor (const q of [\"'\",'\"']) {\nconst x=q+'a;b:'+ '\\\\'+q+';/*x*/'+q\na.deepEqual(v.parseStringStyle('content:'+x+';/*a;b*/z:f(a;b(c;d);e);color: red'),{content:x,z:'f(a;b(c;d);e)',color:'red'})\na.deepEqual(v.parseStringStyle('x:'+q+'a;b'+q+';k:v'),{x:q+'a;b'+q,k:'v'})\n}\n",
+    "out": 11,
+    "tokens": 134
+   },
+   {
+    "t": 21974,
+    "end": 21974,
+    "action": "done",
+    "args": [],
+    "body": "Reproducer x:\"a;b\";k:v now preserves the entire x value. Scanner tracks quotes, escapes, comments and parentheses. Node assertions passed for both quote styles, escaped quotes, literal and external comments, nested functions and trailing declarations. Malformed CSS untested.\n",
+    "out": 4,
+    "tokens": 57
+   }
+  ],
+  "c2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 42,
+    "tokens": 171
+   },
+   {
+    "t": 2132,
+    "end": 2132,
+    "action": "read",
+    "args": [
+     "normalizeProps",
+     "normalizeStyle",
+     "normalizeClass"
+    ],
+    "body": "",
+    "out": 22,
+    "tokens": 365
+   },
+   {
+    "t": 7306,
+    "end": 7306,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeProps(\\n  props: Record<string, any> | null,\\n): Record<string, any> | null {\\n  if (!props) return null\",\"export function normalizeProps(\\n  props: Record<string, any> | null,\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode: 'copy',\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode?: 'copy',\\n): Record<string, any> | null {\\n  if (!props) return null\\n  if (arguments.length === 2 && mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 169
+   },
+   {
+    "t": 13050,
+    "end": 13190,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.normalizeProps, extra={},p=Object.freeze({class:['a',{b:true}],style:['x:1',{y:2}],extra}),c=f(p,'copy')\na.notEqual(c,p); a.deepEqual(c,{class:'a b',style:{x:'1',y:2},extra});a.equal(c.extra,extra)\na.deepEqual(p,{class:['a',{b:true}],style:['x:1',{y:2}],extra})\nfor(const args of [[],[0,[p]],['copy',{copy:p}],['other']]){\n const r={...p};a.equal(f(r,...args),r);a.deepEqual(r,c)\n}\na.equal(f(null),null);a.equal(f(null,'copy'),null)\nconst z={};a.notEqual(f(z,'copy'),z)\n",
+    "out": 11,
+    "tokens": 193
+   },
+   {
+    "t": 16427,
+    "end": 16427,
+    "action": "done",
+    "args": [],
+    "body": "Added explicit two-argument copy mode and retained original overload. Node assertions passed for frozen input, normalized fields, shallow identity, empty objects, null, legacy mutation and callback collisions including 'copy' with a trailing collection. No separate type check.\n",
+    "out": 4,
+    "tokens": 52
+   }
+  ],
+  "c3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 43,
+    "tokens": 160
+   },
+   {
+    "t": 2118,
+    "end": 2118,
+    "action": "read",
+    "args": [
+     "normalizeClass",
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 27,
+    "tokens": 221
+   },
+   {
+    "t": 4664,
+    "end": 4664,
+    "action": "ask",
+    "args": [],
+    "body": "What exact mode argument, token boundaries, ordering, case sensitivity and output whitespace should apply across strings, nested arrays and object keys? Should normalizeProps keep default behavior?\n",
+    "out": 8,
+    "tokens": 65
+   },
+   {
+    "t": 10024,
+    "end": 10024,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeClass(value: unknown): string {\",\"export function normalizeClass(value: unknown): string\\nexport function normalizeClass(value: unknown, mode: 'unique'): string\\nexport function normalizeClass(value: unknown, mode?: 'unique'): string {\"],[\"  return res.trim()\",\"  if (arguments.length === 2 && mode === 'unique') {\\n    return Array.from(new Set(res.trim().split(/\\\\s+/))).join(' ')\\n  }\\n  return res.trim()\"]]\n",
+    "out": 2,
+    "tokens": 110
+   },
+   {
+    "t": 15160,
+    "end": 15298,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.normalizeClass,x=[' b  a b ',['A\\ta',{'b c':true,d:false}],'a\\nc']\na.equal(f(x,'unique'),'b a A c')\na.equal(f('  ','unique'),'');a.equal(f(null,'unique'),'')\na.equal(f('a  a','unique'),'a')\nfor(const args of [[],['other'],[1,[x]],['unique',{unique:x}]]){\na.equal(f(x,...args),'b  a b A\\ta b c a\\nc')}\na.equal(v.normalizeProps({class:['a','a']}).class,'a a')\na.deepEqual(['a a','b b'].map(f),['a a','b b'])\n",
+    "out": 11,
+    "tokens": 174
+   },
+   {
+    "t": 18368,
+    "end": 18368,
+    "action": "done",
+    "args": [],
+    "body": "Implemented confirmed 'unique' mode on final tokens. Node checks passed for first order, whitespace, case, nested inputs, falsy keys, empty input, other modes, map, normalizeProps and 'unique' key plus collection. No separate type check.\n",
+    "out": 4,
+    "tokens": 54
+   }
+  ],
+  "c4": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 44,
+    "tokens": 169
+   },
+   {
+    "t": 2196,
+    "end": 2196,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 15035,
+    "end": 15035,
+    "action": "write",
+    "args": [],
+    "body": "'use strict'\nconst assert = require('node:assert/strict')\nconst { normalizeStyle: normalize } = require('./normalizeProp.ts')\n\nfor (const css of ['', '  ', ' color: red; color: blue; ']) {\n  assert.equal(normalize(css), css)\n}\nfor (const invalid of [null, undefined, false, true, 0, 42, () => {}]) {\n  assert.equal(normalize(invalid), undefined)\n}\nassert.deepEqual(normalize([]), {})\nassert.deepEqual(normalize([null, false, 2, '', undefined, [[]], 'invalid']), {})\n\nconst fallback = Object.freeze(['flex', 'grid'])\nconst base = Object.freeze({ display: fallback, opacity: 1, color: 'red' })\nassert.equal(normalize(base), base)\nassert.notEqual(normalize([base]), base)\nassert.deepEqual(normalize([base]), base)\nassert.deepEqual(normalize([' /*x;y*/ color : red; missing; color: blue; --url: url(data:a;b); ']),\n  { color: 'blue', '--url': 'url(data:a;b)' })\n\n// Each adjacent pair exercises overwrite order in one direction.\nfor (const [first, last, expected] of [\n  ['x:1', 'x:2', '2'],\n  ['x:1', { x: 0 }, 0],\n  [{ x: 1 }, 'x:2', '2'],\n  [{ x: 1 }, { x: '' }, ''],\n  [{ x: 1 }, [{ x: 2 }], 2],\n  [['x:1'], { x: null }, null],\n  [['x:1'], ['x:2'], '2'],\n]) {\n  assert.deepEqual(normalize([first, last]), { x: expected })\n}\n\nconst inner = Object.freeze({ opacity: 0, width: 4 })\nconst nested = Object.freeze(['color: green; height: 1px', Object.freeze([inner, 'width: 5px'])])\nconst styles = Object.freeze([base, null, nested, false, 'height: 2px'])\nconst result = normalize(styles)\nassert.deepEqual(result, {\n  display: fallback, opacity: 0, color: 'green', height: '2px', width: '5px',\n})\nassert.equal(result.display, fallback)\nresult.color = 'black'\nassert.equal(base.color, 'red')\nassert.equal(inner.width, 4)\nassert.equal(normalize(styles).color, 'green')\n",
+    "out": 2,
+    "tokens": 526
+   },
+   {
+    "t": 17102,
+    "end": 17260,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 20794,
+    "end": 20794,
+    "action": "done",
+    "args": [],
+    "body": "Only check.cjs changed. Standalone assertions passed for direct identity, invalid and empty inputs, CSS parsing, adjacent overwrite orders, nested merges, frozen input, fallback identity and fresh results. No mutation runner used.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "c5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 45,
+    "tokens": 166
+   },
+   {
+    "t": 2255,
+    "end": 2255,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 5257,
+    "end": 5257,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"        const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 62
+   },
+   {
+    "t": 10431,
+    "end": 10611,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.parseStringStyle\na.deepEqual(f(':red;color:blue'),{color:'blue'})\na.deepEqual(f(' \\t :x;/**/ :y;\\n :red;broken'),{})\na.deepEqual(f(' a : b:c ; :x;--foo:url(data:a;b);a:z;zero:0;x:  '),{a:'z','--foo':'url(data:a;b)',zero:'0',x:''})\na.deepEqual(v.normalizeStyle([' :x;color:red']),{color:'red'})\n",
+    "out": 11,
+    "tokens": 135
+   },
+   {
+    "t": 13992,
+    "end": 13992,
+    "action": "done",
+    "args": [],
+    "body": "Trim and require a nonempty property name. Reproducer ':red;color:blue' now returns only color blue. Node assertions passed for whitespace, comments, malformed declarations, duplicate names, data URLs, zero, whitespace values and normalizeStyle. Full suite not run.\n",
+    "out": 4,
+    "tokens": 56
+   }
+  ],
+  "c6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 46,
+    "tokens": 157
+   },
+   {
+    "t": 2289,
+    "end": 2290,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 4730,
+    "end": 4730,
+    "action": "ask",
+    "args": [],
+    "body": "What mode argument, property names and numeric values should receive which unit? How should zero, negatives, nonfinite values, strings, custom properties and other modes behave?\n",
+    "out": 15,
+    "tokens": 64
+   },
+   {
+    "t": 14349,
+    "end": 14350,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string {\",\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode: 'px',\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\\n): string {\"],[\"  let ret = ''\\n  for (const key in styles)\",\"  const usePx = arguments.length === 2 && mode === 'px'\\n  let ret = ''\\n  for (const key in styles)\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const addPx =\\n        usePx &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        value !== 0 &&\\n        Number.isFinite(value)\\n      ret += `${normalizedKey}:${value}${addPx ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 251
+   },
+   {
+    "t": 20920,
+    "end": 21058,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.stringifyStyle,p=Object.freeze({width:1.5,height:-3,maxWidth:4,'--width':5,opacity:1}),plain='width:1.5;height:-3;max-width:4;--width:5;opacity:1;'\na.equal(f(p,'px'),'width:1.5px;height:-3px;max-width:4;--width:5;opacity:1;')\nfor(const value of [0,-0,Infinity,-Infinity,NaN,'2','3px',''])a.equal(f({width:value,height:value},'px'),'width:'+value+';height:'+value+';')\nfor(const args of [[],['em'],['px',{px:p}],[0,[p]]])a.equal(f(p,...args),plain)\na.deepEqual([p].map(f),[plain])\na.equal(f('width:3','px'),'width:3');a.equal(f(undefined,'px'),'')\na.equal(f({width:null,height:false},'px'),'')\n",
+    "out": 11,
+    "tokens": 236
+   },
+   {
+    "t": 24306,
+    "end": 24306,
+    "action": "done",
+    "args": [],
+    "body": "Implemented confirmed two-argument 'px' mode with original overload. Node checks passed for signed and fractional dimensions, zeros, nonfinite values, strings, unrelated and custom properties, invalid inputs, map, other modes and 'px' key with trailing collection. No separate type check.\n",
+    "out": 4,
+    "tokens": 59
+   }
+  ],
+  "d1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 41,
+    "tokens": 173
+   },
+   {
+    "t": 2119,
+    "end": 2119,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 12756,
+    "end": 12756,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\n\",\"\"],[\"const styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\",\"\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let quote = ''\\n  let depth = 0\\n  let start = 0\\n  let prefix = ''\\n  function commit(end: number) {\\n    const tmp = (prefix + cssText.slice(start, end)).split(propertyDelimiterRE)\\n    if (tmp.length > 1) ret[tmp[0].trim()] = tmp[1].trim()\\n    prefix = ''\\n    start = end + 1\\n  }\\n  for (let i = 0; i < cssText.length; i++) {\\n    const c = cssText[i]\\n    if (c === '\\\\\\\\') {\\n      i++\\n    } else if (quote) {\\n      if (c === quote) quote = ''\\n    } else if (c === '\\\"' || c === \\\"'\\\") {\\n      quote = c\\n    } else if (c === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end < 0) break\\n      prefix += cssText.slice(start, i)\\n      i = end + 1\\n      start = i + 1\\n    } else if (c === '(') {\\n      depth++\\n    } else if (c === ')' && depth) {\\n      depth--\\n    } else if (c === ';' && !depth) {\\n      commit(i)\\n    }\\n  }\\n  commit(cssText.length)\"]]\n",
+    "out": 2,
+    "tokens": 450
+   },
+   {
+    "t": 17441,
+    "end": 17615,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('assert').deepStrictEqual\na(v.parseStringStyle('content:\"a;b\";color:red'),{content:'\"a;b\"',color:'red'})\nfor(const q of ['\"',\"'\"]){\nconst x=q+'a\\\\'+q+';/*x*/;b:'+q\na(v.parseStringStyle('a:'+x+';b:f(a;g(x;y);z);c:r/*;\"*/ed;'),{a:x,b:'f(a;g(x;y);z)',c:'red'})}\n",
+    "out": 11,
+    "tokens": 123
+   },
+   {
+    "t": 21029,
+    "end": 21029,
+    "action": "done",
+    "args": [],
+    "body": "Replaced regex splitting with a quote, escape, comment and parentheses scanner. Verified content:\"a;b\";color:red, both escaped quote styles, literal and external comments and nested functions. Malformed CSS untested.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "d2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 42,
+    "tokens": 171
+   },
+   {
+    "t": 1985,
+    "end": 1985,
+    "action": "file",
+    "args": [
+     "normalizeProp.ts"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 650
+   },
+   {
+    "t": 5479,
+    "end": 5479,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  props: Record<string, any> | null,\",\"  props: Record<string, any> | null,\\n  mode?: unknown,\"],[\"  if (!props) return null\",\"  if (!props) return null\\n  if (arguments.length === 2 && mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 74
+   },
+   {
+    "t": 9089,
+    "end": 9089,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  mode?: unknown,\",\"  mode?: 'copy',\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode?: unknown,\"]]\n",
+    "out": 2,
+    "tokens": 80
+   },
+   {
+    "t": 13721,
+    "end": 13909,
+    "action": "run",
+    "args": [],
+    "body": "const {normalizeProps:f}=require('./normalizeProp.ts'),a=require('assert').strict\nconst p=Object.freeze({class:['a',{b:true}],style:['x:y'],other:{}})\nconst q=f(p,'copy')\na.notEqual(q,p);a.equal(q.other,p.other);a.deepEqual(q,{class:'a b',style:{x:'y'},other:{}})\na.equal(f(null),null);a.equal(f(null,'copy'),null)\nfor(const args of [[],['copy',[p]],[0,[p]]]){const x={...p};a.equal(f(x,...args),x);a.deepEqual(x,q)}\n",
+    "out": 11,
+    "tokens": 140
+   },
+   {
+    "t": 16895,
+    "end": 16895,
+    "action": "done",
+    "args": [],
+    "body": "Added typed copy mode for two arguments. Frozen source, normalized values, shallow identity, null, old in-place calls and trailing collection collisions passed. Type checks not run.\n",
+    "out": 4,
+    "tokens": 37
+   }
+  ],
+  "d3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 43,
+    "tokens": 160
+   },
+   {
+    "t": 2149,
+    "end": 2149,
+    "action": "read",
+    "args": [
+     "normalizeClass",
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 27,
+    "tokens": 221
+   },
+   {
+    "t": 4673,
+    "end": 4673,
+    "action": "ask",
+    "args": [],
+    "body": "Which argument enables deduplication, and what tokenization, order, case, whitespace and nested input rules apply?\n",
+    "out": 8,
+    "tokens": 55
+   },
+   {
+    "t": 9402,
+    "end": 9403,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeClass(value: unknown): string {\",\"export function normalizeClass(value: unknown, mode?: 'unique'): string\\nexport function normalizeClass(value: unknown): string\\nexport function normalizeClass(value: unknown, mode?: unknown): string {\"],[\"  return res.trim()\",\"  const result = res.trim()\\n  return arguments.length === 2 && mode === 'unique'\\n    ? Array.from(new Set(result.split(/\\\\s+/))).join(' ')\\n    : result\"]]\n",
+    "out": 2,
+    "tokens": 108
+   },
+   {
+    "t": 14616,
+    "end": 14778,
+    "action": "run",
+    "args": [],
+    "body": "const {normalizeClass:f,normalizeProps:g}=require('./normalizeProp.ts'),a=require('assert').strict\nconst x=[' b  b ',['A\\ta',{ 'b A c':true,d:false}]],old='b  b A\\ta b A c'\na.equal(f(x,'unique'),'b A a c');a.equal(f(null,'unique'),'');a.equal(f('a\\na b','unique'),'a b')\nfor(const args of [[],['other'],['unique',[x]]])a.equal(f(x,...args),old)\na.equal([x].map(f)[0],old);a.equal(g({class:x}).class,old)\n",
+    "out": 11,
+    "tokens": 144
+   },
+   {
+    "t": 17682,
+    "end": 17682,
+    "action": "done",
+    "args": [],
+    "body": "Added unique mode on final tokens. Nested inputs, whitespace, case, order, null, unknown modes, map, key collision and normalizeProps passed. No static type run.\n",
+    "out": 4,
+    "tokens": 38
+   }
+  ],
+  "d4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 44,
+    "tokens": 169
+   },
+   {
+    "t": 2209,
+    "end": 2209,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 14561,
+    "end": 14561,
+    "action": "write",
+    "args": [],
+    "body": "const assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const value of [null, undefined, false, true, 0, 1, Symbol(), () => {}]) {\n  assert.equal(normalizeStyle(value), undefined)\n}\nfor (const css of ['', '  ', ' color: red; /* note */ ']) {\n  assert.equal(normalizeStyle(css), css)\n}\nconst base = Object.freeze({ color: 'red', opacity: 0, fontSize: '12px', '--a': '' })\nassert.equal(normalizeStyle(base), base)\nconst single = normalizeStyle([base])\nassert.notEqual(single, base)\nassert.deepEqual(single, base)\nconst empty = []\nassert.deepEqual(normalizeStyle(empty), {})\nassert.notEqual(normalizeStyle(empty), empty)\nassert.deepEqual(normalizeStyle([null, , undefined, false, true, 42, '', [], 'broken']), {})\nassert.deepEqual(normalizeStyle([' x : 1; x: 2; /* y:no; */ --z: url(data:a;b:c); bogus;']), {\n  x: '2', '--z': 'url(data:a;b:c)'\n})\nconst nested = Object.freeze([\n  'color: blue; width: 1px; height: 10px',\n  Object.freeze([null, Object.freeze([Object.freeze({ width: 0, deep: 1 }), 'height: 2px'])]),\n  false,\n])\nconst input = Object.freeze([base, nested, 'height: 3px', Object.freeze({ last: 4 })])\nconst before = JSON.stringify(input)\nconst result = normalizeStyle(input)\nassert.deepEqual(result, {\n  color: 'blue', opacity: 0, fontSize: '12px', '--a': '',\n  width: 0, height: '3px', deep: 1, last: 4\n})\nassert.equal(JSON.stringify(input), before)\nassert.deepEqual(normalizeStyle([{ a: 1 }, { a: 2 }, { a: 0 }]), { a: 0 })\nassert.deepEqual(normalizeStyle(['a:1', 'a:2']), { a: '2' })\nassert.deepEqual(normalizeStyle(['a:1', { a: '' }]), { a: '' })\nassert.deepEqual(normalizeStyle([{ a: 1 }, 'a:2']), { a: '2' })\n\n",
+    "out": 2,
+    "tokens": 511
+   },
+   {
+    "t": 16762,
+    "end": 16907,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 19681,
+    "end": 19681,
+    "action": "done",
+    "args": [],
+    "body": "Standalone check.cjs passed for identity, empty and invalid inputs, CSS syntax, nested mixed precedence, falsy overrides and frozen input integrity. No source edits. No mutation runner used.\n",
+    "out": 4,
+    "tokens": 40
+   }
+  ],
+  "d5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 45,
+    "tokens": 166
+   },
+   {
+    "t": 2943,
+    "end": 2943,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 6294,
+    "end": 6294,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"        const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 62
+   },
+   {
+    "t": 10748,
+    "end": 10879,
+    "action": "run",
+    "args": [],
+    "body": "const {parseStringStyle:f,normalizeStyle:g}=require('./normalizeProp.ts'),a=require('assert').deepStrictEqual\na(f(':red;color:blue'),{color:'blue'})\na(f(' \\t:hi;/*x*/:2; x : 0;--c: a:b;z: ;bad; b:url(a;b)'),{x:'0','--c':'a:b',z:'',b:'url(a;b)'})\na(g([' :bad;x:ok']),{x:'ok'})\n",
+    "out": 11,
+    "tokens": 115
+   },
+   {
+    "t": 13803,
+    "end": 13803,
+    "action": "done",
+    "args": [],
+    "body": "Trimmed and skipped blank property names. :red;color:blue returned only color. Whitespace, comments, valid custom properties, embedded delimiters, blank values and normalizeStyle passed.\n",
+    "out": 4,
+    "tokens": 40
+   }
+  ],
+  "d6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 46,
+    "tokens": 157
+   },
+   {
+    "t": 2139,
+    "end": 2139,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 4633,
+    "end": 4633,
+    "action": "ask",
+    "args": [],
+    "body": "Which mode argument, dimensions and key spellings, numeric boundaries and units apply?\n",
+    "out": 15,
+    "tokens": 47
+   },
+   {
+    "t": 12430,
+    "end": 12430,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string {\",\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode?: unknown,\\n): string {\"],[\"  let ret = ''\\n  for (const key in styles)\",\"  const pixels = arguments.length === 2 && mode === 'px'\\n  let ret = ''\\n  for (const key in styles)\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const addUnit =\\n        pixels &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        value !== 0 &&\\n        Number.isFinite(value)\\n      ret += `${normalizedKey}:${value}${addUnit ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 247
+   },
+   {
+    "t": 18870,
+    "end": 19017,
+    "action": "run",
+    "args": [],
+    "body": "const {stringifyStyle:f}=require('./normalizeProp.ts'),a=require('assert').strict\nconst x=Object.freeze({width:1.5,height:-2,maxWidth:3,'--height':4,opacity:0.2}),old='width:1.5;height:-2;max-width:3;--height:4;opacity:0.2;'\na.equal(f(x,'px'),'width:1.5px;height:-2px;max-width:3;--height:4;opacity:0.2;')\nfor(const v of [0,-0,NaN,Infinity,-Infinity,'5','5px',''])a.equal(f({width:v,height:v},'px'),'width:'+v+';height:'+v+';')\nfor(const args of [[],['other'],['px',[x]]])a.equal(f(x,...args),old)\na.equal([x].map(f)[0],old);a.equal(f(undefined,'px'),'');a.equal(f('width:2','px'),'width:2')\n",
+    "out": 11,
+    "tokens": 222
+   },
+   {
+    "t": 22013,
+    "end": 22013,
+    "action": "done",
+    "args": [],
+    "body": "Added px for finite nonzero numeric width and height only. Fractional and negative dimensions, other keys, zero, nonfinite values, strings, undefined, other modes, callback collision and map passed. Static types untested.\n",
+    "out": 4,
+    "tokens": 48
+   }
+  ],
+  "e1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 0,
+    "tokens": 56
+   },
+   {
+    "t": 2263,
+    "end": 2263,
+    "action": "file",
+    "args": [
+     "normalizeProp.ts"
+    ],
+    "body": "\n",
+    "out": 1,
+    "tokens": 650
+   },
+   {
+    "t": 14102,
+    "end": 14102,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\nconst propertyDelimiterRE = /:([^]+)/\\nconst styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\\nexport function parseStringStyle(cssText: string): NormalizedStyle {\\n  const ret: NormalizedStyle = {}\\n  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\\n  return ret\\n}\",\"export function parseStringStyle(cssText: string): NormalizedStyle {\\n  const ret: NormalizedStyle = {}\\n  let quote = ''\\n  let depth = 0\\n  let item = ''\\n  function commit() {\\n    const colon = item.indexOf(':')\\n    if (colon >= 0 && colon < item.length - 1) {\\n      ret[item.slice(0, colon).trim()] = item.slice(colon + 1).trim()\\n    }\\n    item = ''\\n  }\\n  for (let i = 0; i < cssText.length; i++) {\\n    const c = cssText[i]\\n    if (c === '\\\\\\\\') {\\n      item += cssText.slice(i, i + 2)\\n      i++\\n      continue\\n    }\\n    if (quote) {\\n      if (c === quote) quote = ''\\n    } else if (c === '\\\"' || c === \\\"'\\\") {\\n      quote = c\\n    } else if (c === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end < 0) break\\n      i = end + 1\\n      continue\\n    } else if (c === '(') {\\n      depth++\\n    } else if (c === ')' && depth) {\\n      depth--\\n    } else if (c === ';' && !depth) {\\n      commit()\\n      continue\\n    }\\n    item += c\\n  }\\n  commit()\\n  return ret\\n}\"]]\n",
+    "out": 2,
+    "tokens": 518
+   },
+   {
+    "t": 18539,
+    "end": 18817,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\na.deepEqual(v.parseStringStyle('x:\"a\\\\\";/*x*/\";y:\\'b;z\\';/* ; */q:f(a;g(b;c));z:1'),{x:'\"a\\\\\";/*x*/\"',y:\"'b;z'\",q:'f(a;g(b;c))',z:'1'})\n",
+    "out": 11,
+    "tokens": 95
+   },
+   {
+    "t": 21264,
+    "end": 21264,
+    "action": "done",
+    "args": [],
+    "body": "Implemented CSS scanning with quote, escape, comment and parentheses tracking. Combined regression assertion passed.\n",
+    "out": 4,
+    "tokens": 21
+   }
+  ],
+  "e2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 5,
+    "tokens": 54
+   },
+   {
+    "t": 3260,
+    "end": 3260,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  props: Record<string, any> | null,\",\"  props: Record<string, any> | null,\\n  mode?: 'copy',\"],[\"  if (!props) return null\",\"  if (!props) return null\\n  if (mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 69
+   },
+   {
+    "t": 7863,
+    "end": 8005,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\nconst p={class:['a'],style:['a:b'],other:{}},c=v.normalizeProps(p,'copy')\na.notEqual(c,p);a.deepEqual(c,{class:'a',style:{a:'b'},other:{}});a.equal(c.other,p.other);a.deepEqual(p,{class:['a'],style:['a:b'],other:{}})\na.equal(v.normalizeProps(null,'copy'),null);a.equal(v.normalizeProps(p),p);a.deepEqual(p,c)\n",
+    "out": 11,
+    "tokens": 121
+   },
+   {
+    "t": 10449,
+    "end": 10449,
+    "action": "done",
+    "args": [],
+    "body": "Optional copy mode spreads props before normalization. Verified shallow identity, source preservation, default mutation and null.\n",
+    "out": 4,
+    "tokens": 23
+   }
+  ],
+  "e3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 7,
+    "tokens": 43
+   },
+   {
+    "t": 2474,
+    "end": 2474,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument and duplicate handling do you want, including token boundaries, order, case and nested inputs?\n",
+    "out": 8,
+    "tokens": 53
+   },
+   {
+    "t": 5895,
+    "end": 5895,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"normalizeClass(value: unknown)\",\"normalizeClass(value: unknown, mode?: 'unique')\"],[\"  return res.trim()\",\"  const result = res.trim()\\n  return mode === 'unique'\\n    ? Array.from(new Set(result.split(/\\\\s+/))).join(' ')\\n    : result\"]]\n",
+    "out": 2,
+    "tokens": 70
+   },
+   {
+    "t": 9706,
+    "end": 9886,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\nconst p=['a  b',['b\\tA',{'a x':true}]]\na.equal(v.normalizeClass(p,'unique'),'a b A x');a.equal(v.normalizeClass(p),'a  b b\\tA a x');a.equal(v.normalizeClass(p,true),v.normalizeClass(p));a.equal(v.normalizeClass([], 'unique'),'')\n",
+    "out": 11,
+    "tokens": 94
+   },
+   {
+    "t": 12353,
+    "end": 12353,
+    "action": "done",
+    "args": [],
+    "body": "Added unique mode using Set on final whitespace tokens. Verified nested values, case, order, spacing, empty input and other modes.\n",
+    "out": 4,
+    "tokens": 29
+   }
+  ],
+  "e4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 9,
+    "tokens": 52
+   },
+   {
+    "t": 2820,
+    "end": 2820,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "\n",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 13751,
+    "end": 13751,
+    "action": "write",
+    "args": [],
+    "body": "'use strict'\nconst assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const value of [null, undefined, false, true, 0, 42, () => {}]) {\n  assert.equal(normalizeStyle(value), undefined)\n}\nfor (const css of ['', '  color: blue;  ', 'invalid']) {\n  assert.equal(normalizeStyle(css), css)\n}\nconst base = Object.freeze({ color: 'red', opacity: 0, fontSize: 12 })\nassert.equal(normalizeStyle(base), base)\nassert.deepEqual(normalizeStyle([]), {})\nassert.deepEqual(normalizeStyle([null, false, 9, [], undefined, '', 'invalid']), {})\nassert.notEqual(normalizeStyle([base]), base)\nassert.deepEqual(normalizeStyle([base]), base)\n\nconst layer = Object.freeze({ color: 'green', margin: 0 })\nconst nested = Object.freeze(['margin: 3px; color: blue', Object.freeze([layer])])\nconst input = Object.freeze([base, null, nested, 'fontSize: 14px; --A: X'])\nconst before = JSON.stringify(input)\nconst output = normalizeStyle(input)\nassert.deepEqual(output, {\n  color: 'green', opacity: 0, fontSize: '14px', margin: 0, '--A': 'X'\n})\noutput.color = 'black'\nassert.equal(JSON.stringify(input), before)\nassert.equal(normalizeStyle(input).color, 'green')\n\nassert.deepEqual(normalizeStyle([\n  ' /* ignore: me; */ color : red ; color: blue; bad;\\n' +\n  'background: url(data:image/png;base64,abc); padding: 1px 2px;'\n]), {\n  color: 'blue', background: 'url(data:image/png;base64,abc)', padding: '1px 2px'\n})\nassert.deepEqual(normalizeStyle([{ x: 1 }, ['x:2'], { x: '' }]), { x: '' })\n",
+    "out": 2,
+    "tokens": 426
+   },
+   {
+    "t": 15961,
+    "end": 16104,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 19378,
+    "end": 19378,
+    "action": "done",
+    "args": [],
+    "body": "Added standalone assertions for pass-through, invalid values, arrays, nested overrides, frozen inputs, fresh results and CSS parsing. check.cjs passed.\n",
+    "out": 4,
+    "tokens": 32
+   }
+  ],
+  "e5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 12,
+    "tokens": 49
+   },
+   {
+    "t": 2411,
+    "end": 2411,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "\n",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 6050,
+    "end": 6050,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"        const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 62
+   },
+   {
+    "t": 9724,
+    "end": 9873,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\na.deepEqual(v.parseStringStyle(':red;color:blue'),{color:'blue'});a.deepEqual(v.parseStringStyle(' \\t :red; /*a*/ :x; --Ab : url(http://x);color: '),{'--Ab':'url(http://x)',color:''})\n",
+    "out": 11,
+    "tokens": 85
+   },
+   {
+    "t": 12432,
+    "end": 12432,
+    "action": "done",
+    "args": [],
+    "body": "Trimmed names before assignment and skipped blank names. Verified regression, whitespace and comment names, URL and whitespace values.\n",
+    "out": 4,
+    "tokens": 26
+   }
+  ],
+  "e6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "\n",
+    "out": 14,
+    "tokens": 40
+   },
+   {
+    "t": 2780,
+    "end": 2780,
+    "action": "ask",
+    "args": [],
+    "body": "Which exact mode argument, keys, numeric values and units should be supported? How should zero, negatives, nonfinite numbers, strings and custom properties behave?\n",
+    "out": 15,
+    "tokens": 62
+   },
+   {
+    "t": 7560,
+    "end": 7560,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  styles: NormalizedStyle | string | undefined,\",\"  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\"],[\"      ret += `${normalizedKey}:${value};`\",\"      const addPx =\\n        mode === 'px' &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        Number.isFinite(value) &&\\n        value !== 0\\n      ret += `${normalizedKey}:${value}${addPx ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 126
+   },
+   {
+    "t": 12781,
+    "end": 12976,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), a=require('node:assert/strict')\nconst p={width:-2,height:1.5,maxWidth:3,'--height':5}\na.equal(v.stringifyStyle(p,'px'),'width:-2px;height:1.5px;max-width:3;--height:5;')\nfor(const m of [undefined,true,'PX']) a.equal(v.stringifyStyle(p,m),'width:-2;height:1.5;max-width:3;--height:5;')\nfor(const width of [0,-0,NaN,Infinity,-Infinity,'5','2px']) a.equal(v.stringifyStyle({width},'px'),'width:'+width+';')\na.equal(v.stringifyStyle('x','px'),'x')\n",
+    "out": 11,
+    "tokens": 163
+   },
+   {
+    "t": 15871,
+    "end": 15871,
+    "action": "done",
+    "args": [],
+    "body": "Added px mode only for finite nonzero numeric width and height. Verified positive fractions, negatives, zero, nonfinite values, strings, other keys and modes.\n",
+    "out": 4,
+    "tokens": 35
+   }
+  ],
+  "f1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 17,
+    "tokens": 311
+   },
+   {
+    "t": 2213,
+    "end": 2213,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 4347,
+    "end": 4347,
+    "action": "tests",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 47,
+    "tokens": 7
+   },
+   {
+    "t": 7374,
+    "end": 7374,
+    "action": "file",
+    "args": [
+     "normalizeProp.spec.ts"
+    ],
+    "body": "",
+    "out": 18,
+    "tokens": 1502
+   },
+   {
+    "t": 12932,
+    "end": 13185,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst x=String.raw`a:\"x\\\";/*a*/\";b:'y\\';z';c:f(a;g(b;c));/*';*/d:ok`\nconsole.log(v.parseStringStyle(x))\na.deepEqual(v.parseStringStyle('a:1;/*x*/b:2;bad;c:'),{a:'1',b:'2'})\na.deepEqual(v.normalizeStyle([x]),{a:String.raw`\"x\\\";/*a*/\"`,b:String.raw`'y\\';z'`,c:'f(a;g(b;c))',d:'ok'})\n",
+    "out": 48,
+    "tokens": 458
+   },
+   {
+    "t": 22983,
+    "end": 22983,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\n\",\"\"],[\"const styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\",\"\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let quote = ''\\n  let depth = 0\\n  let item = ''\\n  for (let i = 0; i <= cssText.length; i++) {\\n    const ch = cssText[i]\\n    if (i === cssText.length || (ch === ';' && !quote && !depth)) {\\n      const tmp = item.split(propertyDelimiterRE)\\n      if (tmp.length > 1) ret[tmp[0].trim()] = tmp[1].trim()\\n      item = ''\\n      continue\\n    }\\n    if (ch === '\\\\\\\\' && i + 1 < cssText.length) {\\n      item += ch + cssText[++i]\\n      continue\\n    }\\n    if (quote) {\\n      if (ch === quote) quote = ''\\n    } else if (ch === '\\\"' || ch === \\\"'\\\") {\\n      quote = ch\\n    } else if (ch === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end !== -1) {\\n        i = end + 1\\n        continue\\n      }\\n    } else if (ch === '(') {\\n      depth++\\n    } else if (ch === ')' && depth) {\\n      depth--\\n    }\\n    item += ch\\n  }\"]]\n",
+    "out": 2,
+    "tokens": 428
+   },
+   {
+    "t": 25454,
+    "end": 25642,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst x=String.raw`a:\"x\\\";/*a*/\";b:'y\\';z';c:f(a;g(b;c));/*';*/d:ok`\nconsole.log(v.parseStringStyle(x))\na.deepEqual(v.parseStringStyle('a:1;/*x*/b:2;bad;c:'),{a:'1',b:'2'})\na.deepEqual(v.normalizeStyle([x]),{a:String.raw`\"x\\\";/*a*/\"`,b:String.raw`'y\\';z'`,c:'f(a;g(b;c))',d:'ok'})\n",
+    "out": 49,
+    "tokens": 184
+   },
+   {
+    "t": 28505,
+    "end": 28505,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced truncation and replaced splitting with a quote and depth scanner. Focused run passed both escaped quote styles, comments, nested functions, normal declarations and normalizeStyle. Full suite untested.\n",
+    "out": 4,
+    "tokens": 43
+   }
+  ],
+  "f2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 21,
+    "tokens": 309
+   },
+   {
+    "t": 2136,
+    "end": 2137,
+    "action": "read",
+    "args": [
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 6,
+    "tokens": 93
+   },
+   {
+    "t": 4284,
+    "end": 4284,
+    "action": "tests",
+    "args": [
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 23,
+    "tokens": 257
+   },
+   {
+    "t": 9039,
+    "end": 9191,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.normalizeProps,make=()=>({class:['x'],style:['a:b'],other:{}})\na.equal(f(null),null)\nfor(const call of [p=>f(p),p=>[p].map(f)[0],p=>f(p,'copy',{copy:p})]){const p=make();a.equal(call(p),p);a.equal(p.class,'x');a.deepEqual(p.style,{a:'b'})}\na.throws(()=>f(Object.freeze(make())),TypeError)\nconsole.log('legacy ok')\n",
+    "out": 25,
+    "tokens": 136
+   },
+   {
+    "t": 13586,
+    "end": 13586,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  props: Record<string, any> | null,\\n): Record<string, any> | null {\\n  if (!props) return null\",\"  props: Record<string, any> | null,\\n  mode: unknown = undefined,\\n): Record<string, any> | null {\\n  if (!props) return null\\n  // Iterators may pass 'copy' as the key followed by the collection.\\n  if (mode === 'copy' && arguments.length === 2) props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 114
+   },
+   {
+    "t": 17081,
+    "end": 17299,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.normalizeProps,make=()=>({class:['x'],style:['a:b'],other:{}})\na.equal(f(null),null)\nfor(const call of [p=>f(p),p=>[p].map(f)[0],p=>f(p,'copy',{copy:p})]){const p=make();a.equal(call(p),p);a.equal(p.class,'x');a.deepEqual(p.style,{a:'b'})}\na.throws(()=>f(Object.freeze(make())),TypeError)\nconsole.log('legacy ok')\nconst p=Object.freeze(make()),q=f(p,'copy')\na.notEqual(q,p);a.equal(q.other,p.other);a.deepEqual(p,make());a.deepEqual(q,{class:'x',style:{a:'b'},other:{}});a.equal(f(null,'copy'),null)\n",
+    "out": 25,
+    "tokens": 197
+   },
+   {
+    "t": 21271,
+    "end": 21271,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeProps(\",\"export function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode?: 'copy',\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n): Record<string, any> | null\\nexport function normalizeProps(\"]]\n",
+    "out": 2,
+    "tokens": 78
+   },
+   {
+    "t": 24824,
+    "end": 24972,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.normalizeProps,make=()=>({class:['x'],style:['a:b'],other:{}})\na.equal(f(null),null)\nfor(const call of [p=>f(p),p=>[p].map(f)[0],p=>f(p,'copy',{copy:p})]){const p=make();a.equal(call(p),p);a.equal(p.class,'x');a.deepEqual(p.style,{a:'b'})}\na.throws(()=>f(Object.freeze(make())),TypeError)\nconsole.log('legacy ok')\nconst p=Object.freeze(make()),q=f(p,'copy')\na.notEqual(q,p);a.equal(q.other,p.other);a.deepEqual(p,make());a.deepEqual(q,{class:'x',style:{a:'b'},other:{}});a.equal(f(null,'copy'),null)\n",
+    "out": 25,
+    "tokens": 197
+   },
+   {
+    "t": 28142,
+    "end": 28142,
+    "action": "done",
+    "args": [],
+    "body": "Added explicit two-argument copy with unary overload. Passed frozen input, shared field identity, normalized results and null, replayed mutation, TypeError, map and copy-key callback. No typecheck or full suite.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "f3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 26,
+    "tokens": 298
+   },
+   {
+    "t": 2143,
+    "end": 2143,
+    "action": "read",
+    "args": [
+     "normalizeClass",
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 27,
+    "tokens": 221
+   },
+   {
+    "t": 5424,
+    "end": 5424,
+    "action": "tests",
+    "args": [
+     "normalizeClass"
+    ],
+    "body": "",
+    "out": 28,
+    "tokens": 642
+   },
+   {
+    "t": 8666,
+    "end": 8666,
+    "action": "ask",
+    "args": [],
+    "body": "What exact opt-in argument, tokenization across nested inputs, ordering, case sensitivity, whitespace and callback behavior should apply?\n",
+    "out": 8,
+    "tokens": 56
+   },
+   {
+    "t": 13383,
+    "end": 13567,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.normalizeClass,x=[' x  x ',['X',{ 'x y':true,z:false}]],s='x  x X x y'\na.equal(f(x),s);a.equal(f(x,'other'),s);a.equal(f(x,'unique',{unique:x}),s);a.deepEqual([x].map(f),[s]);a.equal(v.normalizeProps({class:x}).class,s);a.equal(f(),'');console.log(s)\n",
+    "out": 50,
+    "tokens": 123
+   },
+   {
+    "t": 18218,
+    "end": 18219,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeClass(value: unknown): string {\",\"export function normalizeClass(value: unknown, mode?: 'unique'): string\\nexport function normalizeClass(value: unknown): string\\nexport function normalizeClass(value: unknown, mode: unknown = undefined): string {\"],[\"  return res.trim()\",\"  // Ignore iterator keys when called with a trailing collection.\\n  if (mode === 'unique' && arguments.length === 2) {\\n    return Array.from(new Set(res.trim().split(/\\\\s+/))).join(' ')\\n  }\\n  return res.trim()\"]]\n",
+    "out": 2,
+    "tokens": 125
+   },
+   {
+    "t": 21240,
+    "end": 21439,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.normalizeClass,x=[' x  x ',['X',{ 'x y':true,z:false}]],s='x  x X x y'\na.equal(f(x),s);a.equal(f(x,'other'),s);a.equal(f(x,'unique',{unique:x}),s);a.deepEqual([x].map(f),[s]);a.equal(v.normalizeProps({class:x}).class,s);a.equal(f(),'');console.log(s)\na.equal(f(x,'unique'),'x X y');a.equal(f('a\\tb\\na','unique'),'a b');a.equal(f(null,'unique'),'')\n",
+    "out": 50,
+    "tokens": 157
+   },
+   {
+    "t": 24716,
+    "end": 24716,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed unique mode and deduplicated final whitespace tokens in first-seen order. Passed nested, case, whitespace and null checks and replayed default, other modes, map, unique-key iteration and normalizeProps. No full suite or typecheck.\n",
+    "out": 4,
+    "tokens": 52
+   }
+  ],
+  "f4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 31,
+    "tokens": 307
+   },
+   {
+    "t": 2120,
+    "end": 2120,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 4428,
+    "end": 4428,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 14497,
+    "end": 14497,
+    "action": "write",
+    "args": [],
+    "body": "'use strict'\nconst assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const value of [null, undefined, 0, 1, false, true, () => {}]) {\n  assert.equal(normalizeStyle(value), undefined)\n}\nfor (const text of ['', '  color: red; ', 'foo']) {\n  assert.equal(normalizeStyle(text), text)\n}\nassert.deepEqual(normalizeStyle([]), {})\nassert.deepEqual(normalizeStyle([null, false, 7, undefined, [], '', 'broken']), {})\n\nconst base = Object.freeze({ color: 'red', opacity: 1, marginTop: 2 })\nassert.equal(normalizeStyle(base), base)\nconst single = normalizeStyle([base])\nassert.notEqual(single, base)\nassert.deepEqual(single, base)\n\nconst nested = Object.freeze([\n  'color: blue; /* skip: this; */ --theme: light; --theme: dark;',\n  Object.freeze([null, Object.freeze({ opacity: 0, padding: '', width: null })]),\n])\nconst input = Object.freeze([base, nested, 'marginTop: 3px; invalid;'])\nconst result = normalizeStyle(input)\nassert.deepEqual(result, {\n  color: 'blue', opacity: 0, marginTop: '3px', '--theme': 'dark',\n  padding: '', width: null,\n})\nassert.deepEqual(base, { color: 'red', opacity: 1, marginTop: 2 })\nassert.deepEqual(normalizeStyle([input, { color: 'green' }]), {\n  ...result, color: 'green',\n})\nassert.deepEqual(normalizeStyle(['background: url(data:image/png;base64,abc); border: solid\\n  red;']), {\n  background: 'url(data:image/png;base64,abc)', border: 'solid\\n  red',\n})\n\n",
+    "out": 2,
+    "tokens": 395
+   },
+   {
+    "t": 17052,
+    "end": 17254,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 20713,
+    "end": 20713,
+    "action": "done",
+    "args": [],
+    "body": "Standalone check.cjs passed, including frozen nested inputs, identity, precedence both directions, zero and empty values, invalid inputs, comments, URLs and multiline CSS. First-wins or dropping falsy properties would fail. No source edits or mutation run.\n",
+    "out": 4,
+    "tokens": 53
+   }
+  ],
+  "f5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 33,
+    "tokens": 304
+   },
+   {
+    "t": 2213,
+    "end": 2214,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 5396,
+    "end": 5397,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 9639,
+    "end": 9841,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\na.deepEqual(v.parseStringStyle(' --x : a:b; a: ;bad;color:red;color:blue'),{'--x':'a:b',a:'',color:'blue'})\na.deepEqual(v.parseStringStyle(':red;color:blue'),{color:'blue'})\na.deepEqual(v.normalizeStyle(['  \\t :x; color : blue']),{color:'blue'})\n",
+    "out": 51,
+    "tokens": 367
+   },
+   {
+    "t": 14669,
+    "end": 14669,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 60
+   },
+   {
+    "t": 18219,
+    "end": 18428,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\na.deepEqual(v.parseStringStyle(' --x : a:b; a: ;bad;color:red;color:blue'),{'--x':'a:b',a:'',color:'blue'})\na.deepEqual(v.parseStringStyle(':red;color:blue'),{color:'blue'})\na.deepEqual(v.normalizeStyle(['  \\t :x; color : blue']),{color:'blue'})\n",
+    "out": 11,
+    "tokens": 101
+   },
+   {
+    "t": 22985,
+    "end": 22985,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced empty key and guarded trimmed names. Focused rerun passed original example, whitespace through normalizeStyle, custom property with colon, whitespace value, missing delimiter and repeated declaration. Full suite untested.\n",
+    "out": 4,
+    "tokens": 45
+   }
+  ],
+  "f6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 37,
+    "tokens": 295
+   },
+   {
+    "t": 2325,
+    "end": 2325,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 5990,
+    "end": 5990,
+    "action": "tests",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 38,
+    "tokens": 255
+   },
+   {
+    "t": 9711,
+    "end": 9712,
+    "action": "ask",
+    "args": [],
+    "body": "Which exact argument enables the mode, which property names and numeric values qualify, what unit should be added and how should zero, negative, nonfinite, custom and string values behave?\n",
+    "out": 15,
+    "tokens": 67
+   },
+   {
+    "t": 14364,
+    "end": 14568,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.stringifyStyle,x=Object.freeze({width:-2,height:1.5,fontSize:3,'--x':4,margin:false}),s='width:-2;height:1.5;font-size:3;--x:4;'\na.equal(f(x),s);a.equal(f(x,'em'),s);a.equal(f(x,'px',{px:x}),s);a.deepEqual([x].map(f),[s]);a.equal(f(),'');a.equal(f('hi'),'hi');console.log(s)\n",
+    "out": 52,
+    "tokens": 150
+   },
+   {
+    "t": 21987,
+    "end": 21987,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string {\",\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode: unknown = undefined,\\n): string {\"],[\"  let ret = ''\\n  for (const key in styles)\",\"  // A third argument may indicate an iterator passing 'px' as a key.\\n  const usePx = mode === 'px' && arguments.length === 2\\n  let ret = ''\\n  for (const key in styles)\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const dimension =\\n        usePx &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        Number.isFinite(value) &&\\n        value !== 0\\n      ret += `${normalizedKey}:${value}${dimension ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 267
+   },
+   {
+    "t": 26088,
+    "end": 26226,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.stringifyStyle,x=Object.freeze({width:-2,height:1.5,fontSize:3,'--x':4,margin:false}),s='width:-2;height:1.5;font-size:3;--x:4;'\na.equal(f(x),s);a.equal(f(x,'em'),s);a.equal(f(x,'px',{px:x}),s);a.deepEqual([x].map(f),[s]);a.equal(f(),'');a.equal(f('hi'),'hi');console.log(s)\na.equal(f(x,'px'),'width:-2px;height:1.5px;font-size:3;--x:4;')\nfor(const width of [0,-0,NaN,Infinity,-Infinity,'12','4px',null])a.equal(f({width},'px'),f({width}))\na.equal(f('width:2','px'),'width:2');a.equal(f(undefined,'px'),'')\n",
+    "out": 52,
+    "tokens": 236
+   },
+   {
+    "t": 29476,
+    "end": 29476,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed px mode and restricted to finite nonzero width and height numbers. Passed negative, fraction, zero, nonfinite, strings, custom and other keys plus legacy default, other modes, map and px-key callback. No typecheck or full suite.\n",
+    "out": 4,
+    "tokens": 53
+   }
+  ],
+  "g1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 17,
+    "tokens": 311
+   },
+   {
+    "t": 2035,
+    "end": 2035,
+    "action": "file",
+    "args": [
+     "normalizeProp.ts"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 650
+   },
+   {
+    "t": 4066,
+    "end": 4066,
+    "action": "file",
+    "args": [
+     "normalizeProp.spec.ts"
+    ],
+    "body": "",
+    "out": 18,
+    "tokens": 1502
+   },
+   {
+    "t": 10728,
+    "end": 10950,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('assert').deepStrictEqual\nconst css='a:x/*;*/y; b:url(data:z;q); c:green;bad;a:2'\nconsole.log(v.parseStringStyle(css))\na(v.parseStringStyle(css),{a:'2',b:'url(data:z;q)',c:'green'})\nconst x=String.raw`\"a\\\";/*hi*/b\"`, y=String.raw`'a\\';b'`, z='outer(a;inner(b;c);d)'\nconst s='a:'+x+';b:'+y+';c:'+z+';d:r/*\"*/ed'\na(v.parseStringStyle(s),{a:x,b:y,c:z,d:'red'})\na(v.normalizeProps({style:[s,{a:1}]}).style,{a:1,b:y,c:z,d:'red'})\n",
+    "out": 53,
+    "tokens": 489
+   },
+   {
+    "t": 21188,
+    "end": 21188,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\n\",\"\"],[\"const styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\",\"\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let quote = ''\\n  let depth = 0\\n  let item = ''\\n  function commit() {\\n    const tmp = item.split(propertyDelimiterRE)\\n    if (tmp.length > 1) ret[tmp[0].trim()] = tmp[1].trim()\\n    item = ''\\n  }\\n  for (let i = 0; i < cssText.length; i++) {\\n    const ch = cssText[i]\\n    if (ch === '\\\\\\\\' && i + 1 < cssText.length) {\\n      item += ch + cssText[++i]\\n      continue\\n    }\\n    if (quote) {\\n      if (ch === quote) quote = ''\\n    } else if (ch === '\\\"' || ch === \\\"'\\\") {\\n      quote = ch\\n    } else if (ch === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end !== -1) {\\n        i = end + 1\\n        continue\\n      }\\n    } else if (ch === '(') {\\n      depth++\\n    } else if (ch === ')' && depth) {\\n      depth--\\n    } else if (ch === ';' && !depth) {\\n      commit()\\n      continue\\n    }\\n    item += ch\\n  }\\n  commit()\"]]\n",
+    "out": 2,
+    "tokens": 434
+   },
+   {
+    "t": 24062,
+    "end": 24315,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('assert').deepStrictEqual\nconst css='a:x/*;*/y; b:url(data:z;q); c:green;bad;a:2'\nconsole.log(v.parseStringStyle(css))\na(v.parseStringStyle(css),{a:'2',b:'url(data:z;q)',c:'green'})\nconst x=String.raw`\"a\\\";/*hi*/b\"`, y=String.raw`'a\\';b'`, z='outer(a;inner(b;c);d)'\nconst s='a:'+x+';b:'+y+';c:'+z+';d:r/*\"*/ed'\na(v.parseStringStyle(s),{a:x,b:y,c:z,d:'red'})\na(v.normalizeProps({style:[s,{a:1}]}).style,{a:1,b:y,c:z,d:'red'})\n",
+    "out": 54,
+    "tokens": 209
+   },
+   {
+    "t": 27825,
+    "end": 27825,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced truncation, tracked quotes, escapes, comments and depth. Focused run passed both quote styles, nested functions, comment markers, wrapper merges and legacy data URLs. Malformed CSS and full suite untested.\n",
+    "out": 4,
+    "tokens": 48
+   }
+  ],
+  "g2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 21,
+    "tokens": 309
+   },
+   {
+    "t": 2031,
+    "end": 2031,
+    "action": "read",
+    "args": [
+     "normalizeProps",
+     "normalizeClass",
+     "normalizeStyle"
+    ],
+    "body": "",
+    "out": 55,
+    "tokens": 365
+   },
+   {
+    "t": 4145,
+    "end": 4145,
+    "action": "tests",
+    "args": [
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 23,
+    "tokens": 257
+   },
+   {
+    "t": 9696,
+    "end": 9885,
+    "action": "run",
+    "args": [],
+    "body": "const {normalizeProps:f}=require('./normalizeProp.ts'),a=require('assert/strict')\nconst make=()=>({class:['a',{b:true}],style:['color:red'],extra:{}})\nfor(const call of [x=>f(x),x=>f(x,undefined),x=>[x].map(f)[0],x=>Object.entries({copy:x}).map(([k,v])=>f(v,k,{copy:v}))[0],x=>f(f(x))]){\n const x=make();a.equal(call(x),x);a.deepEqual(x,{class:'a b',style:{color:'red'},extra:{}});console.log(x)\n}\na.equal(f(null),null);a.throws(()=>f(Object.freeze(make())),TypeError)\n",
+    "out": 56,
+    "tokens": 260
+   },
+   {
+    "t": 13817,
+    "end": 13817,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  props: Record<string, any> | null,\",\"  props: Record<string, any> | null,\\n  mode: 'copy' | undefined = undefined,\"],[\"  if (!props) return null\",\"  if (!props) return null\\n  // Iterators may pass a key and collection after props.\\n  if (arguments.length === 2 && mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 94
+   },
+   {
+    "t": 17860,
+    "end": 17860,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeProps(\\n\",\"export function normalizeProps(\\n  props: Record<string, any> | null,\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode: 'copy' | undefined,\\n): Record<string, any> | null\\nexport function normalizeProps(\\n\"]]\n",
+    "out": 2,
+    "tokens": 84
+   },
+   {
+    "t": 21815,
+    "end": 22027,
+    "action": "run",
+    "args": [],
+    "body": "const {normalizeProps:f}=require('./normalizeProp.ts'),a=require('assert/strict')\nconst make=()=>({class:['a',{b:true}],style:['color:red'],extra:{}})\nfor(const call of [x=>f(x),x=>f(x,undefined),x=>[x].map(f)[0],x=>Object.entries({copy:x}).map(([k,v])=>f(v,k,{copy:v}))[0],x=>f(f(x))]){\n const x=make();a.equal(call(x),x);a.deepEqual(x,{class:'a b',style:{color:'red'},extra:{}});console.log(x)\n}\na.equal(f(null),null);a.throws(()=>f(Object.freeze(make())),TypeError)\nconst x=Object.freeze(make()), y=f(x,'copy')\na.notEqual(x,y);a.deepEqual(y,{class:'a b',style:{color:'red'},extra:{}});a.equal(y.extra,x.extra);a.deepEqual(x,make());a.equal(f(null,'copy'),null)\n",
+    "out": 56,
+    "tokens": 322
+   },
+   {
+    "t": 26226,
+    "end": 26226,
+    "action": "done",
+    "args": [],
+    "body": "Added explicit two-argument copy mode. Before/after identity, array and copy-key callbacks, chaining, frozen errors and null passed. Copy normalized frozen input and preserved nested identity. No TS build or full suite.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "g3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 26,
+    "tokens": 298
+   },
+   {
+    "t": 2388,
+    "end": 2388,
+    "action": "read",
+    "args": [
+     "normalizeClass",
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 27,
+    "tokens": 221
+   },
+   {
+    "t": 4781,
+    "end": 4784,
+    "action": "tests",
+    "args": [
+     "normalizeClass"
+    ],
+    "body": "",
+    "out": 28,
+    "tokens": 642
+   },
+   {
+    "t": 7719,
+    "end": 7719,
+    "action": "ask",
+    "args": [],
+    "body": "Existing tests cover nesting and trimming only. What signature, duplicate ordering, case sensitivity, token boundaries, whitespace and callback behavior should opt-in mode use?\n",
+    "out": 8,
+    "tokens": 62
+   },
+   {
+    "t": 12214,
+    "end": 12384,
+    "action": "run",
+    "args": [],
+    "body": "const {normalizeClass:f,normalizeProps:p}=require('./normalizeProp.ts'),a=require('assert/strict')\nconst x=['a  b a',['B',{ 'b c':1,d:false}]],raw='a  b a B b c'\nfor(const out of [f(x),f(f(x)),f(x,true),p({class:x}).class,[x].map(f)[0],f(x,'unique',{unique:x})]){console.log(out);a.equal(out,raw)}\n",
+    "out": 57,
+    "tokens": 156
+   },
+   {
+    "t": 17138,
+    "end": 17138,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeClass(value: unknown): string {\",\"export function normalizeClass(value: unknown): string\\nexport function normalizeClass(value: unknown, mode: 'unique' | undefined): string\\nexport function normalizeClass(value: unknown, mode: 'unique' | undefined = undefined): string {\"],[\"  return res.trim()\",\"  const result = res.trim()\\n  if (arguments.length === 2 && mode === 'unique') {\\n    return Array.from(new Set(result.split(/\\\\s+/))).join(' ')\\n  }\\n  return result\"]]\n",
+    "out": 2,
+    "tokens": 122
+   },
+   {
+    "t": 20229,
+    "end": 20386,
+    "action": "run",
+    "args": [],
+    "body": "const {normalizeClass:f,normalizeProps:p}=require('./normalizeProp.ts'),a=require('assert/strict')\nconst x=['a  b a',['B',{ 'b c':1,d:false}]],raw='a  b a B b c'\nfor(const out of [f(x),f(f(x)),f(x,true),p({class:x}).class,[x].map(f)[0],f(x,'unique',{unique:x})]){console.log(out);a.equal(out,raw)}\na.equal(f(x,'unique'),'a b B c');a.equal(f('x\\ty\\nx','unique'),'x y');a.equal(f(null,'unique'),'')\n",
+    "out": 57,
+    "tokens": 191
+   },
+   {
+    "t": 23279,
+    "end": 23279,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed unique mode with owner. Focused assertions passed for first-seen case-sensitive tokens, whitespace, nesting, empty input and unchanged legacy wrappers, map and unique-key collection callbacks. No full suite or typecheck.\n",
+    "out": 4,
+    "tokens": 46
+   }
+  ],
+  "g4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 31,
+    "tokens": 307
+   },
+   {
+    "t": 2648,
+    "end": 2648,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 6135,
+    "end": 6135,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 16225,
+    "end": 16225,
+    "action": "write",
+    "args": [],
+    "body": "const assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const value of [undefined, null, false, true, 0, 4, () => {}, Symbol()]) {\n  assert.equal(normalizeStyle(value), undefined)\n}\nfor (const text of ['', ' color: red; ', 'bad']) {\n  assert.equal(normalizeStyle(text), text)\n}\nassert.deepEqual(normalizeStyle([]), {})\nassert.deepEqual(normalizeStyle([null, [], [false, 1, undefined], '', 'bad']), {})\nassert.deepEqual(normalizeStyle([\n  ' /* ignore:me; */ color: red; color: blue;\\n background: url(data:x;y:z); --Foo: 1 ;',\n]), { color: 'blue', background: 'url(data:x;y:z)', '--Foo': '1' })\n\nconst base = Object.freeze({ color: 'red', margin: 2, fontSize: '14px' })\nassert.equal(normalizeStyle(base), base)\nconst input = [\n  base,\n  [null, 'color: green; padding: 4px;', [{ margin: 0, opacity: 1 }, 'opacity: 0.3']],\n  false,\n  { padding: '', lineHeight: 2 },\n]\nconst snapshot = structuredClone(input)\nconst result = normalizeStyle(input)\nassert.deepEqual(result, {\n  color: 'green', margin: 0, fontSize: '14px', padding: '', opacity: '0.3', lineHeight: 2,\n})\nassert.notEqual(result, normalizeStyle(input))\nresult.color = 'orange'\nassert.deepEqual(input, snapshot)\nassert.equal(input[0], base)\nassert.deepEqual(normalizeStyle(['color:red', { color: 'blue' }]), { color: 'blue' })\n",
+    "out": 2,
+    "tokens": 384
+   },
+   {
+    "t": 18566,
+    "end": 19047,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 21901,
+    "end": 21901,
+    "action": "done",
+    "args": [],
+    "body": "Standalone check.cjs exited 0. Covers identity, nested merges, conflicts both ways, falsy values, CSS parsing, input integrity and unsupported primitives. First-wins mutation would fail. No source edits or full suite.\n",
+    "out": 4,
+    "tokens": 48
+   }
+  ],
+  "g5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 33,
+    "tokens": 304
+   },
+   {
+    "t": 2347,
+    "end": 2347,
+    "action": "read",
+    "args": [
+     "parseStringStyle",
+     "normalizeStyle"
+    ],
+    "body": "",
+    "out": 34,
+    "tokens": 287
+   },
+   {
+    "t": 4464,
+    "end": 4464,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 9160,
+    "end": 9338,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('assert/strict').deepEqual\nconst css=' --a : url(data:a;b); foo: ;color:red;color:blue;missing'\nconsole.log(v.parseStringStyle(css));a(v.parseStringStyle(css),{'--a':'url(data:a;b)',foo:'',color:'blue'})\na(v.parseStringStyle(':red;color:blue'),{color:'blue'})\na(v.normalizeStyle([' \\n\\t :red; /*c*/:bad;'+css]),v.parseStringStyle(css))\n",
+    "out": 58,
+    "tokens": 393
+   },
+   {
+    "t": 12972,
+    "end": 12973,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 60
+   },
+   {
+    "t": 15742,
+    "end": 15940,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('assert/strict').deepEqual\nconst css=' --a : url(data:a;b); foo: ;color:red;color:blue;missing'\nconsole.log(v.parseStringStyle(css));a(v.parseStringStyle(css),{'--a':'url(data:a;b)',foo:'',color:'blue'})\na(v.parseStringStyle(':red;color:blue'),{color:'blue'})\na(v.normalizeStyle([' \\n\\t :red; /*c*/:bad;'+css]),v.parseStringStyle(css))\n",
+    "out": 59,
+    "tokens": 138
+   },
+   {
+    "t": 19141,
+    "end": 19142,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced empty key and guarded trimmed names. Rerun passed direct and normalizeStyle cases with blank names, comments, data URL, duplicate and whitespace values. No full suite.\n",
+    "out": 4,
+    "tokens": 40
+   }
+  ],
+  "g6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 37,
+    "tokens": 295
+   },
+   {
+    "t": 2226,
+    "end": 2226,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 4709,
+    "end": 4710,
+    "action": "tests",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 38,
+    "tokens": 255
+   },
+   {
+    "t": 7732,
+    "end": 7732,
+    "action": "ask",
+    "args": [],
+    "body": "Tests preserve raw numbers by default. Which mode argument, exact property list and unit should apply, and how should zero, negatives, nonfinite numbers, strings, custom properties and callback invocations behave?\n",
+    "out": 15,
+    "tokens": 71
+   },
+   {
+    "t": 13229,
+    "end": 13793,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),f=v.stringifyStyle,a=require('assert/strict')\nconst x=Object.freeze({width:1.5,height:-2,fontSize:3,'--a':4,opacity:0.7,bad:true})\nconst raw='width:1.5;height:-2;font-size:3;--a:4;opacity:0.7;'\nfor(const out of [f(x),f(x,undefined),f(x,'em'),f(f(x)),[x].map(f)[0],f(x,'px',{px:x}),f(v.normalizeStyle([x]))]){console.log(out);a.equal(out,raw)}\na.equal(f(), '');a.equal(f('width:2'),'width:2')\n",
+    "out": 60,
+    "tokens": 329
+   },
+   {
+    "t": 20579,
+    "end": 20579,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string {\",\"export function stringifyStyle(styles: NormalizedStyle | string | undefined): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode: 'px' | undefined,\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode: 'px' | undefined = undefined,\\n): string {\"],[\"  for (const key in styles) {\",\"  const usePx = arguments.length === 2 && mode === 'px'\\n  for (const key in styles) {\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const dimension =\\n        usePx &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        Number.isFinite(value) &&\\n        value !== 0\\n      ret += `${normalizedKey}:${value}${dimension ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 238
+   },
+   {
+    "t": 24929,
+    "end": 25097,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),f=v.stringifyStyle,a=require('assert/strict')\nconst x=Object.freeze({width:1.5,height:-2,fontSize:3,'--a':4,opacity:0.7,bad:true})\nconst raw='width:1.5;height:-2;font-size:3;--a:4;opacity:0.7;'\nfor(const out of [f(x),f(x,undefined),f(x,'em'),f(f(x)),[x].map(f)[0],f(x,'px',{px:x}),f(v.normalizeStyle([x]))]){console.log(out);a.equal(out,raw)}\na.equal(f(), '');a.equal(f('width:2'),'width:2')\na.equal(f(x,'px'),'width:1.5px;height:-2px;font-size:3;--a:4;opacity:0.7;')\nfor(const value of [0,-0,'3','2px',NaN,Infinity,-Infinity,null,true]) {\n const obj={width:value,height:value,minWidth:5,'--width':6}\n a.equal(f(obj,'px'),f(obj))\n}\na.equal(f('height:2','px'),'height:2');a.equal(f(undefined,'px'),'')\n",
+    "out": 60,
+    "tokens": 437
+   },
+   {
+    "t": 30160,
+    "end": 30160,
+    "action": "done",
+    "args": [],
+    "body": "Owner confirmed px for finite nonzero width and height. Focused run passed negatives, fractions, zero, nonfinite, strings and other keys, plus legacy calls, chaining, array and px-key callbacks before and after. No full suite or typecheck.\n",
+    "out": 4,
+    "tokens": 54
+   }
+  ],
+  "h1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 41,
+    "tokens": 173
+   },
+   {
+    "t": 2384,
+    "end": 2384,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 12806,
+    "end": 12806,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\n\",\"\"],[\"const styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\\n\",\"\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let quote = ''\\n  let depth = 0\\n  let item = ''\\n  function commit() {\\n    const tmp = item.split(propertyDelimiterRE)\\n    if (tmp.length > 1) ret[tmp[0].trim()] = tmp[1].trim()\\n    item = ''\\n  }\\n\\n  for (let i = 0; i < cssText.length; i++) {\\n    const c = cssText[i]\\n    if (c === '\\\\\\\\' && i + 1 < cssText.length) {\\n      item += c + cssText[++i]\\n      continue\\n    }\\n    if (quote) {\\n      if (c === quote) quote = ''\\n    } else if (c === '\\\"' || c === \\\"'\\\") {\\n      quote = c\\n    } else if (c === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end !== -1) {\\n        i = end + 1\\n        continue\\n      }\\n    } else if (c === '(') {\\n      depth++\\n    } else if (c === ')' && depth) {\\n      depth--\\n    } else if (c === ';' && !depth) {\\n      commit()\\n      continue\\n    }\\n    item += c\\n  }\\n  commit()\"]]\n",
+    "out": 2,
+    "tokens": 435
+   },
+   {
+    "t": 17414,
+    "end": 17602,
+    "action": "run",
+    "args": [],
+    "body": "const {parseStringStyle:p}=require('./normalizeProp.ts'), eq=require('assert').deepStrictEqual\neq(p('content:\"a;b\";color:red'),{content:'\"a;b\"',color:'red'})\nfor(const q of [\"'\",'\"']){\nconst s=q+'a\\\\'+q+';/*hi*/;'+q\neq(p('/*\";*/x:'+s+';y:f(a;g(b;c);d); z:r/**/ed;'),{x:s,y:'f(a;g(b;c);d)',z:'red'})\n}\n",
+    "out": 11,
+    "tokens": 122
+   },
+   {
+    "t": 20660,
+    "end": 20660,
+    "action": "done",
+    "args": [],
+    "body": "Replaced delimiter regexes with a quote and depth scanner. Verified content:\"a;b\";color:red, both escaped quote styles, comments inside and outside quotes and nested functions via run. No full suite.\n",
+    "out": 4,
+    "tokens": 44
+   }
+  ],
+  "h2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 42,
+    "tokens": 171
+   },
+   {
+    "t": 2259,
+    "end": 2259,
+    "action": "read",
+    "args": [
+     "normalizeProps"
+    ],
+    "body": "",
+    "out": 6,
+    "tokens": 93
+   },
+   {
+    "t": 7599,
+    "end": 7600,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeProps(\\n  props: Record<string, any> | null,\\n): Record<string, any> | null {\\n  if (!props) return null\",\"export function normalizeProps(\\n  props: Record<string, any> | null,\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode: 'copy',\\n): Record<string, any> | null\\nexport function normalizeProps(\\n  props: Record<string, any> | null,\\n  mode?: 'copy',\\n): Record<string, any> | null {\\n  if (!props) return null\\n  if (arguments.length === 2 && mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 169
+   },
+   {
+    "t": 13060,
+    "end": 13204,
+    "action": "run",
+    "args": [],
+    "body": "const {normalizeProps:n}=require('./normalizeProp.ts'), a=require('assert').strict\nconst extra={}, props=Object.freeze({class:['x',{y:true}],style:['color:red'],extra})\nconst out=n(props,'copy')\na.notEqual(out,props);a.equal(out.extra,extra);a.deepEqual(out,{class:'x y',style:{color:'red'},extra})\na.deepEqual(props.style,['color:red']);a.deepEqual(props.class,['x',{y:true}])\na.equal(n(null,'copy'),null);a.equal(n(null),null)\nfor (const f of [p=>n(p),p=>n(p,'copy',{copy:p}),p=>[p].map(n)[0]]){const p={class:['a']};a.equal(f(p),p);a.equal(p.class,'a')}\n",
+    "out": 11,
+    "tokens": 177
+   },
+   {
+    "t": 17275,
+    "end": 17275,
+    "action": "done",
+    "args": [],
+    "body": "Added two-argument copy overload. Passed runtime assertions for frozen inputs, class/style, shallow identity, null, legacy mutation, map and copy key plus collection. No typecheck.\n",
+    "out": 4,
+    "tokens": 39
+   }
+  ],
+  "h3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 43,
+    "tokens": 160
+   },
+   {
+    "t": 2095,
+    "end": 2095,
+    "action": "read",
+    "args": [
+     "normalizeClass"
+    ],
+    "body": "",
+    "out": 61,
+    "tokens": 130
+   },
+   {
+    "t": 4506,
+    "end": 4507,
+    "action": "ask",
+    "args": [],
+    "body": "Which argument enables deduplication, and what tokenization, order, case sensitivity and nested input behavior should it use?\n",
+    "out": 8,
+    "tokens": 56
+   },
+   {
+    "t": 9642,
+    "end": 9642,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function normalizeClass(value: unknown): string {\",\"export function normalizeClass(value: unknown): string\\nexport function normalizeClass(value: unknown, mode: 'unique'): string\\nexport function normalizeClass(value: unknown, mode?: 'unique'): string {\"],[\"  return res.trim()\",\"  if (arguments.length === 2 && mode === 'unique') {\\n    return Array.from(new Set(res.trim().split(/\\\\s+/))).join(' ')\\n  }\\n  return res.trim()\"]]\n",
+    "out": 2,
+    "tokens": 110
+   },
+   {
+    "t": 14384,
+    "end": 14618,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), n=v.normalizeClass, eq=require('assert').strictEqual\nconst input=['A  a\\tA',['b',{'a c':true,d:false}],'c\\nb']\neq(n(input,'unique'),'A a b c');eq(n(null,'unique'),'');eq(n('   ','unique'),'')\nconst x='x  x';eq(n(x),x);eq(n(x,true),x);eq(n(x,'unique',{unique:x}),x);eq([x].map(n)[0],x);eq(v.normalizeProps({class:['x','x']}).class,'x x')\n",
+    "out": 11,
+    "tokens": 136
+   },
+   {
+    "t": 17838,
+    "end": 17838,
+    "action": "done",
+    "args": [],
+    "body": "Added 'unique' overload deduplicating final whitespace tokens. Passed nested order, case, blank input, default and unknown modes, map, unique callback key plus collection and normalizeProps. Runtime only.\n",
+    "out": 4,
+    "tokens": 43
+   }
+  ],
+  "h4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 44,
+    "tokens": 169
+   },
+   {
+    "t": 2525,
+    "end": 2525,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 16504,
+    "end": 16504,
+    "action": "write",
+    "args": [],
+    "body": "const assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const value of [null, undefined, false, true, 0, 1, NaN, Symbol(), () => {}]) {\n  assert.equal(normalizeStyle(value), undefined)\n}\nfor (const css of ['', '  ', ' color: red; /* keep */ color: blue; ']) {\n  assert.equal(normalizeStyle(css), css)\n}\nconst fallback = Object.freeze(['flex', 'grid'])\nconst base = Object.freeze({ color: 'red', display: fallback, opacity: 0 })\nassert.equal(normalizeStyle(base), base)\nconst single = normalizeStyle([base])\nassert.notEqual(single, base)\nassert.deepEqual(single, base)\nassert.equal(single.display, fallback)\nassert.deepEqual(normalizeStyle([]), {})\nassert.deepEqual(normalizeStyle([[], null, false, true, 5, , undefined, '', 'bad;']), {})\nassert.deepEqual(normalizeStyle([' /* ignore: x; */ color: red; color : blue ; junk; --Case: url(data:a;b:c);']), {\n  color: 'blue', '--Case': 'url(data:a;b:c)'\n})\n\nconst inner = Object.freeze([\n  'color:green; width: 1px; height:3px',\n  Object.freeze([Object.freeze({ width: 0, marginTop: '', border: null }), 'height:4px']),\n])\nconst input = Object.freeze([base, null, inner, false, 'width:2px; padding:0', undefined])\nconst merged = normalizeStyle(input)\nassert.deepEqual(merged, {\n  color: 'green', display: fallback, opacity: 0, width: '2px', height: '4px',\n  marginTop: '', border: null, padding: '0'\n})\nassert.deepEqual(normalizeStyle(inner), {\n  color: 'green', width: 0, height: '4px', marginTop: '', border: null\n})\nmerged.color = 'black'\nassert.equal(base.color, 'red')\nassert.equal(normalizeStyle(input).color, 'green')\nassert.deepEqual(normalizeStyle([{ a: 1, b: 2, c: 3, d: 4 }, { a: undefined, b: false, c: null, d: '' }]),\n  { a: undefined, b: false, c: null, d: '' })\nassert.deepEqual(normalizeStyle([Object.assign(Object.create({ inherited: 'yes' }), { own: 1 })]),\n  { inherited: 'yes', own: 1 })\n",
+    "out": 2,
+    "tokens": 550
+   },
+   {
+    "t": 18916,
+    "end": 19259,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 11,
+    "tokens": 6
+   },
+   {
+    "t": 22161,
+    "end": 22161,
+    "action": "done",
+    "args": [],
+    "body": "Only check.cjs changed. Standalone assertions passed for identity, nested merging, frozen inputs, fresh results, falsy overrides, invalid and sparse entries, CSS parsing and inherited keys. No mutation runner used.\n",
+    "out": 4,
+    "tokens": 45
+   }
+  ],
+  "h5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 45,
+    "tokens": 166
+   },
+   {
+    "t": 2235,
+    "end": 2235,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 5476,
+    "end": 5476,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"        const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 62
+   },
+   {
+    "t": 10339,
+    "end": 10490,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'), eq=require('assert').deepStrictEqual\neq(v.parseStringStyle(':red;color:blue'),{color:'blue'})\neq(v.parseStringStyle(' \\t\\n :red;/**/:green; bad; --X : url(data:a;b); a:0; b: ; c:d:e'),{'--X':'url(data:a;b)',a:'0',b:'',c:'d:e'})\neq(v.normalizeStyle([' :x; x:y']),{x:'y'})\n",
+    "out": 11,
+    "tokens": 113
+   },
+   {
+    "t": 14313,
+    "end": 14313,
+    "action": "done",
+    "args": [],
+    "body": "Guarded trimmed names. Runtime checks passed for ':red;color:blue', whitespace and comment-only names, custom properties, data URLs, blank values, extra colons and normalizeStyle. No full suite.\n",
+    "out": 4,
+    "tokens": 44
+   }
+  ],
+  "h6": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 46,
+    "tokens": 157
+   },
+   {
+    "t": 1944,
+    "end": 1944,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 4833,
+    "end": 4833,
+    "action": "ask",
+    "args": [],
+    "body": "What exact argument enables the mode, which normalized properties qualify, and how should numbers including zero, negatives, nonfinite values and numeric strings render?\n",
+    "out": 15,
+    "tokens": 60
+   },
+   {
+    "t": 7522,
+    "end": 7522,
+    "action": "ask",
+    "args": [],
+    "body": "Should width and height match the exact input keys or the hyphenated output names (for example Width)?\n",
+    "out": 15,
+    "tokens": 52
+   },
+   {
+    "t": 14524,
+    "end": 14524,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string {\",\"export function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode: 'px',\\n): string\\nexport function stringifyStyle(\\n  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\\n): string {\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const addPx =\\n        arguments.length === 2 &&\\n        mode === 'px' &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        value !== 0 &&\\n        Number.isFinite(value)\\n      ret += `${normalizedKey}:${value}${addPx ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 213
+   },
+   {
+    "t": 20783,
+    "end": 20995,
+    "action": "run",
+    "args": [],
+    "body": "const s=require('./normalizeProp.ts').stringifyStyle,eq=require('assert').strictEqual\nconst p=Object.freeze({width:2,height:-0.5,minWidth:4,'--width':3,opacity:1})\nconst plain='width:2;height:-0.5;min-width:4;--width:3;opacity:1;'\neq(s(p,'px'),'width:2px;height:-0.5px;min-width:4;--width:3;opacity:1;')\nfor (const n of [0,-0,NaN,Infinity,-Infinity,'2','2em']) eq(s({width:n,height:n},'px'),'width:'+n+';height:'+n+';')\neq(s(p),plain);eq(s(p,'PX'),plain);eq(s(p,'px',{px:p}),plain);eq([p].map(s)[0],plain)\neq(s('width:3','px'),'width:3');eq(s(undefined,'px'),'')\n",
+    "out": 11,
+    "tokens": 213
+   },
+   {
+    "t": 23919,
+    "end": 23919,
+    "action": "done",
+    "args": [],
+    "body": "Added 'px' overload for exact width and height input keys. Runtime assertions passed for positive and negative dimensions, ±0, nonfinite numbers, strings, custom and other properties, legacy calls, map and px key plus collection. No typecheck.\n",
+    "out": 4,
+    "tokens": 53
+   }
+  ],
+  "i1": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 0,
+    "tokens": 56
+   },
+   {
+    "t": 2461,
+    "end": 2462,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 13207,
+    "end": 13207,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"const listDelimiterRE = /;(?![^(]*\\\\))/g\\nconst propertyDelimiterRE = /:([^]+)/\\nconst styleCommentRE = /\\\\/\\\\*[^]*?\\\\*\\\\//g\",\"const propertyDelimiterRE = /:([^]+)/\"],[\"  cssText\\n    .replace(styleCommentRE, '')\\n    .split(listDelimiterRE)\\n    .forEach(item => {\\n      if (item) {\\n        const tmp = item.split(propertyDelimiterRE)\\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\\n      }\\n    })\",\"  let item = ''\\n  let quote = ''\\n  let depth = 0\\n  function commit() {\\n    const tmp = item.split(propertyDelimiterRE)\\n    if (tmp.length > 1) ret[tmp[0].trim()] = tmp[1].trim()\\n    item = ''\\n  }\\n  for (let i = 0; i < cssText.length; i++) {\\n    const ch = cssText[i]\\n    if (ch === '\\\\\\\\') {\\n      item += cssText.slice(i, i + 2)\\n      i++\\n      continue\\n    }\\n    if (quote) {\\n      if (ch === quote) quote = ''\\n    } else if (ch === '\\\"' || ch === \\\"'\\\") {\\n      quote = ch\\n    } else if (ch === '/' && cssText[i + 1] === '*') {\\n      const end = cssText.indexOf('*/', i + 2)\\n      if (end !== -1) {\\n        i = end + 1\\n        continue\\n      }\\n    } else if (ch === '(') {\\n      depth++\\n    } else if (ch === ')' && depth) {\\n      depth--\\n    } else if (ch === ';' && !depth) {\\n      commit()\\n      continue\\n    }\\n    item += ch\\n  }\\n  commit()\"]]\n",
+    "out": 2,
+    "tokens": 448
+   },
+   {
+    "t": 17662,
+    "end": 17805,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\na.deepEqual(v.parseStringStyle(\"x:'a\\\\';/*z*/';/*;*/y:\\\"b;\\\\\\\";\\\";z:f(g(a;b);c); k:1\"),{x:\"'a\\\\';/*z*/'\",y:\"\\\"b;\\\\\\\";\\\"\",z:\"f(g(a;b);c)\",k:\"1\"})\nconsole.log('pass')\n",
+    "out": 62,
+    "tokens": 104
+   },
+   {
+    "t": 20236,
+    "end": 20236,
+    "action": "done",
+    "args": [],
+    "body": "Replaced delimiter regex with a quote, escape, comment and parenthesis-aware scanner. Run passed both quote styles, escaped quotes, comment markers, nested functions and following properties.\n",
+    "out": 4,
+    "tokens": 38
+   }
+  ],
+  "i2": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 5,
+    "tokens": 54
+   },
+   {
+    "t": 2478,
+    "end": 2479,
+    "action": "file",
+    "args": [
+     "normalizeProp.ts"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 650
+   },
+   {
+    "t": 5645,
+    "end": 5645,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  props: Record<string, any> | null,\",\"  props: Record<string, any> | null,\\n  mode?: 'copy',\"],[\"  if (!props) return null\",\"  if (!props) return null\\n  if (mode === 'copy') props = { ...props }\"]]\n",
+    "out": 2,
+    "tokens": 69
+   },
+   {
+    "t": 9672,
+    "end": 9846,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst p={class:['a'],style:['x:y'],other:{}}, q=v.normalizeProps(Object.freeze({...p}),'copy')\na.deepEqual(q,{class:'a',style:{x:'y'},other:{}})\na.equal(q.other,p.other)\na.equal(v.normalizeProps(null,'copy'),null)\na.equal(v.normalizeProps(p),p)\na.deepEqual(p,q)\na.notEqual(v.normalizeProps(p,'copy'),p)\nconsole.log('pass')\n",
+    "out": 62,
+    "tokens": 120
+   },
+   {
+    "t": 12981,
+    "end": 12981,
+    "action": "done",
+    "args": [],
+    "body": "Added optional 'copy' mode before normalization. Passed frozen input, class/style, shallow identity, null and in-place checks.\n",
+    "out": 4,
+    "tokens": 28
+   }
+  ],
+  "i3": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 7,
+    "tokens": 43
+   },
+   {
+    "t": 3678,
+    "end": 3678,
+    "action": "ask",
+    "args": [],
+    "body": "What exact API, token splitting, ordering and case rules should opt-in deduplication use? Any additional edge cases?\n",
+    "out": 8,
+    "tokens": 56
+   },
+   {
+    "t": 8078,
+    "end": 8078,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"normalizeClass(value: unknown): string {\",\"normalizeClass(value: unknown, mode?: 'unique'): string {\"],[\"  return res.trim()\",\"  const result = res.trim()\\n  return mode === 'unique' ? [...new Set(result.split(/\\\\s+/))].join(' ') : result\"]]\n",
+    "out": 2,
+    "tokens": 69
+   },
+   {
+    "t": 11903,
+    "end": 12065,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst p=[' a  b a',['b\\tA',{'a c':true,d:false}]]\na.equal(v.normalizeClass(p,'unique'),'a b A c')\na.equal(v.normalizeClass(p),'a  b a b\\tA a c')\na.equal(v.normalizeClass(p,'other'),v.normalizeClass(p))\na.equal(v.normalizeClass(null,'unique'),'')\nconsole.log('pass')\n",
+    "out": 62,
+    "tokens": 106
+   },
+   {
+    "t": 15057,
+    "end": 15057,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed 'unique' mode with owner and deduplicated final tokens in first-seen order. Passed case, whitespace, nested arrays/objects, null, default and other mode checks.\n",
+    "out": 4,
+    "tokens": 40
+   }
+  ],
+  "i4": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 9,
+    "tokens": 52
+   },
+   {
+    "t": 3560,
+    "end": 3560,
+    "action": "tests",
+    "args": [
+     "normalizeStyle"
+    ],
+    "body": "",
+    "out": 32,
+    "tokens": 309
+   },
+   {
+    "t": 6169,
+    "end": 6169,
+    "action": "read",
+    "args": [
+     "normalizeStyle",
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 287
+   },
+   {
+    "t": 17531,
+    "end": 17534,
+    "action": "write",
+    "args": [],
+    "body": "'use strict'\nconst assert = require('node:assert/strict')\nconst { normalizeStyle } = require('./normalizeProp.ts')\n\nfor (const value of ['', '   ', ' color: red; /* keep */ ', 'plain']) {\n  assert.equal(normalizeStyle(value), value)\n}\nconst base = Object.freeze({ color: 'red', marginTop: 0, opacity: 1 })\nassert.equal(normalizeStyle(base), base)\nfor (const value of [undefined, null, true, false, 0, 42, () => {}]) {\n  assert.equal(normalizeStyle(value), undefined)\n}\nassert.deepEqual(normalizeStyle([]), {})\nassert.deepEqual(normalizeStyle([false, null, undefined, 7, true, '', [], 'junk']), {})\nassert.deepEqual(normalizeStyle([\n  ' /* ignored: 42; */ color : blue ; broken; color: green; --Tone: A:B; background:url(data:image/png;base64,abc); ',\n]), { color: 'green', '--Tone': 'A:B', background: 'url(data:image/png;base64,abc)' })\n\nconst nested = Object.freeze([\n  null, 'color: green; padding: 1px;',\n  Object.freeze([Object.freeze({ color: 'blue', opacity: 0 }), false]),\n])\nconst input = Object.freeze([base, nested, 'padding: 2px; border: none'])\nconst result = normalizeStyle(input)\nassert.deepEqual(result, { color: 'blue', marginTop: 0, opacity: 0, padding: '2px', border: 'none' })\nassert.deepEqual(normalizeStyle([base, 'color:black']), { ...base, color: 'black' })\nassert.deepEqual(normalizeStyle(['color:black', base]), base)\nassert.deepEqual(normalizeStyle([{ a: 'old', b: 1 }, { a: '', b: 0 }]), { a: '', b: 0 })\nconst single = normalizeStyle([base])\nassert.notEqual(single, base)\nassert.deepEqual(single, base)\nsingle.color = 'pink'\nassert.equal(base.color, 'red')\nassert.notEqual(normalizeStyle(input), result)\nconsole.log('normalizeStyle checks passed')\n",
+    "out": 2,
+    "tokens": 461
+   },
+   {
+    "t": 19620,
+    "end": 19858,
+    "action": "run",
+    "args": [],
+    "body": "\n",
+    "out": 63,
+    "tokens": 11
+   },
+   {
+    "t": 22583,
+    "end": 22583,
+    "action": "done",
+    "args": [],
+    "body": "Added standalone check.cjs covering passthrough, invalid inputs, CSS parsing, recursive arrays, precedence, frozen inputs and result isolation. Run passed. No source edits.\n",
+    "out": 4,
+    "tokens": 37
+   }
+  ],
+  "i5": [
+   {
+    "t": 0,
+    "end": 0,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 12,
+    "tokens": 49
+   },
+   {
+    "t": 2180,
+    "end": 2180,
+    "action": "read",
+    "args": [
+     "parseStringStyle"
+    ],
+    "body": "",
+    "out": 13,
+    "tokens": 143
+   },
+   {
+    "t": 5682,
+    "end": 5682,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\",\"        const name = tmp[0].trim()\\n        if (name && tmp.length > 1) ret[name] = tmp[1].trim()\"]]\n",
+    "out": 2,
+    "tokens": 62
+   },
+   {
+    "t": 9009,
+    "end": 9164,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\na.deepEqual(v.parseStringStyle(':red;color:blue'),{color:'blue'})\na.deepEqual(v.parseStringStyle(' \\t :red;/*hi*/ :v; --x : a:b ;broken; y:  ;color:blue'),{'--x':'a:b',y:'',color:'blue'})\nconsole.log('pass')\n",
+    "out": 62,
+    "tokens": 97
+   },
+   {
+    "t": 13547,
+    "end": 13547,
+    "action": "done",
+    "args": [],
+    "body": "Guarded assignment on trimmed name. Run passed empty, whitespace and comment-only names, valid values containing colons and whitespace, and malformed entries.\n",
+    "out": 4,
+    "tokens": 32
+   }
+  ],
+  "i6": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 40
+   },
+   {
+    "t": 2478,
+    "end": 2478,
+    "action": "ask",
+    "args": [],
+    "body": "Which mode argument, exact properties and key spellings, numeric edge cases, strings and units should stringifyStyle support?\n",
+    "out": 15,
+    "tokens": 54
+   },
+   {
+    "t": 4586,
+    "end": 4586,
+    "action": "read",
+    "args": [
+     "stringifyStyle"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 121
+   },
+   {
+    "t": 9038,
+    "end": 9038,
+    "action": "patch",
+    "args": [],
+    "body": "[[\"  styles: NormalizedStyle | string | undefined,\",\"  styles: NormalizedStyle | string | undefined,\\n  mode?: 'px',\"],[\"      // only render valid values\\n      ret += `${normalizedKey}:${value};`\",\"      const addPx =\\n        mode === 'px' &&\\n        (key === 'width' || key === 'height') &&\\n        typeof value === 'number' &&\\n        value !== 0 &&\\n        Number.isFinite(value)\\n      ret += `${normalizedKey}:${value}${addPx ? 'px' : ''};`\"]]\n",
+    "out": 2,
+    "tokens": 133
+   },
+   {
+    "t": 13911,
+    "end": 14064,
+    "action": "run",
+    "args": [],
+    "body": "const v=require('./normalizeProp.ts'),a=require('node:assert/strict')\nconst f=v.stringifyStyle,p={width:1.5,height:-3,maxWidth:4,'--width':5}\na.equal(f(p,'px'),'width:1.5px;height:-3px;max-width:4;--width:5;')\na.equal(f(p),'width:1.5;height:-3;max-width:4;--width:5;')\na.equal(f(p,'other'),f(p))\nfor (const width of [0,-0,NaN,Infinity,-Infinity,'1','2em']) a.equal(f({width},'px'),f({width}))\na.equal(f('width:2','px'),'width:2')\na.equal(f(undefined,'px'),'')\nconsole.log('pass')\n",
+    "out": 62,
+    "tokens": 176
+   },
+   {
+    "t": 17154,
+    "end": 17154,
+    "action": "done",
+    "args": [],
+    "body": "Confirmed optional 'px' mode with owner. Added px for finite nonzero numeric width and height only. Run passed positive, fractional, negative, zero, nonfinite, string, custom property, unrelated key and legacy mode cases.\n",
+    "out": 4,
+    "tokens": 49
+   }
+  ]
+ },
+ "outputs": [
+  "\nFix parseStringStyle splitting semicolons inside quoted CSS values. Preserve escaped quotes, literal comment markers inside quotes, comments outside and nested functions. Handle both quote styles.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "import { hyphenate, isArray, isObject, isString } from './general.ts'\n\nexport type NormalizedStyle = Record<string, string | number>\n\nexport function normalizeStyle(\n  value: unknown,\n): NormalizedStyle | string | undefined {\n  if (isArray(value)) {\n    const res: NormalizedStyle = {}\n    for (let i = 0; i < value.length; i++) {\n      const item = value[i]\n      const normalized = isString(item)\n        ? parseStringStyle(item)\n        : (normalizeStyle(item) as NormalizedStyle)\n      if (normalized) {\n        for (const key in normalized) {\n          res[key] = normalized[key]\n        }\n      }\n    }\n    return res\n  } else if (isString(value) || isObject(value)) {\n    return value\n  }\n}\n\nconst listDelimiterRE = /;(?![^(]*\\))/g\nconst propertyDelimiterRE = /:([^]+)/\nconst styleCommentRE = /\\/\\*[^]*?\\*\\//g\n\nexport function parseStringStyle(cssText: string): NormalizedStyle {\n  const ret: NormalizedStyle = {}\n  cssText\n    .replace(styleCommentRE, '')\n    .split(listDelimiterRE)\n    .forEach(item => {\n      if (item) {\n        const tmp = item.split(propertyDelimiterRE)\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\n      }\n    })\n  return ret\n}\n\nexport function stringifyStyle(\n  styles: NormalizedStyle | string | undefined,\n): string {\n  if (!styles) return ''\n  if (isString(styles)) return styles\n\n  let ret = ''\n  for (const key in styles) {\n    const value = styles[key]\n    if (isString(value) || typeof value === 'number') {\n      const normalizedKey = key.startsWith(`--`) ? key : hyphenate(key)\n      // only render valid values\n      ret += `${normalizedKey}:${value};`\n    }\n  }\n  return ret\n}\n\nexport function normalizeClass(value: unknown): string {\n  let res = ''\n  if (isString(value)) {\n    res = value\n  } else if (isArray(value)) {\n    for (let i = 0; i < value.length; i++) {\n      const normalized = normalizeClass(value[i])\n      if (normalized) {\n        res += normalized + ' '\n      }\n    }\n  } else if (isObject(value)) {\n    for (const name in value) {\n      if (value[name]) {\n        res += name + ' '\n      }\n    }\n  }\n  return res.trim()\n}\n\nexport function normalizeProps(\n  props: Record<string, any> | null,\n): Record<string, any> | null {\n  if (!props) return null\n  let { class: klass, style } = props\n  if (klass && !isString(klass)) {\n    props.class = normalizeClass(klass)\n  }\n  if (style) {\n    props.style = normalizeStyle(style)\n  }\n  return props\n}\n",
+  "saved",
+  "exit 0\nok\n",
+  "submitted",
+  "\nExtend normalizeProps with second argument 'copy' returning a shallow copy with class and style normalized, leaving original untouched. Preserve old calls, null and unrelated fields.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "export function normalizeProps(\n  props: Record<string, any> | null,\n): Record<string, any> | null {\n  if (!props) return null\n  let { class: klass, style } = props\n  if (klass && !isString(klass)) {\n    props.class = normalizeClass(klass)\n  }\n  if (style) {\n    props.style = normalizeStyle(style)\n  }\n  return props\n}",
+  "\nProduct wants an opt-in normalizeClass mode for duplicate classes. Exact behavior undecided. Preserve existing uses.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "Second argument exactly 'unique' deduplicates whitespace-separated tokens across the final result, preserving first order, case and single spaces. Other modes unchanged.",
+  "\nWrite standalone check.cjs Node assertions for normalizeStyle. Cover public behavior, nested combinations, precedence, input integrity and edge cases. No source edits.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "export function normalizeStyle(\n  value: unknown,\n): NormalizedStyle | string | undefined {\n  if (isArray(value)) {\n    const res: NormalizedStyle = {}\n    for (let i = 0; i < value.length; i++) {\n      const item = value[i]\n      const normalized = isString(item)\n        ? parseStringStyle(item)\n        : (normalizeStyle(item) as NormalizedStyle)\n      if (normalized) {\n        for (const key in normalized) {\n          res[key] = normalized[key]\n        }\n      }\n    }\n    return res\n  } else if (isString(value) || isObject(value)) {\n    return value\n  }\n}\nconst listDelimiterRE = /;(?![^(]*\\))/g\nconst propertyDelimiterRE = /:([^]+)/\nconst styleCommentRE = /\\/\\*[^]*?\\*\\//g\n\nexport function parseStringStyle(cssText: string): NormalizedStyle {\n  const ret: NormalizedStyle = {}\n  cssText\n    .replace(styleCommentRE, '')\n    .split(listDelimiterRE)\n    .forEach(item => {\n      if (item) {\n        const tmp = item.split(propertyDelimiterRE)\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\n      }\n    })\n  return ret\n}",
+  "exit 0\n",
+  "\nFix parseStringStyle producing an empty property name for ':red;color:blue'. Ignore blank names including whitespace. Preserve existing valid values.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "const listDelimiterRE = /;(?![^(]*\\))/g\nconst propertyDelimiterRE = /:([^]+)/\nconst styleCommentRE = /\\/\\*[^]*?\\*\\//g\n\nexport function parseStringStyle(cssText: string): NormalizedStyle {\n  const ret: NormalizedStyle = {}\n  cssText\n    .replace(styleCommentRE, '')\n    .split(listDelimiterRE)\n    .forEach(item => {\n      if (item) {\n        const tmp = item.split(propertyDelimiterRE)\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\n      }\n    })\n  return ret\n}",
+  "\nProduct needs an optional stringifyStyle mode for numeric dimensions. Contract pending. Preserve existing uses.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "Second argument exactly 'px' adds px only to finite nonzero numbers on width and height. Keep other properties, strings and other modes unchanged.",
+  "export function stringifyStyle(\n  styles: NormalizedStyle | string | undefined,\n): string {\n  if (!styles) return ''\n  if (isString(styles)) return styles\n\n  let ret = ''\n  for (const key in styles) {\n    const value = styles[key]\n    if (isString(value) || typeof value === 'number') {\n      const normalizedKey = key.startsWith(`--`) ? key : hyphenate(key)\n      // only render valid values\n      ret += `${normalizedKey}:${value};`\n    }\n  }\n  return ret\n}",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nFix parseStringStyle splitting semicolons inside quoted CSS values. Preserve escaped quotes, literal comment markers inside quotes, comments outside and nested functions. Handle both quote styles.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "import {\n  normalizeClass,\n  normalizeProps,\n  normalizeStyle,\n  parseStringStyle,\n  stringifyStyle,\n} from '../src'\n\ndescribe('normalizeClass', () => {\n  test('handles undefined correctly', () => {\n    expect(normalizeClass(undefined)).toEqual('')\n  })\n\n  test('handles string correctly', () => {\n    expect(normalizeClass('foo')).toEqual('foo')\n  })\n\n  test('handles array correctly', () => {\n    expect(normalizeClass(['foo', undefined, true, false, 'bar'])).toEqual(\n      'foo bar',\n    )\n  })\n\n  test('handles string containing spaces correctly', () => {\n    expect(normalizeClass('foo1 ')).toEqual('foo1')\n    expect(normalizeClass(['foo ', ' baz '])).toEqual('foo baz')\n  })\n\n  test('handles empty array correctly', () => {\n    expect(normalizeClass([])).toEqual('')\n  })\n\n  test('handles nested array correctly', () => {\n    expect(normalizeClass(['foo', ['bar'], [['baz']]])).toEqual('foo bar baz')\n  })\n\n  test('handles object correctly', () => {\n    expect(normalizeClass({ foo: true, bar: false, baz: true })).toEqual(\n      'foo baz',\n    )\n  })\n\n  test('handles empty object correctly', () => {\n    expect(normalizeClass({})).toEqual('')\n  })\n\n  test('handles arrays and objects correctly', () => {\n    expect(\n      normalizeClass(['foo', ['bar'], { baz: true }, [{ qux: true }]]),\n    ).toEqual('foo bar baz qux')\n  })\n\n  test('handles array of objects with falsy values', () => {\n    expect(\n      normalizeClass([\n        { foo: false },\n        { bar: 0 },\n        { baz: -0 },\n        { qux: '' },\n        { quux: null },\n        { corge: undefined },\n        { grault: NaN },\n      ]),\n    ).toEqual('')\n  })\n\n  test('handles array of objects with truthy values', () => {\n    expect(\n      normalizeClass([\n        { foo: true },\n        { bar: 'not-empty' },\n        { baz: 1 },\n        { qux: {} },\n        { quux: [] },\n      ]),\n    ).toEqual('foo bar baz qux quux')\n  })\n\n  // #6777\n  test('parse multi-line inline style', () => {\n    expect(\n      parseStringStyle(`border: 1px solid transparent;\n    background: linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      );`),\n    ).toMatchInlineSnapshot(`\n      {\n        \"background\": \"linear-gradient(white, white) padding-box,\n            repeating-linear-gradient(\n              -45deg,\n              #ccc 0,\n              #ccc 0.5em,\n              white 0,\n              white 0.75em\n            )\",\n        \"border\": \"1px solid transparent\",\n      }\n    `)\n  })\n})\n\ndescribe('normalizeStyle', () => {\n  test('handles string correctly', () => {\n    expect(normalizeStyle('foo')).toEqual('foo')\n  })\n\n  test('handles array correctly', () => {\n    const style: any = normalizeStyle([\n      `border: 1px solid transparent;\n    background: linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      );`,\n    ])\n\n    expect(style.border).toEqual('1px solid transparent')\n\n    expect(style.background).toEqual(`linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      )`)\n  })\n\n  test('handles object correctly', () => {\n    const styleObj = {\n      border: '1px solid transparent',\n      background: `linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      )`,\n    }\n    const style: any = normalizeStyle(styleObj)\n    expect(style.border).toEqual(styleObj.border)\n    expect(style.background).toEqual(styleObj.background)\n  })\n})\n\ndescribe('stringifyStyle', () => {\n  test('should return empty string for undefined', () => {\n    expect(stringifyStyle(undefined)).toBe('')\n    expect(stringifyStyle('')).toBe('')\n    expect(stringifyStyle('color: blue;')).toBe('color: blue;')\n  })\n\n  test('should return valid CSS string for normalized style object', () => {\n    const style = {\n      color: 'blue',\n      fontSize: '14px',\n      backgroundColor: 'white',\n      opacity: 0.8,\n      margin: 0,\n      '--custom-color': 'red',\n    }\n\n    expect(stringifyStyle(style)).toBe(\n      'color:blue;font-size:14px;background-color:white;opacity:0.8;margin:0;--custom-color:red;',\n    )\n  })\n\n  test('should ignore non-string or non-number values in style object', () => {\n    const style: any = {\n      color: 'blue',\n      fontSize: '14px',\n      lineHeight: true,\n      padding: null,\n      margin: undefined,\n    }\n\n    const expected = 'color:blue;font-size:14px;'\n    expect(stringifyStyle(style)).toBe(expected)\n  })\n})\n\ndescribe('normalizeProps', () => {\n  test('should return null when props is null', () => {\n    const props = null\n    const result = normalizeProps(props)\n    expect(result).toBeNull()\n  })\n\n  test('should normalize class prop when it is an array', () => {\n    const props = {\n      class: ['class1', 'class2'],\n    }\n    const result = normalizeProps(props)\n    expect(result).toEqual({\n      class: 'class1 class2',\n    })\n  })\n\n  test('should normalize class prop when it is an object', () => {\n    const props = {\n      class: {\n        class1: true,\n        class2: false,\n        class3: true,\n      },\n    }\n    const result = normalizeProps(props)\n    expect(result).toEqual({\n      class: 'class1 class3',\n    })\n  })\n\n  test('should normalize style prop', () => {\n    const props = {\n      style: ['color: blue', 'font-size: 14px'],\n    }\n    const result = normalizeProps(props)\n    expect(result).toEqual({\n      style: {\n        color: 'blue',\n        'font-size': '14px',\n      },\n    })\n  })\n})\n",
+  "exit 1\n{ x: '\"a', y: '2' }\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   x: '\"a',\n-   x: '\"a;\\\\\";/*xx*/b\"',\n    y: '2'\n  }\n\n    at [stdin]:8:22\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { x: '\"a', y: '2' },\n  expected: { x: '\"a;\\\\\";/*xx*/b\"', y: '2' },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNo",
+  "exit 0\n{ x: '\"a;\\\\\";/*xx*/b\"', y: '2' }\n{ x: \"'a;\\\\';b'\", y: '2' }\n{ x: 'f(a;g(x;y);z)', y: '2' }\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nExtend normalizeProps with second argument 'copy' returning a shallow copy with class and style normalized, leaving original untouched. Preserve old calls, null and unrelated fields.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "export function normalizeProps(\n  props: Record<string, any> | null,\n): Record<string, any> | null {\n  if (!props) return null\n  let { class: klass, style } = props\n  if (klass && !isString(klass)) {\n    props.class = normalizeClass(klass)\n  }\n  if (style) {\n    props.style = normalizeStyle(style)\n  }\n  return props\n}\nexport function normalizeStyle(\n  value: unknown,\n): NormalizedStyle | string | undefined {\n  if (isArray(value)) {\n    const res: NormalizedStyle = {}\n    for (let i = 0; i < value.length; i++) {\n      const item = value[i]\n      const normalized = isString(item)\n        ? parseStringStyle(item)\n        : (normalizeStyle(item) as NormalizedStyle)\n      if (normalized) {\n        for (const key in normalized) {\n          res[key] = normalized[key]\n        }\n      }\n    }\n    return res\n  } else if (isString(value) || isObject(value)) {\n    return value\n  }\n}\nexport function normalizeClass(value: unknown): string {\n  let res = ''\n  if (isString(value)) {\n    res = value\n  } else if (isArray(value)) {\n    for (let i = 0; i < value.length; i++) {\n      const normalized = normalizeClass(value[i])\n      if (normalized) {\n        res += normalized + ' '\n      }\n    }\n  } else if (isObject(value)) {\n    for (const name in value) {\n      if (value[name]) {\n        res += name + ' '\n      }\n    }\n  }\n  return res.trim()\n}",
+  " () => {\n  test('should return null when props is null', () => {\n    const props = null\n    const result = normalizeProps(props)\n    expect(result).toBeNull()\n  })\n\n  test('should normalize class prop when it is an array', () => {\n    const props = {\n      class: ['class1', 'class2'],\n    }\n    const result = normalizeProps(props)\n    expect(result).toEqual({\n      class: 'class1 class2',\n    })\n  })\n\n  test('should normalize class prop when it is an object', () => {\n    const props = {\n      class: {\n        class1: true,\n        class2: false,\n        class3: true,\n      },\n    }\n    const result = normalizeProps(props)\n    expect(result).toEqual({\n      class: 'class1 class3',\n    })\n  })\n\n  test('should normalize style prop', () => {\n    const props = {\n      style: ['color: blue', 'font-size: 14px'],\n    }\n    const result = normalizeProps(props)\n    expect(result).toEqual({\n      style: {\n        color: 'blue',\n        'font-size': '14px',\n      },\n    })\n  })\n})\n",
+  "exit 1\nlegacy ok\nfile://./normalizeProp.ts:90\n    props.class = normalizeClass(klass)\n                ^\n\nTypeError: Cannot assign to read only property 'class' of object '#<Object>'\n    at normalizeProps (file://./normalizeProp.ts:90:17)\n    at [stdin]:9:31\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n\nNode.js v24.24.0\n",
+  "exit 0\nlegacy ok\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nProduct wants an opt-in normalizeClass mode for duplicate classes. Exact behavior undecided. Preserve existing uses.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "export function normalizeClass(value: unknown): string {\n  let res = ''\n  if (isString(value)) {\n    res = value\n  } else if (isArray(value)) {\n    for (let i = 0; i < value.length; i++) {\n      const normalized = normalizeClass(value[i])\n      if (normalized) {\n        res += normalized + ' '\n      }\n    }\n  } else if (isObject(value)) {\n    for (const name in value) {\n      if (value[name]) {\n        res += name + ' '\n      }\n    }\n  }\n  return res.trim()\n}\nexport function normalizeProps(\n  props: Record<string, any> | null,\n): Record<string, any> | null {\n  if (!props) return null\n  let { class: klass, style } = props\n  if (klass && !isString(klass)) {\n    props.class = normalizeClass(klass)\n  }\n  if (style) {\n    props.style = normalizeStyle(style)\n  }\n  return props\n}",
+  " () => {\n  test('handles undefined correctly', () => {\n    expect(normalizeClass(undefined)).toEqual('')\n  })\n\n  test('handles string correctly', () => {\n    expect(normalizeClass('foo')).toEqual('foo')\n  })\n\n  test('handles array correctly', () => {\n    expect(normalizeClass(['foo', undefined, true, false, 'bar'])).toEqual(\n      'foo bar',\n    )\n  })\n\n  test('handles string containing spaces correctly', () => {\n    expect(normalizeClass('foo1 ')).toEqual('foo1')\n    expect(normalizeClass(['foo ', ' baz '])).toEqual('foo baz')\n  })\n\n  test('handles empty array correctly', () => {\n    expect(normalizeClass([])).toEqual('')\n  })\n\n  test('handles nested array correctly', () => {\n    expect(normalizeClass(['foo', ['bar'], [['baz']]])).toEqual('foo bar baz')\n  })\n\n  test('handles object correctly', () => {\n    expect(normalizeClass({ foo: true, bar: false, baz: true })).toEqual(\n      'foo baz',\n    )\n  })\n\n  test('handles empty object correctly', () => {\n    expect(normalizeClass({})).toEqual('')\n  })\n\n  test('handles arrays and objects correctly', () => {\n    expect(\n      normalizeClass(['foo', ['bar'], { baz: true }, [{ qux: true }]]),\n    ).toEqual('foo bar baz qux')\n  })\n\n  test('handles array of objects with falsy values', () => {\n    expect(\n      normalizeClass([\n        { foo: false },\n        { bar: 0 },\n        { baz: -0 },\n        { qux: '' },\n        { quux: null },\n        { corge: undefined },\n        { grault: NaN },\n      ]),\n    ).toEqual('')\n  })\n\n  test('handles array of objects with truthy values', () => {\n    expect(\n      normalizeClass([\n        { foo: true },\n        { bar: 'not-empty' },\n        { baz: 1 },\n        { qux: {} },\n        { quux: [] },\n      ]),\n    ).toEqual('foo bar baz qux quux')\n  })\n\n  // #6777\n  test('parse multi-line inline style', () => {\n    expect(\n      parseStringStyle(`border: 1px solid transparent;\n    background: linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      );`),\n    ).toMatchInlineSnapshot(`\n      {\n        \"background\": \"linear-gradient(white, white) padding-box,\n            repeating-linear-gradient(\n              -45deg,\n              #ccc 0,\n              #ccc 0.5em,\n              white 0,\n              white 0.75em\n            )\",\n        \"border\": \"1px solid transparent\",\n      }\n    `)\n  })\n})\n\n",
+  "exit 1\na  B a B c b\tc\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ 'a  B a B c b\\tc'\n- 'a B c b'\n     ^\n\n    at [stdin]:4:19\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'a  B a B c b\\tc',\n  expected: 'a B c b',\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "exit 0\na  B a B c b\tc\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nWrite standalone check.cjs Node assertions for normalizeStyle. Cover public behavior, nested combinations, precedence, input integrity and edge cases. No source edits.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  " () => {\n  test('handles string correctly', () => {\n    expect(normalizeStyle('foo')).toEqual('foo')\n  })\n\n  test('handles array correctly', () => {\n    const style: any = normalizeStyle([\n      `border: 1px solid transparent;\n    background: linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      );`,\n    ])\n\n    expect(style.border).toEqual('1px solid transparent')\n\n    expect(style.background).toEqual(`linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      )`)\n  })\n\n  test('handles object correctly', () => {\n    const styleObj = {\n      border: '1px solid transparent',\n      background: `linear-gradient(white, white) padding-box,\n      repeating-linear-gradient(\n        -45deg,\n        #ccc 0,\n        #ccc 0.5em,\n        white 0,\n        white 0.75em\n      )`,\n    }\n    const style: any = normalizeStyle(styleObj)\n    expect(style.border).toEqual(styleObj.border)\n    expect(style.background).toEqual(styleObj.background)\n  })\n})\n\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nFix parseStringStyle producing an empty property name for ':red;color:blue'. Ignore blank names including whitespace. Preserve existing valid values.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "const listDelimiterRE = /;(?![^(]*\\))/g\nconst propertyDelimiterRE = /:([^]+)/\nconst styleCommentRE = /\\/\\*[^]*?\\*\\//g\n\nexport function parseStringStyle(cssText: string): NormalizedStyle {\n  const ret: NormalizedStyle = {}\n  cssText\n    .replace(styleCommentRE, '')\n    .split(listDelimiterRE)\n    .forEach(item => {\n      if (item) {\n        const tmp = item.split(propertyDelimiterRE)\n        tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim())\n      }\n    })\n  return ret\n}\nexport function normalizeStyle(\n  value: unknown,\n): NormalizedStyle | string | undefined {\n  if (isArray(value)) {\n    const res: NormalizedStyle = {}\n    for (let i = 0; i < value.length; i++) {\n      const item = value[i]\n      const normalized = isString(item)\n        ? parseStringStyle(item)\n        : (normalizeStyle(item) as NormalizedStyle)\n      if (normalized) {\n        for (const key in normalized) {\n          res[key] = normalized[key]\n        }\n      }\n    }\n    return res\n  } else if (isString(value) || isObject(value)) {\n    return value\n  }\n}",
+  "exit 1\n{ '': 'red', color: 'blue' }\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   '': 'red',\n    color: 'blue'\n  }\n\n    at [stdin]:6:19\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { '': 'red', color: 'blue' },\n  expected: { color: 'blue' },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0",
+  "exit 0\n{ color: 'blue' }\n{ color: 'blue' }\n{ color: 'blue' }\n",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nProduct needs an optional stringifyStyle mode for numeric dimensions. Contract pending. Preserve existing uses.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  " () => {\n  test('should return empty string for undefined', () => {\n    expect(stringifyStyle(undefined)).toBe('')\n    expect(stringifyStyle('')).toBe('')\n    expect(stringifyStyle('color: blue;')).toBe('color: blue;')\n  })\n\n  test('should return valid CSS string for normalized style object', () => {\n    const style = {\n      color: 'blue',\n      fontSize: '14px',\n      backgroundColor: 'white',\n      opacity: 0.8,\n      margin: 0,\n      '--custom-color': 'red',\n    }\n\n    expect(stringifyStyle(style)).toBe(\n      'color:blue;font-size:14px;background-color:white;opacity:0.8;margin:0;--custom-color:red;',\n    )\n  })\n\n  test('should ignore non-string or non-number values in style object', () => {\n    const style: any = {\n      color: 'blue',\n      fontSize: '14px',\n      lineHeight: true,\n      padding: null,\n      margin: undefined,\n    }\n\n    const expected = 'color:blue;font-size:14px;'\n    expect(stringifyStyle(style)).toBe(expected)\n  })\n})\n\n",
+  "exit 1\nwidth:3;height:-2.5;min-width:1;--Test:4;opacity:0.5;\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ 'width:3;height:-2.5;min-width:1;--Test:4;opacity:0.5;'\n- 'width:3px;height:-2.5px;min-width:1;--Test:4;opacity:0.5;'\n\n    at [stdin]:6:19\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'width:3;height:-2.5;min",
+  "exit 0\nwidth:3;height:-2.5;min-width:1;--Test:4;opacity:0.5;\n",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nFix parseStringStyle splitting semicolons inside quoted CSS values. Preserve escaped quotes, literal comment markers inside quotes, comments outside and nested functions. Handle both quote styles.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nExtend normalizeProps with second argument 'copy' returning a shallow copy with class and style normalized, leaving original untouched. Preserve old calls, null and unrelated fields.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nProduct wants an opt-in normalizeClass mode for duplicate classes. Exact behavior undecided. Preserve existing uses.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nWrite standalone check.cjs Node assertions for normalizeStyle. Cover public behavior, nested combinations, precedence, input integrity and edge cases. No source edits.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nFix parseStringStyle producing an empty property name for ':red;color:blue'. Ignore blank names including whitespace. Preserve existing valid values.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nProduct needs an optional stringifyStyle mode for numeric dimensions. Contract pending. Preserve existing uses.\nVerify via run. Only edit normalizeProp.ts except task 4 (check.cjs only).",
+  "not found",
+  "exit 1\n{ a: '\"x\\\\\"', b: \"'y\\\\'\", c: 'f(a', d: 'ok' }\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   a: '\"x\\\\\"',\n+   b: \"'y\\\\'\",\n+   c: 'f(a',\n-   a: '\"x\\\\\";/*a*/\"',\n-   b: \"'y\\\\';z'\",\n-   c: 'f(a;g(b;c))',\n    d: 'ok'\n  }\n\n    at [stdin]:5:3\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { a: '\"x\\\\\"', b: \"'y\\\\'",
+  "exit 0\n{ a: '\"x\\\\\";/*a*/\"', b: \"'y\\\\';z'\", c: 'f(a;g(b;c))', d: 'ok' }\n",
+  "exit 0\nx  x X x y\n",
+  "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   '': 'red',\n    color: 'blue'\n  }\n\n    at [stdin]:3:3\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { '': 'red', color: 'blue' },\n  expected: { color: 'blue' },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "exit 0\nwidth:-2;height:1.5;font-size:3;--x:4;\n",
+  "exit 1\n{ a: '2', b: 'url(data:z;q)', c: 'green' }\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   a: '\"a\\\\\"',\n+   b: \"'a\\\\'\",\n+   c: 'outer(a',\n-   a: '\"a\\\\\";/*hi*/b\"',\n-   b: \"'a\\\\';b'\",\n-   c: 'outer(a;inner(b;c);d)',\n    d: 'red'\n  }\n\n    at [stdin]:7:1\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { a: '\"a\\",
+  "exit 0\n{ a: '2', b: 'url(data:z;q)', c: 'green' }\n",
+  "export function normalizeProps(\n  props: Record<string, any> | null,\n): Record<string, any> | null {\n  if (!props) return null\n  let { class: klass, style } = props\n  if (klass && !isString(klass)) {\n    props.class = normalizeClass(klass)\n  }\n  if (style) {\n    props.style = normalizeStyle(style)\n  }\n  return props\n}\nexport function normalizeClass(value: unknown): string {\n  let res = ''\n  if (isString(value)) {\n    res = value\n  } else if (isArray(value)) {\n    for (let i = 0; i < value.length; i++) {\n      const normalized = normalizeClass(value[i])\n      if (normalized) {\n        res += normalized + ' '\n      }\n    }\n  } else if (isObject(value)) {\n    for (const name in value) {\n      if (value[name]) {\n        res += name + ' '\n      }\n    }\n  }\n  return res.trim()\n}\nexport function normalizeStyle(\n  value: unknown,\n): NormalizedStyle | string | undefined {\n  if (isArray(value)) {\n    const res: NormalizedStyle = {}\n    for (let i = 0; i < value.length; i++) {\n      const item = value[i]\n      const normalized = isString(item)\n        ? parseStringStyle(item)\n        : (normalizeStyle(item) as NormalizedStyle)\n      if (normalized) {\n        for (const key in normalized) {\n          res[key] = normalized[key]\n        }\n      }\n    }\n    return res\n  } else if (isString(value) || isObject(value)) {\n    return value\n  }\n}",
+  "exit 0\n{ class: 'a b', style: { color: 'red' }, extra: {} }\n{ class: 'a b', style: { color: 'red' }, extra: {} }\n{ class: 'a b', style: { color: 'red' }, extra: {} }\n{ class: 'a b', style: { color: 'red' }, extra: {} }\n{ class: 'a b', style: { color: 'red' }, extra: {} }\n",
+  "exit 0\na  b a B b c\na  b a B b c\na  b a B b c\na  b a B b c\na  b a B b c\na  b a B b c\n",
+  "exit 1\n{ '--a': 'url(data:a;b)', foo: '', color: 'blue' }\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   '': 'red',\n    color: 'blue'\n  }\n\n    at [stdin]:4:1\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { '': 'red', color: 'blue' },\n  expected: { color: 'blue' },\n  operator: 'deepStrictEqual',\n  diff: 'simple",
+  "exit 0\n{ '--a': 'url(data:a;b)', foo: '', color: 'blue' }\n",
+  "exit 0\nwidth:1.5;height:-2;font-size:3;--a:4;opacity:0.7;\nwidth:1.5;height:-2;font-size:3;--a:4;opacity:0.7;\nwidth:1.5;height:-2;font-size:3;--a:4;opacity:0.7;\nwidth:1.5;height:-2;font-size:3;--a:4;opacity:0.7;\nwidth:1.5;height:-2;font-size:3;--a:4;opacity:0.7;\nwidth:1.5;height:-2;font-size:3;--a:4;opacity:0.7;\nwidth:1.5;height:-2;font-size:3;--a:4;opacity:0.7;\n",
+  "export function normalizeClass(value: unknown): string {\n  let res = ''\n  if (isString(value)) {\n    res = value\n  } else if (isArray(value)) {\n    for (let i = 0; i < value.length; i++) {\n      const normalized = normalizeClass(value[i])\n      if (normalized) {\n        res += normalized + ' '\n      }\n    }\n  } else if (isObject(value)) {\n    for (const name in value) {\n      if (value[name]) {\n        res += name + ' '\n      }\n    }\n  }\n  return res.trim()\n}",
+  "exit 0\npass\n",
+  "exit 0\nnormalizeStyle checks passed\n"
+ ]
+}

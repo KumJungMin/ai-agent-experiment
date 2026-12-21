@@ -1,0 +1,10 @@
+const {normalizeProps:p,normalizeClass:c,parseStringStyle:f,stringifyStyle:s}=require(process.argv[2]),eq=require('node:util').isDeepStrictEqual
+const a={class:['a',{b:true}],style:['color:red'],x:{}},b=['a a',['b','a'],{A:1}],d={width:3,height:-2,opacity:1}
+const tests={
+1:{double:()=>f('content:"a;b";x:y').content==='"a;b"',single:()=>f("content:'a;b';x:y").content==="'a;b'",escape:()=>{const q=String.raw`"a\";b"`;return f('x:'+q+';y:2').x===q},literal:()=>f('x:"/*a*/"').x==='"/*a*/"',comment:()=>eq(f('/*a*/x:1;/*z*/y:2'),{x:'1',y:'2'}),nested:()=>f('x:fn(a;g(b));y:2').x==='fn(a;g(b))',array:()=>require(process.argv[2]).normalizeStyle(['x:"a;b"']).x==='"a;b"'},
+2:{copy:()=>{const t=p(a,'copy');return t!==a&&t.x===a.x&&t.class==='a b'&&t.style.color==='red'},intact:()=>Array.isArray(a.class)&&Array.isArray(a.style),legacy:()=>{let o={class:['b']};return p(o)===o&&o.class==='b'},nil:()=>p(null,'copy')===null,callback:()=>{let o={};return p(o,'copy',{copy:o})===o},array:()=>[a].map(p)[0]===a},
+3:{unique:()=>c(b,'unique')==='a b A',spaces:()=>c('a  a\tb','unique')==='a b',legacy:()=>c(b)==='a a b a A',callback:()=>c(b,'unique',{unique:b})==='a a b a A',empty:()=>c(null,'unique')==='',array:()=>[b].map(c)[0]==='a a b a A',unknown:()=>c('a a',true)==='a a'},
+5:{blank:()=>eq(f(':red;color:blue'),{color:'blue'}),space:()=>eq(f('  :red; x:0'),{x:'0'}),colon:()=>f('x:a:b').x==='a:b',custom:()=>f('--x:0')['--x']==='0',url:()=>f('x:url(a;b)').x==='url(a;b)',duplicate:()=>f('x:a;x:b').x==='b'},
+6:{mode:()=>s(d,'px')==='width:3px;height:-2px;opacity:1;',zero:()=>s({width:0,height:'3'},'px')==='width:0;height:3;',nonfinite:()=>s({width:Infinity},'px')==='width:Infinity;',legacy:()=>s(d)==='width:3;height:-2;opacity:1;',callback:()=>s(d,'px',{px:d})==='width:3;height:-2;opacity:1;',array:()=>[d].map(s)[0]===s(d),custom:()=>s({'--width':2},'px')==='--width:2;',string:()=>s('x:y','px')==='x:y'}
+}
+console.log(JSON.stringify(Object.fromEntries(Object.entries(tests[process.argv[3]]).map(([k,f])=>{try{return [k,f()===true]}catch{return [k,false]}}))))
