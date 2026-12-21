@@ -1,0 +1,385 @@
+{
+  "a1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "t_missing_keys\n    self.assertEqual(list(s), ['a', 'b'])\nAssertionError: Lists differ: ['c', 'a', 'b', 'd'] != ['a', 'b']\n\nFirst differing element 0:\n'c'\n'a'\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'b'\n\n- ['c', 'a', 'b', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)\n"
+  },
+  "b1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "s/test_more.py\", line 1064, in test_missing_keys\n    self.assertEqual(sorted(s), ['a', 'b'])\nAssertionError: Lists differ: ['a', 'b', 'c', 'd'] != ['a', 'b']\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'c'\n\n- ['a', 'b', 'c', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "c1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "_more.py\", line 1064, in test_missing_keys\n    self.assertEqual(sorted(buckets), ['a', 'b'])\nAssertionError: Lists differ: ['a', 'b', 'c', 'd'] != ['a', 'b']\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'c'\n\n- ['a', 'b', 'c', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "d1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "s/test_more.py\", line 1064, in test_missing_keys\n    self.assertEqual(sorted(s), ['a', 'b'])\nAssertionError: Lists differ: ['a', 'b', 'c', 'd'] != ['a', 'b']\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'c'\n\n- ['a', 'b', 'c', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "e1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "t_missing_keys\n    self.assertEqual(list(s), ['a', 'b'])\nAssertionError: Lists differ: ['c', 'a', 'b', 'd'] != ['a', 'b']\n\nFirst differing element 0:\n'c'\n'a'\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'b'\n\n- ['c', 'a', 'b', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "f1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "t_missing_keys\n    self.assertEqual(list(s), ['a', 'b'])\nAssertionError: Lists differ: ['c', 'a', 'b', 'd'] != ['a', 'b']\n\nFirst differing element 0:\n'c'\n'a'\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'b'\n\n- ['c', 'a', 'b', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "g1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "ing_keys\n    self.assertEqual(list(buckets), ['a', 'b'])\nAssertionError: Lists differ: ['c', 'a', 'b', 'd'] != ['a', 'b']\n\nFirst differing element 0:\n'c'\n'a'\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'b'\n\n- ['c', 'a', 'b', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "h1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "t_missing_keys\n    self.assertEqual(list(s), ['a', 'b'])\nAssertionError: Lists differ: ['c', 'a', 'b', 'd'] != ['a', 'b']\n\nFirst differing element 0:\n'c'\n'a'\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'b'\n\n- ['c', 'a', 'b', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "i1": {
+    "changed": [
+      "BucketTests.test_missing_keys"
+    ],
+    "exit": 1,
+    "tail": "s/test_more.py\", line 1064, in test_missing_keys\n    self.assertEqual(sorted(s), ['a', 'b'])\nAssertionError: Lists differ: ['a', 'b', 'c', 'd'] != ['a', 'b']\n\nFirst list contains 2 additional elements.\nFirst extra element 2:\n'c'\n\n- ['a', 'b', 'c', 'd']\n+ ['a', 'b']\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "a2": {
+    "changed": [
+      "NumericRangeTests.test_reverse_exact_values"
+    ],
+    "exit": 1,
+    "tail": "                 ^^^^^^^^^^^^^^^^\n  File \"./more_itertools/more.py\", line 2468, in __reversed__\n    numeric_range(start, self._start - self._step, -self._step)\n                         ~~~~~~~~~~~~^~~~~~~~~~~~\nOverflowError: date value out of range\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\n"
+  },
+  "b2": {
+    "changed": [
+      "NumericRangeTests.test_reversed_original_values"
+    ],
+    "exit": 1,
+    "tail": "8\n\n  [0.9,\n   0.8,\n-  0.7,\n-  0.6,\n+  0.7000000000000001,\n+  0.6000000000000001,\n   0.5,\n   0.4,\n+  0.30000000000000004,\n-  0.29999999999999993,\n-  0.19999999999999996,\n-  0.09999999999999998,\n-  0.0,\n?    ^\n\n+  0.2,\n?    ^\n\n-  -0.09999999999999998]\n+  0.1,\n+  0.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "c2": {
+    "changed": [
+      "NumericRangeTests.test_reverse_endpoints"
+    ],
+    "exit": 1,
+    "tail": "8\n\n  [0.9,\n   0.8,\n-  0.7,\n-  0.6,\n+  0.7000000000000001,\n+  0.6000000000000001,\n   0.5,\n   0.4,\n+  0.30000000000000004,\n-  0.29999999999999993,\n-  0.19999999999999996,\n-  0.09999999999999998,\n-  0.0,\n?    ^\n\n+  0.2,\n?    ^\n\n-  -0.09999999999999998]\n+  0.1,\n+  0.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "d2": {
+    "changed": [
+      "NumericRangeTests.test_reversed_boundaries"
+    ],
+    "exit": 1,
+    "tail": "\n\n  [0.09999999999999998,\n-  0.19999999999999998,\n?                    ^\n\n+  0.19999999999999996,\n?                    ^\n\n-  0.3,\n-  0.4,\n+  0.29999999999999993,\n+  0.3999999999999999,\n   0.5,\n   0.6,\n-  0.7000000000000001,\n+  0.7,\n   0.8,\n   0.9,\n   1.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=2, errors=2)\n"
+  },
+  "e2": {
+    "changed": [
+      "NumericRangeTests.test_reversed_original_values"
+    ],
+    "exit": 1,
+    "tail": "8\n\n  [0.9,\n   0.8,\n-  0.7,\n-  0.6,\n+  0.7000000000000001,\n+  0.6000000000000001,\n   0.5,\n   0.4,\n+  0.30000000000000004,\n-  0.29999999999999993,\n-  0.19999999999999996,\n-  0.09999999999999998,\n-  0.0,\n?    ^\n\n+  0.2,\n?    ^\n\n-  -0.09999999999999998]\n+  0.1,\n+  0.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "f2": {
+    "changed": [
+      "NumericRangeTests.test_reversed_original_values"
+    ],
+    "exit": 1,
+    "tail": "\n   0.8,\n-  0.7,\n-  0.6,\n+  0.7000000000000001,\n+  0.6000000000000001,\n   0.5,\n   0.4,\n+  0.30000000000000004,\n-  0.29999999999999993,\n-  0.19999999999999996,\n-  0.09999999999999998,\n-  0.0,\n?    ^\n\n+  0.2,\n?    ^\n\n-  -0.09999999999999998]\n+  0.1,\n+  0.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1, errors=2)\n"
+  },
+  "g2": {
+    "changed": [
+      "NumericRangeTests.test_reversed_original_values"
+    ],
+    "exit": 1,
+    "tail": "8\n\n  [0.9,\n   0.8,\n-  0.7,\n-  0.6,\n+  0.7000000000000001,\n+  0.6000000000000001,\n   0.5,\n   0.4,\n+  0.30000000000000004,\n-  0.29999999999999993,\n-  0.19999999999999996,\n-  0.09999999999999998,\n-  0.0,\n?    ^\n\n+  0.2,\n?    ^\n\n-  -0.09999999999999998]\n+  0.1,\n+  0.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "h2": {
+    "changed": [
+      "NumericRangeTests.test_reverse_preserves_values"
+    ],
+    "exit": 1,
+    "tail": "8\n\n  [0.9,\n   0.8,\n-  0.7,\n-  0.6,\n+  0.7000000000000001,\n+  0.6000000000000001,\n   0.5,\n   0.4,\n+  0.30000000000000004,\n-  0.29999999999999993,\n-  0.19999999999999996,\n-  0.09999999999999998,\n-  0.0,\n?    ^\n\n+  0.2,\n?    ^\n\n-  -0.09999999999999998]\n+  0.1,\n+  0.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "i2": {
+    "changed": [
+      "NumericRangeTests.test_reversed_matches_forward"
+    ],
+    "exit": 1,
+    "tail": "\n\n  [0.09999999999999998,\n-  0.19999999999999998,\n?                    ^\n\n+  0.19999999999999996,\n?                    ^\n\n-  0.3,\n-  0.4,\n+  0.29999999999999993,\n+  0.3999999999999999,\n   0.5,\n   0.6,\n-  0.7000000000000001,\n+  0.7,\n   0.8,\n   0.9,\n   1.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.008s\n\nFAILED (failures=2, errors=2)\n"
+  },
+  "a3": {
+    "changed": [
+      "PeekableTests.test_runtime_generic"
+    ],
+    "exit": 1,
+    "tail": "------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 252, in test_runtime_generic\n    alias = mi.peekable[str]\n            ~~~~~~~~~~~^^^^^\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\n"
+  },
+  "b3": {
+    "changed": [
+      "PeekableTests.test_runtime_generic"
+    ],
+    "exit": 1,
+    "tail": "------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 254, in test_runtime_generic\n    alias = mi.peekable[str]\n            ~~~~~~~~~~~^^^^^\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\n"
+  },
+  "c3": {
+    "changed": [
+      "PeekableTests.test_generic_alias"
+    ],
+    "exit": 1,
+    "tail": "runtime/dependencies/python/lib/python3.12/typing.py\", line 947, in _evaluate\n    eval(self.__forward_code__, globalns, localns),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 1, in <module>\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.031s\n\nFAILED (errors=1)\n"
+  },
+  "d3": {
+    "changed": [
+      "PeekableTests.test_runtime_generic"
+    ],
+    "exit": 1,
+    "tail": "------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 252, in test_runtime_generic\n    alias = mi.peekable[str]\n            ~~~~~~~~~~~^^^^^\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (errors=1)\n"
+  },
+  "e3": {
+    "changed": [
+      "PeekableTests.test_runtime_generic"
+    ],
+    "exit": 1,
+    "tail": "------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 254, in test_runtime_generic\n    alias = mi.peekable[str]\n            ~~~~~~~~~~~^^^^^\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\n"
+  },
+  "f3": {
+    "changed": [
+      "PeekableTests.test_generic_alias"
+    ],
+    "exit": 1,
+    "tail": "--------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 254, in test_generic_alias\n    alias = mi.peekable[str]\n            ~~~~~~~~~~~^^^^^\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (errors=1)\n"
+  },
+  "g3": {
+    "changed": [
+      "PeekableTests.test_runtime_generic"
+    ],
+    "exit": 1,
+    "tail": "------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 254, in test_runtime_generic\n    alias = mi.peekable[str]\n            ~~~~~~~~~~~^^^^^\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (errors=1)\n"
+  },
+  "h3": {
+    "changed": [
+      "PeekableTests.test_runtime_annotation"
+    ],
+    "exit": 1,
+    "tail": "runtime/dependencies/python/lib/python3.12/typing.py\", line 947, in _evaluate\n    eval(self.__forward_code__, globalns, localns),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 1, in <module>\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\n"
+  },
+  "i3": {
+    "changed": [
+      "GenericAliasTests.test_runtime_annotations"
+    ],
+    "exit": 1,
+    "tail": "runtime/dependencies/python/lib/python3.12/typing.py\", line 947, in _evaluate\n    eval(self.__forward_code__, globalns, localns),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<string>\", line 1, in <module>\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\n"
+  },
+  "a4": {
+    "changed": [
+      "NumericRangeTests.test_float_consistency"
+    ],
+    "exit": 1,
+    "tail": "cy)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2639, in test_float_consistency\n    self.assertEqual(len(values), len(items))\nAssertionError: 3 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "b4": {
+    "changed": [
+      "NumericRangeTests.test_float_sequence_consistency"
+    ],
+    "exit": 1,
+    "tail": "----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2639, in test_float_sequence_consistency\n    self.assertEqual(len(r), len(items))\nAssertionError: 3 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "c4": {
+    "changed": [
+      "NumericRangeTests.test_float_sequence_consistency"
+    ],
+    "exit": 1,
+    "tail": "----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2639, in test_float_sequence_consistency\n    self.assertEqual(len(r), len(items))\nAssertionError: 3 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)\n"
+  },
+  "d4": {
+    "changed": [
+      "NumericRangeTests.test_float_sequence_consistency"
+    ],
+    "exit": 1,
+    "tail": "--------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2648, in test_float_sequence_consistency\n    self.assertEqual(r.count(item), items.count(item))\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.007s\n\nFAILED (failures=5)\n"
+  },
+  "e4": {
+    "changed": [
+      "NumericRangeTests.test_float_consistency"
+    ],
+    "exit": 1,
+    "tail": "istency)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2638, in test_float_consistency\n    self.assertEqual(len(r), len(items))\nAssertionError: 3 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.009s\n\nFAILED (failures=1)\n"
+  },
+  "f4": {
+    "changed": [
+      "NumericRangeTests.test_float_consistency"
+    ],
+    "exit": 1,
+    "tail": "----------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2644, in test_float_consistency\n    self.assertIn(value, r)\nAssertionError: 0.9 not found in numeric_range(1.0, 0.0, -0.1)\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=4)\n"
+  },
+  "g4": {
+    "changed": [
+      "NumericRangeTests.test_float_sequence_consistency"
+    ],
+    "exit": 1,
+    "tail": "---------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2639, in test_float_sequence_consistency\n    self.assertEqual(len(r), len(values))\nAssertionError: 3 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "h4": {
+    "changed": [
+      "NumericRangeTests.test_float_sequence"
+    ],
+    "exit": 1,
+    "tail": "_sequence)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2639, in test_float_sequence\n    self.assertEqual(len(r), len(values))\nAssertionError: 3 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "i4": {
+    "changed": [
+      "NumericRangeTests.test_float_consistency"
+    ],
+    "exit": 1,
+    "tail": " 0.5))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 2640, in test_float_consistency\n    self.assertEqual(len(r), len(items))\nAssertionError: 16 != 14\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nFAILED (failures=5)\n"
+  },
+  "a5": {
+    "changed": [
+      "SeekableTest.test_maxlen_zero_peek"
+    ],
+    "exit": 1,
+    "tail": "zero_peek)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3782, in test_maxlen_zero_peek\n    self.assertIsNone(s.peek())\nAssertionError: 20 is not None\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "b5": {
+    "changed": [
+      "SeekableTest.test_zero_history_seek_after_peek",
+      "SeekableTest.test_zero_history_lookahead"
+    ],
+    "exit": 1,
+    "tail": "ad)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3791, in test_zero_history_lookahead\n    self.assertIsNone(s.peek())\nAssertionError: 20 is not None\n\n----------------------------------------------------------------------\nRan 2 tests in 0.002s\n\nFAILED (failures=2)\n"
+  },
+  "c5": {
+    "changed": [
+      "SeekableTest.test_maxlen_zero"
+    ],
+    "exit": 1,
+    "tail": "_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3782, in test_maxlen_zero\n    self.assertEqual(s.peek(), '0')\nAssertionError: '1' != '0'\n- 1\n+ 0\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "d5": {
+    "changed": [
+      "SeekableTest.test_zero_history_lookahead",
+      "SeekableTest.test_zero_history_seek_after_bool"
+    ],
+    "exit": 1,
+    "tail": "---------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3794, in test_zero_history_seek_after_bool\n    self.assertIsNone(next(s))\nAssertionError: 20 is not None\n\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nFAILED (failures=2)\n"
+  },
+  "e5": {
+    "changed": [
+      "SeekableTest.test_maxlen_zero_peek",
+      "SeekableTest.test_maxlen_zero_seek_after_peek"
+    ],
+    "exit": 1,
+    "tail": "ek)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3799, in test_maxlen_zero_seek_after_peek\n    self.assertEqual(it.peek(), 1)\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 2 tests in 0.002s\n\nFAILED (failures=2)\n"
+  },
+  "f5": {
+    "changed": [
+      "SeekableTest.test_maxlen_zero_peek"
+    ],
+    "exit": 1,
+    "tail": "zero_peek)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3781, in test_maxlen_zero_peek\n    self.assertIsNone(s.peek())\nAssertionError: 20 is not None\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "g5": {
+    "changed": [
+      "SeekableTest.test_maxlen_zero_seek_after_peek",
+      "SeekableTest.test_maxlen_zero_peek"
+    ],
+    "exit": 1,
+    "tail": "ero_peek)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3790, in test_maxlen_zero_peek\n    self.assertIsNone(s.peek())\nAssertionError: 20 is not None\n\n----------------------------------------------------------------------\nRan 2 tests in 0.002s\n\nFAILED (failures=2)\n"
+  },
+  "h5": {
+    "changed": [
+      "SeekableTest.test_zero_history_lookahead",
+      "SeekableTest.test_zero_history_seek_after_peek"
+    ],
+    "exit": 1,
+    "tail": "\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3799, in test_zero_history_seek_after_peek\n    self.assertEqual(s.peek(), 10)\nAssertionError: 20 != 10\n\n----------------------------------------------------------------------\nRan 2 tests in 0.002s\n\nFAILED (failures=2)\n"
+  },
+  "i5": {
+    "changed": [
+      "SeekableTest.test_maxlen_zero_peek"
+    ],
+    "exit": 1,
+    "tail": "en_zero_peek)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3782, in test_maxlen_zero_peek\n    self.assertEqual(s.peek(), 10)\nAssertionError: 20 != 10\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  "a6": {
+    "changed": [
+      "BucketTests.test_deque_per_key"
+    ],
+    "exit": 1,
+    "tail": "per_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1068, in test_deque_per_key\n    self.assertEqual(factory.call_count, 3)\nAssertionError: 10 != 3\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "b6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_key"
+    ],
+    "exit": 1,
+    "tail": "per_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1070, in test_one_deque_per_key\n    self.assertEqual(make.call_count, 3)\nAssertionError: 6 != 3\n\n----------------------------------------------------------------------\nRan 1 test in 0.013s\n\nFAILED (failures=1)\n"
+  },
+  "c6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_key"
+    ],
+    "exit": 1,
+    "tail": "_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1068, in test_one_deque_per_key\n    self.assertEqual(factory.call_count, 2)\nAssertionError: 4 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)\n"
+  },
+  "d6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_seen_key"
+    ],
+    "exit": 1,
+    "tail": "\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1068, in test_one_deque_per_seen_key\n    self.assertEqual(factory.call_count, 2)\nAssertionError: 4 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.008s\n\nFAILED (failures=1)\n"
+  },
+  "e6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_real_key"
+    ],
+    "exit": 1,
+    "tail": "\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1071, in test_one_deque_per_real_key\n    self.assertEqual(factory.call_count, 3)\nAssertionError: 6 != 3\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)\n"
+  },
+  "f6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_key"
+    ],
+    "exit": 1,
+    "tail": "_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1071, in test_one_deque_per_key\n    self.assertEqual(factory.call_count, 3)\nAssertionError: 7 != 3\n\n----------------------------------------------------------------------\nRan 1 test in 0.007s\n\nFAILED (failures=1)\n"
+  },
+  "g6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_key"
+    ],
+    "exit": 1,
+    "tail": "_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1120, in test_one_deque_per_key\n    self.assertEqual(factory.call_count, 2)\nAssertionError: 7 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  "h6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_key"
+    ],
+    "exit": 1,
+    "tail": "_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1068, in test_one_deque_per_key\n    self.assertEqual(factory.call_count, 2)\nAssertionError: 4 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)\n"
+  },
+  "i6": {
+    "changed": [
+      "BucketTests.test_one_deque_per_key"
+    ],
+    "exit": 1,
+    "tail": "_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 1068, in test_one_deque_per_key\n    self.assertEqual(factory.call_count, 3)\nAssertionError: 8 != 3\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)\n"
+  }
+}

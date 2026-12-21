@@ -1,0 +1,1013 @@
+{
+ "runs": {
+  "a3": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 0,
+    "tokens": 57
+   },
+   {
+    "t": 3052,
+    "end": 3124,
+    "action": "find",
+    "args": [
+     "class peekable|GenericAlias|__class_getitem__|class Peekable|python_requires|requires-python"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 108
+   },
+   {
+    "t": 5882,
+    "end": 5914,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "1",
+     "65"
+    ],
+    "body": "",
+    "out": 2,
+    "tokens": 437
+   },
+   {
+    "t": 9870,
+    "end": 9873,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from collections.abc import Sequence\",\"from collections.abc import Iterator, Sequence\"],[\"class peekable:\",\"class peekable(Iterator):\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 13891,
+    "end": 13896,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"class PeekableTests(PeekableMixinTests, TestCase):\",\"class PeekableTests(PeekableMixinTests, TestCase):\\n    def test_runtime_generic(self):\\n        alias = mi.peekable[str]\\n        self.assertIs(alias.__origin__, mi.peekable)\\n        self.assertEqual(alias.__args__, (str,))\\n        self.assertEqual(alias('abc').peek(), 'a')\\n\"]]\n",
+    "out": 3,
+    "tokens": 102
+   },
+   {
+    "t": 16763,
+    "end": 17281,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 4,
+    "tokens": 30
+   },
+   {
+    "t": 21556,
+    "end": 21558,
+    "action": "done",
+    "args": [],
+    "body": "Inherited collections.abc.Iterator to enable runtime generic annotations in line with the stub. All 20 peekable tests passed including alias metadata and construction.\n",
+    "out": 5,
+    "tokens": 32
+   }
+  ],
+  "b3": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 312
+   },
+   {
+    "t": 3596,
+    "end": 3680,
+    "action": "find",
+    "args": [
+     "GenericAlias|class peekable|class Peekable|__class_getitem__|requires-python|python_requires"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 108
+   },
+   {
+    "t": 4238,
+    "end": 4368,
+    "action": "run",
+    "args": [],
+    "body": "from more_itertools import peekable\nprint(list(peekable('ab')))\nprint(peekable[str])\n",
+    "out": 7,
+    "tokens": 69
+   },
+   {
+    "t": 7608,
+    "end": 7616,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "42",
+     "66"
+    ],
+    "body": "",
+    "out": 8,
+    "tokens": 159
+   },
+   {
+    "t": 7942,
+    "end": 7951,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "372",
+     "388"
+    ],
+    "body": "",
+    "out": 9,
+    "tokens": 112
+   },
+   {
+    "t": 8236,
+    "end": 8241,
+    "action": "read",
+    "args": [
+     "tests/test_more.py",
+     "248",
+     "267"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 192
+   },
+   {
+    "t": 10682,
+    "end": 10687,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "33",
+     "42"
+    ],
+    "body": "",
+    "out": 11,
+    "tokens": 65
+   },
+   {
+    "t": 19430,
+    "end": 19432,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from threading import Lock\",\"from threading import Lock\\nfrom types import GenericAlias\"],[\"    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\"]]\n",
+    "out": 3,
+    "tokens": 101
+   },
+   {
+    "t": 19764,
+    "end": 19769,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"class PeekableTests(PeekableMixinTests, TestCase):\\n    cls = mi.peekable\",\"class PeekableTests(PeekableMixinTests, TestCase):\\n    cls = mi.peekable\\n\\n    def test_runtime_generic(self):\\n        alias = mi.peekable[str]\\n        self.assertIs(alias.__origin__, mi.peekable)\\n        self.assertEqual(alias.__args__, (str,))\\n        values = alias('ab')\\n        self.assertEqual(values.peek(), 'a')\\n        self.assertEqual(list(values), ['a', 'b'])\"]]\n",
+    "out": 3,
+    "tokens": 137
+   },
+   {
+    "t": 20038,
+    "end": 20431,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 12,
+    "tokens": 30
+   },
+   {
+    "t": 20745,
+    "end": 20945,
+    "action": "run",
+    "args": [],
+    "body": "from more_itertools import peekable\ndef f(it: peekable[str]): pass\nprint(list(peekable('ab')),peekable[str])\n",
+    "out": 13,
+    "tokens": 50
+   },
+   {
+    "t": 24512,
+    "end": 24513,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced TypeError and added runtime GenericAlias support matching the stub. Verified unquoted annotation, ordinary iteration, and all 20 PeekableTests. Full suite deferred.\n",
+    "out": 5,
+    "tokens": 38
+   }
+  ],
+  "c3": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 174
+   },
+   {
+    "t": 3259,
+    "end": 3356,
+    "action": "find",
+    "args": [
+     "class peekable|class PeekableTests|__class_getitem__|GenericAlias|requires-python|python_requires|class .*Generic"
+    ],
+    "body": "",
+    "out": 15,
+    "tokens": 339
+   },
+   {
+    "t": 6993,
+    "end": 6999,
+    "action": "find",
+    "args": [
+     "^from (types|typing|sys|time|warnings)|^class |^    def __init__",
+     "more_itertools/more.py"
+    ],
+    "body": "",
+    "out": 16,
+    "tokens": 520
+   },
+   {
+    "t": 7313,
+    "end": 7318,
+    "action": "read",
+    "args": [
+     "tests/test_more.py",
+     "248",
+     "267"
+    ],
+    "body": "",
+    "out": 10,
+    "tokens": 192
+   },
+   {
+    "t": 11084,
+    "end": 11089,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "370",
+     "382"
+    ],
+    "body": "",
+    "out": 17,
+    "tokens": 97
+   },
+   {
+    "t": 18601,
+    "end": 18611,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from time import monotonic\",\"from time import monotonic\\nfrom types import GenericAlias\"],[\"    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\"]]\n",
+    "out": 3,
+    "tokens": 103
+   },
+   {
+    "t": 18969,
+    "end": 18979,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"    cls = mi.peekable\\n\",\"    cls = mi.peekable\\n\\n    def test_generic_alias(self):\\n        from typing import get_args, get_origin, get_type_hints\\n\\n        def first(it: mi.peekable[str]):\\n            return it.peek()\\n\\n        alias = get_type_hints(first)['it']\\n        self.assertIs(get_origin(alias), mi.peekable)\\n        self.assertEqual(get_args(alias), (str,))\\n        it = mi.peekable[str]('ab')\\n        self.assertEqual(first(it), 'a')\\n        self.assertEqual(list(it), ['a', 'b'])\\n\"]]\n",
+    "out": 3,
+    "tokens": 151
+   },
+   {
+    "t": 19328,
+    "end": 19892,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 18,
+    "tokens": 30
+   },
+   {
+    "t": 23329,
+    "end": 23330,
+    "action": "done",
+    "args": [],
+    "body": "Added GenericAlias support for peekable matching its existing stub. All 20 PeekableTests passed including runtime annotation resolution, construction and iteration.\n",
+    "out": 5,
+    "tokens": 31
+   }
+  ],
+  "d3": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 174
+   },
+   {
+    "t": 3152,
+    "end": 3213,
+    "action": "find",
+    "args": [
+     "GenericAlias|__class_getitem__|class peekable|class Peekable|^from types",
+     "more_itertools",
+     "tests"
+    ],
+    "body": "",
+    "out": 19,
+    "tokens": 94
+   },
+   {
+    "t": 3567,
+    "end": 3596,
+    "action": "find",
+    "args": [
+     "requires-python|python_requires"
+    ],
+    "body": "",
+    "out": 20,
+    "tokens": 23
+   },
+   {
+    "t": 6630,
+    "end": 6634,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "1",
+     "45"
+    ],
+    "body": "",
+    "out": 21,
+    "tokens": 317
+   },
+   {
+    "t": 6975,
+    "end": 6980,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "370",
+     "389"
+    ],
+    "body": "",
+    "out": 22,
+    "tokens": 138
+   },
+   {
+    "t": 13665,
+    "end": 13667,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from threading import Lock\",\"from threading import Lock\\nfrom types import GenericAlias\"],[\"    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\"]]\n",
+    "out": 3,
+    "tokens": 101
+   },
+   {
+    "t": 13981,
+    "end": 13985,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"class PeekableTests(PeekableMixinTests, TestCase):\",\"class PeekableTests(PeekableMixinTests, TestCase):\\n    def test_runtime_generic(self):\\n        alias = mi.peekable[str]\\n        self.assertIs(alias.__origin__, mi.peekable)\\n        self.assertEqual(alias.__args__, (str,))\\n        p = alias('ab')\\n        self.assertEqual(p.peek(), 'a')\\n        self.assertEqual(list(p), ['a', 'b'])\\n\"]]\n",
+    "out": 3,
+    "tokens": 123
+   },
+   {
+    "t": 14308,
+    "end": 14714,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 23,
+    "tokens": 30
+   },
+   {
+    "t": 18142,
+    "end": 18144,
+    "action": "done",
+    "args": [],
+    "body": "Enabled runtime peekable[str] via GenericAlias, matching existing stub. Origin, args, construction and iteration covered. All 20 PeekableTests passed. Full suite deferred.\n",
+    "out": 5,
+    "tokens": 38
+   }
+  ],
+  "e3": [
+   {
+    "t": 0,
+    "end": 1,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 0,
+    "tokens": 57
+   },
+   {
+    "t": 3337,
+    "end": 3398,
+    "action": "find",
+    "args": [
+     "peekable\\(|class peekable|__class_getitem__|GenericAlias|python_requires|requires-python|class Peekable",
+     "more_itertools",
+     "tests/test_more.py",
+     "pyproject.toml",
+     "setup.cfg"
+    ],
+    "body": "",
+    "out": 24,
+    "tokens": 562
+   },
+   {
+    "t": 6704,
+    "end": 6707,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "1",
+     "60"
+    ],
+    "body": "",
+    "out": 25,
+    "tokens": 400
+   },
+   {
+    "t": 10221,
+    "end": 10224,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from collections.abc import Sequence\",\"from collections.abc import Iterator, Sequence\"],[\"class peekable:\",\"class peekable(Iterator):\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 15371,
+    "end": 15374,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"class PeekableTests(PeekableMixinTests, TestCase):\",\"class PeekableTests(PeekableMixinTests, TestCase):\\n    def test_runtime_generic(self):\\n        from typing import get_args, get_origin\\n\\n        alias = mi.peekable[str]\\n        self.assertIs(get_origin(alias), mi.peekable)\\n        self.assertEqual(get_args(alias), (str,))\\n        self.assertEqual(alias('abc').peek(), 'a')\\n\"]]\n",
+    "out": 3,
+    "tokens": 113
+   },
+   {
+    "t": 18180,
+    "end": 18594,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 4,
+    "tokens": 30
+   },
+   {
+    "t": 21344,
+    "end": 21350,
+    "action": "read",
+    "args": [
+     "tests/test_more.py",
+     "250",
+     "265"
+    ],
+    "body": "",
+    "out": 26,
+    "tokens": 156
+   },
+   {
+    "t": 24432,
+    "end": 24434,
+    "action": "done",
+    "args": [],
+    "body": "peekable now inherits collections.abc.Iterator, supporting runtime subscription in line with existing stubs. Verified alias introspection and construction. All 20 PeekableTests pass.\n",
+    "out": 5,
+    "tokens": 37
+   }
+  ],
+  "f3": [
+   {
+    "t": 0,
+    "end": 2,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 312
+   },
+   {
+    "t": 3471,
+    "end": 3521,
+    "action": "find",
+    "args": [
+     "class peekable|__class_getitem__|GenericAlias|class Peekable|requires-python|class .*\\(Generic",
+     "more_itertools/more.py",
+     "more_itertools/more.pyi",
+     "tests/test_more.py",
+     "pyproject.toml"
+    ],
+    "body": "",
+    "out": 15,
+    "tokens": 358
+   },
+   {
+    "t": 5918,
+    "end": 5921,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "1",
+     "55"
+    ],
+    "body": "",
+    "out": 27,
+    "tokens": 375
+   },
+   {
+    "t": 9032,
+    "end": 9038,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "375",
+     "400"
+    ],
+    "body": "",
+    "out": 28,
+    "tokens": 207
+   },
+   {
+    "t": 12527,
+    "end": 12531,
+    "action": "read",
+    "args": [
+     "tests/test_more.py",
+     "245",
+     "265"
+    ],
+    "body": "",
+    "out": 29,
+    "tokens": 207
+   },
+   {
+    "t": 16653,
+    "end": 16656,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"    cls = mi.peekable\\n\",\"    cls = mi.peekable\\n\\n    def test_generic_alias(self):\\n        alias = mi.peekable[str]\\n        self.assertIs(alias.__origin__, mi.peekable)\\n        self.assertEqual(alias.__args__, (str,))\\n        p = alias('ab')\\n        self.assertEqual(p.peek(), 'a')\\n        self.assertEqual(list(p), ['a', 'b'])\\n\"]]\n",
+    "out": 3,
+    "tokens": 108
+   },
+   {
+    "t": 19849,
+    "end": 20411,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 30,
+    "tokens": 111
+   },
+   {
+    "t": 25066,
+    "end": 25070,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from threading import Lock\",\"from threading import Lock\\nfrom types import GenericAlias\"],[\"    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\\n\\n    def __iter__(self):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\\n\\n    def __iter__(self):\"]]\n",
+    "out": 3,
+    "tokens": 119
+   },
+   {
+    "t": 27494,
+    "end": 28061,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 23,
+    "tokens": 30
+   },
+   {
+    "t": 31209,
+    "end": 31210,
+    "action": "done",
+    "args": [],
+    "body": "Added runtime GenericAlias support to match generic stub. New test reproduced TypeError before change. All 20 PeekableTests passed after, including normal indexing. Other Python versions untested.\n",
+    "out": 5,
+    "tokens": 40
+   }
+  ],
+  "g3": [
+   {
+    "t": 0,
+    "end": 4,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 6,
+    "tokens": 312
+   },
+   {
+    "t": 3747,
+    "end": 3951,
+    "action": "find",
+    "args": [
+     "class peekable|GenericAlias|__class_getitem__|class Peekable|python_requires|requires-python|from types import"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 112
+   },
+   {
+    "t": 9266,
+    "end": 9276,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "45",
+     "75"
+    ],
+    "body": "",
+    "out": 31,
+    "tokens": 215
+   },
+   {
+    "t": 9915,
+    "end": 9920,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "376",
+     "397"
+    ],
+    "body": "",
+    "out": 32,
+    "tokens": 181
+   },
+   {
+    "t": 10503,
+    "end": 10507,
+    "action": "read",
+    "args": [
+     "tests/test_more.py",
+     "248",
+     "266"
+    ],
+    "body": "",
+    "out": 33,
+    "tokens": 173
+   },
+   {
+    "t": 10945,
+    "end": 11154,
+    "action": "run",
+    "args": [],
+    "body": "from more_itertools import peekable\nprint(list(peekable('ab')))\nprint(peekable[str])\n",
+    "out": 7,
+    "tokens": 69
+   },
+   {
+    "t": 14066,
+    "end": 14070,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "1",
+     "44"
+    ],
+    "body": "",
+    "out": 34,
+    "tokens": 312
+   },
+   {
+    "t": 21598,
+    "end": 21629,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from threading import Lock\",\"from threading import Lock\\nfrom types import GenericAlias\"],[\"    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\"]]\n",
+    "out": 3,
+    "tokens": 101
+   },
+   {
+    "t": 22171,
+    "end": 22176,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"    cls = mi.peekable\\n\",\"    cls = mi.peekable\\n\\n    def test_runtime_generic(self):\\n        alias = mi.peekable[str]\\n        self.assertIs(alias.__origin__, mi.peekable)\\n        self.assertEqual(alias.__args__, (str,))\\n        for cls in (alias, mi.peekable):\\n            values = cls(\\\"ab\\\")\\n            self.assertEqual(values.peek(), \\\"a\\\")\\n            self.assertEqual(list(values), [\\\"a\\\", \\\"b\\\"])\\n\"]]\n",
+    "out": 3,
+    "tokens": 122
+   },
+   {
+    "t": 22920,
+    "end": 24439,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 35,
+    "tokens": 30
+   },
+   {
+    "t": 29107,
+    "end": 29109,
+    "action": "done",
+    "args": [],
+    "body": "Reproduced runtime TypeError and added GenericAlias support matching existing generic stub. All 20 PeekableTests passed including parameterized and plain iteration. Other Python versions untested.\n",
+    "out": 5,
+    "tokens": 39
+   }
+  ],
+  "h3": [
+   {
+    "t": 0,
+    "end": 3,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 14,
+    "tokens": 174
+   },
+   {
+    "t": 3463,
+    "end": 3672,
+    "action": "find",
+    "args": [
+     "class peekable|class Peekable|GenericAlias|class_getitem|class .*\\(Iterator|from collections.abc|requires-python",
+     "more_itertools/more.py",
+     "tests/test_more.py",
+     "more_itertools/more.pyi",
+     "pyproject.toml"
+    ],
+    "body": "",
+    "out": 36,
+    "tokens": 190
+   },
+   {
+    "t": 6991,
+    "end": 7021,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "360",
+     "382"
+    ],
+    "body": "",
+    "out": 37,
+    "tokens": 200
+   },
+   {
+    "t": 11943,
+    "end": 11946,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from collections.abc import Sequence\",\"from collections.abc import Iterator, Sequence\"],[\"class peekable:\",\"class peekable(Iterator):\"]]\n",
+    "out": 3,
+    "tokens": 41
+   },
+   {
+    "t": 17163,
+    "end": 17166,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"class PeekableTests(PeekableMixinTests, TestCase):\",\"class PeekableTests(PeekableMixinTests, TestCase):\\n    def test_runtime_annotation(self):\\n        from typing import get_type_hints\\n\\n        def first(it: mi.peekable[str]):\\n            return it.peek()\\n\\n        hint = get_type_hints(first)['it']\\n        self.assertIs(hint.__origin__, mi.peekable)\\n        self.assertEqual(hint.__args__, (str,))\\n        items = mi.peekable[str]('ab')\\n        self.assertEqual(first(items), 'a')\\n        self.assertEqual(list(items), ['a', 'b'])\\n\"]]\n",
+    "out": 3,
+    "tokens": 162
+   },
+   {
+    "t": 19933,
+    "end": 21153,
+    "action": "run",
+    "args": [
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 38,
+    "tokens": 30
+   },
+   {
+    "t": 24517,
+    "end": 24518,
+    "action": "done",
+    "args": [],
+    "body": "peekable inherits collections.abc.Iterator, enabling runtime generic annotations consistent with its stub. All 20 PeekableTests passed, including get_type_hints and parameterized construction. Full suite external.\n",
+    "out": 5,
+    "tokens": 42
+   }
+  ],
+  "i3": [
+   {
+    "t": 0,
+    "end": 3,
+    "action": "start",
+    "args": [],
+    "body": "",
+    "out": 0,
+    "tokens": 57
+   },
+   {
+    "t": 2749,
+    "end": 2856,
+    "action": "find",
+    "args": [
+     "GenericAlias|class peekable|__class_getitem__|requires-python|class Peekable"
+    ],
+    "body": "",
+    "out": 1,
+    "tokens": 105
+   },
+   {
+    "t": 6841,
+    "end": 6848,
+    "action": "find",
+    "args": [
+     "^class |^from types|^from operator|^from typing",
+     "more_itertools/more.py",
+     "more_itertools/more.pyi"
+    ],
+    "body": "",
+    "out": 39,
+    "tokens": 649
+   },
+   {
+    "t": 10757,
+    "end": 10771,
+    "action": "find",
+    "args": [
+     "^    def __init__|^from ",
+     "more_itertools/more.py"
+    ],
+    "body": "",
+    "out": 40,
+    "tokens": 534
+   },
+   {
+    "t": 13948,
+    "end": 13951,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "376",
+     "380"
+    ],
+    "body": "",
+    "out": 41,
+    "tokens": 54
+   },
+   {
+    "t": 14348,
+    "end": 14353,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "4527",
+     "4531"
+    ],
+    "body": "",
+    "out": 42,
+    "tokens": 62
+   },
+   {
+    "t": 14710,
+    "end": 14713,
+    "action": "read",
+    "args": [
+     "more_itertools/more.py",
+     "5373",
+     "5377"
+    ],
+    "body": "",
+    "out": 43,
+    "tokens": 59
+   },
+   {
+    "t": 20959,
+    "end": 20967,
+    "action": "patch",
+    "args": [
+     "more_itertools/more.py"
+    ],
+    "body": "[[\"from threading import Lock\",\"from threading import Lock\\nfrom types import GenericAlias\"],[\"    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._it = iter(iterable)\\n        self._cache = deque()\"],[\"    def __init__(self, iterable, length):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, length):\"],[\"    def __init__(self, iterable, key, validator=None):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, key, validator=None):\"],[\"    def __init__(self, iterable, *args):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, *args):\"],[\"    def __init__(self, iterable, maxlen=None):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, maxlen=None):\"],[\"    def __init__(self, limit_seconds, iterable):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, limit_seconds, iterable):\"],[\"    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\"],[\"    def __init__(self, iterable):\\n        self._iterator = iter(iterable)\\n        self.items_seen = 0\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._iterator = iter(iterable)\\n        self.items_seen = 0\"],[\"    def __init__(self, iterable):\\n        self.iterator = iter(iterable)\\n        self.lock = Lock()\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self.iterator = iter(iterable)\\n        self.lock = Lock()\"]]\n",
+    "out": 3,
+    "tokens": 513
+   },
+   {
+    "t": 28582,
+    "end": 28586,
+    "action": "patch",
+    "args": [
+     "tests/test_more.py"
+    ],
+    "body": "[[\"class PeekableTests(PeekableMixinTests, TestCase):\",\"class GenericAliasTests(TestCase):\\n    def test_runtime_annotations(self):\\n        from typing import get_args, get_origin, get_type_hints\\n\\n        def f(it: mi.peekable[str]):\\n            return it.peek()\\n\\n        self.assertEqual(get_type_hints(f)['it'], mi.peekable[str])\\n        self.assertEqual(f(mi.peekable[str](['a'])), 'a')\\n        for cls in (\\n            mi.peekable, mi.sized_iterator, mi.islice_extended, mi.seekable,\\n            mi.time_limited, mi.callback_iter, mi.countable, mi.serialize,\\n        ):\\n            with self.subTest(cls=cls):\\n                self.assertIs(get_origin(cls[str]), cls)\\n                self.assertEqual(get_args(cls[str]), (str,))\\n        self.assertIs(get_origin(mi.bucket[str, int]), mi.bucket)\\n        self.assertEqual(get_args(mi.bucket[str, int]), (str, int))\\n\\n\\nclass PeekableTests(PeekableMixinTests, TestCase):\"]]\n",
+    "out": 3,
+    "tokens": 254
+   },
+   {
+    "t": 31655,
+    "end": 32326,
+    "action": "run",
+    "args": [
+     "tests.test_more.GenericAliasTests",
+     "tests.test_more.PeekableTests"
+    ],
+    "body": "",
+    "out": 4,
+    "tokens": 36
+   },
+   {
+    "t": 36872,
+    "end": 36875,
+    "action": "done",
+    "args": [],
+    "body": "Implemented runtime GenericAlias support on peekable and other generic classes lacking it in more.py, matching existing stubs. Tested annotation resolution, construction and introspection. 20 focused tests passed.\n",
+    "out": 5,
+    "tokens": 41
+   }
+  ]
+ },
+ "outputs": [
+  "\nIt would be great if we could hint the type e.g. like:\n\n```py\ndef f(it: peekable[str]):\n    pass\n```\n\nCurrently this works as workaround:\n```py\ndef f(it: 'peekable[str]'):\n    pass\n```",
+  "more_itertools/more.py:317:class peekable:\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\npyproject.toml:9:requires-python = \">=3.10\"\ntests/test_more.py:209:class PeekableMixinTests:\ntests/test_more.py:250:class PeekableTests(PeekableMixinTests, TestCase):",
+  "1:import math\n2:\n3:from collections import Counter, defaultdict, deque\n4:from collections.abc import Sequence\n5:from contextlib import suppress\n6:from functools import cached_property, partial, wraps\n7:from heapq import heapify, heapreplace\n8:from itertools import (\n9:    chain,\n10:    combinations,\n11:    compress,\n12:    count,\n13:    cycle,\n14:    dropwhile,\n15:    groupby,\n16:    islice,\n17:    permutations,\n18:    repeat,\n19:    starmap,\n20:    takewhile,\n21:    tee,\n22:    zip_longest,\n23:    product,\n24:)\n25:from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau\n26:from math import ceil, prod\n27:from queue import Empty, Queue\n28:from random import random, randrange, shuffle, uniform\n29:from operator import (\n30:    attrgetter,\n31:    getitem,\n32:    is_not,\n33:    itemgetter,\n34:    lt,\n35:    neg,\n36:    sub,\n37:    gt,\n38:)\n39:from sys import maxsize\n40:from time import monotonic\n41:from threading import Lock\n42:\n43:from .recipes import (\n44:    _marker,\n45:    consume,\n46:    first_true,\n47:    flatten,\n48:    is_prime,\n49:    nth,\n50:    powerset,\n51:    sieve,\n52:    take,\n53:    unique_everseen,\n54:    all_equal,\n55:    batched,\n56:)\n57:\n58:__all__ = [\n59:    'AbortThread',\n60:    'SequenceView',\n61:    'adjacent',\n62:    'all_unique',\n63:    'always_iterable',\n64:    'always_reversible',\n65:    'argmax',",
+  "saved",
+  "exit 0\n....................\n----------------------------------------------------------------------\nRan 20 tests in 0.011s\n\nOK\n",
+  "submitted",
+  "---\nname: evidence-driven-development-v02\ndescription: Use for code changes, debugging, test design or ambiguous product requirements. Select checks by risk.\nmetadata:\n  version: \"0.2\"\n---\n# Evidence-driven development v0.2\n\nRead the affected code. Make the smallest supported change. Run a focused check and report evidence and limits. For a clear local change, stop there.\n\nActivate only matching checks, combining as needed.\n\n- Missing contract: check local evidence first. Ask only if a remaining choice changes observable behavior. Never invent policy.\n- Public API or shared behavior: inspect existing tests. Capture old outputs before editing. Test new behavior AND replay unchanged calls, including omitted arguments, overloads, wrappers/chaining, iteration over arrays and objects. When adding a positional option, exercise callbacks with an index or object key equal to the option and a trailing collection. Preserve legacy semantics and errors. Flag incompatible requirements.\n- Defect: reproduce first, patch the cause and rerun with a nearby counterexample.\n- Test generation: assert public results at boundaries and on typical inputs. Include a case that fails under a plausible mutation. Never weaken existing tests.\n\nCorrect observed failures and rerun. State any untested paths. Do not claim a pass without execution.\n\nIt would be great if we could hint the type e.g. like:\n\n```py\ndef f(it: peekable[str]):\n    pass\n```\n\nCurrently this works as workaround:\n```py\ndef f(it: 'peekable[str]'):\n    pass\n```",
+  "exit 1\n['a', 'b']\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\nTypeError: type 'peekable' is not subscriptable\n",
+  "42:\n43:from .recipes import (\n44:    _marker,\n45:    consume,\n46:    first_true,\n47:    flatten,\n48:    is_prime,\n49:    nth,\n50:    powerset,\n51:    sieve,\n52:    take,\n53:    unique_everseen,\n54:    all_equal,\n55:    batched,\n56:)\n57:\n58:__all__ = [\n59:    'AbortThread',\n60:    'SequenceView',\n61:    'adjacent',\n62:    'all_unique',\n63:    'always_iterable',\n64:    'always_reversible',\n65:    'argmax',\n66:    'argmin',",
+  "372:        []\n373:\n374:    \"\"\"\n375:\n376:    def __init__(self, iterable):\n377:        self._it = iter(iterable)\n378:        self._cache = deque()\n379:\n380:    def __iter__(self):\n381:        return self\n382:\n383:    def __bool__(self):\n384:        try:\n385:            self.peek()\n386:        except StopIteration:\n387:            return False\n388:        return True",
+  "248:\n249:\n250:class PeekableTests(PeekableMixinTests, TestCase):\n251:    cls = mi.peekable\n252:\n253:    def test_indexing(self):\n254:        \"\"\"\n255:        Indexing into the peekable shouldn't advance the iterator.\n256:        \"\"\"\n257:        p = mi.peekable('abcdefghijkl')\n258:\n259:        # The 0th index is what ``next()`` will return\n260:        self.assertEqual(p[0], 'a')\n261:        self.assertEqual(next(p), 'a')\n262:\n263:        # Indexing further into the peekable shouldn't advance the iterator\n264:        self.assertEqual(p[2], 'd')\n265:        self.assertEqual(next(p), 'b')\n266:\n267:        # The 0th index moves up with the iterator; the last index follows",
+  "33:    itemgetter,\n34:    lt,\n35:    neg,\n36:    sub,\n37:    gt,\n38:)\n39:from sys import maxsize\n40:from time import monotonic\n41:from threading import Lock\n42:",
+  "exit 0\n....................\n----------------------------------------------------------------------\nRan 20 tests in 0.010s\n\nOK\n",
+  "exit 0\n['a', 'b'] more_itertools.more.peekable[str]\n",
+  "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIt would be great if we could hint the type e.g. like:\n\n```py\ndef f(it: peekable[str]):\n    pass\n```\n\nCurrently this works as workaround:\n```py\ndef f(it: 'peekable[str]'):\n    pass\n```",
+  "more_itertools/more.py:317:class peekable:\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:223:class sized_iterator(Generic[_T], Iterator[_T], Sized):\nmore_itertools/more.pyi:264:class bucket(Generic[_T, _U], Container[_U]):\nmore_itertools/more.pyi:504:class numeric_range(Generic[_T, _U], Sequence[_T], Hashable, Reversible[_T]):\nmore_itertools/more.pyi:550:class islice_extended(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:572:class SequenceView(Generic[_T], Sequence[_T]):\nmore_itertools/more.pyi:580:class seekable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:658:class time_limited(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:720:class callback_iter(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:772:class countable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:951:class serialize(Generic[_T], Iterator[_T]):\npyproject.toml:9:requires-python = \">=3.10\"\ntests/test_more.py:209:class PeekableMixinTests:\ntests/test_more.py:250:class PeekableTests(PeekableMixinTests, TestCase):",
+  "more_itertools/more.py:39:from sys import maxsize\nmore_itertools/more.py:40:from time import monotonic\nmore_itertools/more.py:317:class peekable:\nmore_itertools/more.py:376:    def __init__(self, iterable):\nmore_itertools/more.py:576:class sized_iterator:\nmore_itertools/more.py:593:    def __init__(self, iterable, length):\nmore_itertools/more.py:1124:class bucket:\nmore_itertools/more.py:1167:    def __init__(self, iterable, key, validator=None):\nmore_itertools/more.py:2235:class numeric_range(Sequence):\nmore_itertools/more.py:2289:    def __init__(self, *args):\nmore_itertools/more.py:2612:class islice_extended:\nmore_itertools/more.py:2638:    def __init__(self, iterable, *args):\nmore_itertools/more.py:2876:class SequenceView(Sequence):\nmore_itertools/more.py:2906:    def __init__(self, target):\nmore_itertools/more.py:2921:class seekable:\nmore_itertools/more.py:3022:    def __init__(self, iterable, maxlen=None):\nmore_itertools/more.py:3082:class run_length:\nmore_itertools/more.py:3530:class time_limited:\nmore_itertools/more.py:3557:    def __init__(self, limit_seconds, iterable):\nmore_itertools/more.py:3991:class AbortThread(BaseException):\nmore_itertools/more.py:3995:class callback_iter:\nmore_itertools/more.py:4051:    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\nmore_itertools/more.py:4509:class countable:\nmore_itertools/more.py:4527:    def __init__(self, iterable):\nmore_itertools/more.py:5363:class serialize:\nmore_itertools/more.py:5373:    def __init__(self, iterable):\nmore_itertools/more.py:5437:class _concurrent_tee:\nmore_itertools/more.py:5440:    def __init__(self, iterable):",
+  "370:        >>> if not p:  # peekable is exhausted\n371:        ...     list(p)\n372:        []\n373:\n374:    \"\"\"\n375:\n376:    def __init__(self, iterable):\n377:        self._it = iter(iterable)\n378:        self._cache = deque()\n379:\n380:    def __iter__(self):\n381:        return self\n382:",
+  "exit 0\n....................\n----------------------------------------------------------------------\nRan 20 tests in 0.014s\n\nOK\n",
+  "more_itertools/more.py:317:class peekable:\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\ntests/test_more.py:209:class PeekableMixinTests:\ntests/test_more.py:250:class PeekableTests(PeekableMixinTests, TestCase):",
+  "pyproject.toml:9:requires-python = \">=3.10\"",
+  "1:import math\n2:\n3:from collections import Counter, defaultdict, deque\n4:from collections.abc import Sequence\n5:from contextlib import suppress\n6:from functools import cached_property, partial, wraps\n7:from heapq import heapify, heapreplace\n8:from itertools import (\n9:    chain,\n10:    combinations,\n11:    compress,\n12:    count,\n13:    cycle,\n14:    dropwhile,\n15:    groupby,\n16:    islice,\n17:    permutations,\n18:    repeat,\n19:    starmap,\n20:    takewhile,\n21:    tee,\n22:    zip_longest,\n23:    product,\n24:)\n25:from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau\n26:from math import ceil, prod\n27:from queue import Empty, Queue\n28:from random import random, randrange, shuffle, uniform\n29:from operator import (\n30:    attrgetter,\n31:    getitem,\n32:    is_not,\n33:    itemgetter,\n34:    lt,\n35:    neg,\n36:    sub,\n37:    gt,\n38:)\n39:from sys import maxsize\n40:from time import monotonic\n41:from threading import Lock\n42:\n43:from .recipes import (\n44:    _marker,\n45:    consume,",
+  "370:        >>> if not p:  # peekable is exhausted\n371:        ...     list(p)\n372:        []\n373:\n374:    \"\"\"\n375:\n376:    def __init__(self, iterable):\n377:        self._it = iter(iterable)\n378:        self._cache = deque()\n379:\n380:    def __iter__(self):\n381:        return self\n382:\n383:    def __bool__(self):\n384:        try:\n385:            self.peek()\n386:        except StopIteration:\n387:            return False\n388:        return True\n389:",
+  "exit 0\n....................\n----------------------------------------------------------------------\nRan 20 tests in 0.012s\n\nOK\n",
+  "more_itertools/more.py:317:class peekable:\nmore_itertools/more.py:323:        >>> p = peekable(['a', 'b'])\nmore_itertools/more.py:332:        >>> p = peekable([])\nmore_itertools/more.py:339:        >>> p = peekable([1, 2, 3])\nmore_itertools/more.py:352:        >>> p = peekable(['a', 'b', 'c', 'd'])\nmore_itertools/more.py:366:        >>> p = peekable(['a', 'b'])\nmore_itertools/more.py:411:            >>> p = peekable([1, 2, 3])\nmore_itertools/more.py:421:            >>> p = peekable([])\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\npyproject.toml:9:requires-python = \">=3.10\"\ntests/test_more.py:209:class PeekableMixinTests:\ntests/test_more.py:210:    \"\"\"Common tests for ``peekable()`` and ``seekable()`` behavior\"\"\"\ntests/test_more.py:250:class PeekableTests(PeekableMixinTests, TestCase):\ntests/test_more.py:257:        p = mi.peekable('abcdefghijkl')\ntests/test_more.py:282:        p = mi.peekable(seq)\ntests/test_more.py:309:            p = mi.peekable(it)\ntests/test_more.py:318:        p = mi.peekable(iter(iterable))\ntests/test_more.py:336:        it = mi.peekable(range(2))\ntests/test_more.py:356:        it = mi.peekable(range(5))\ntests/test_more.py:366:        it = mi.peekable([])\ntests/test_more.py:375:        it = mi.peekable(range(5))\ntests/test_more.py:389:        it = mi.peekable(range(5))\ntests/test_more.py:403:        it = mi.peekable(range(3))\ntests/test_more.py:413:        p = mi.peekable(seq)\ntests/test_more.py:431:        p = mi.peekable(seq)\ntests/test_more.py:449:        it = mi.peekable(range(5))\ntests/test_more.py:459:        it = mi.peekable(range(5))\ntests/test_more.py:469:        it = mi.peekable(range(3))\ntests/test_more.py:6526:        input_stream = mi.peekable(iter('ABCDEFGHIJKLM'))",
+  "1:import math\n2:\n3:from collections import Counter, defaultdict, deque\n4:from collections.abc import Sequence\n5:from contextlib import suppress\n6:from functools import cached_property, partial, wraps\n7:from heapq import heapify, heapreplace\n8:from itertools import (\n9:    chain,\n10:    combinations,\n11:    compress,\n12:    count,\n13:    cycle,\n14:    dropwhile,\n15:    groupby,\n16:    islice,\n17:    permutations,\n18:    repeat,\n19:    starmap,\n20:    takewhile,\n21:    tee,\n22:    zip_longest,\n23:    product,\n24:)\n25:from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau\n26:from math import ceil, prod\n27:from queue import Empty, Queue\n28:from random import random, randrange, shuffle, uniform\n29:from operator import (\n30:    attrgetter,\n31:    getitem,\n32:    is_not,\n33:    itemgetter,\n34:    lt,\n35:    neg,\n36:    sub,\n37:    gt,\n38:)\n39:from sys import maxsize\n40:from time import monotonic\n41:from threading import Lock\n42:\n43:from .recipes import (\n44:    _marker,\n45:    consume,\n46:    first_true,\n47:    flatten,\n48:    is_prime,\n49:    nth,\n50:    powerset,\n51:    sieve,\n52:    take,\n53:    unique_everseen,\n54:    all_equal,\n55:    batched,\n56:)\n57:\n58:__all__ = [\n59:    'AbortThread',\n60:    'SequenceView',",
+  "250:class PeekableTests(PeekableMixinTests, TestCase):\n251:    def test_runtime_generic(self):\n252:        from typing import get_args, get_origin\n253:\n254:        alias = mi.peekable[str]\n255:        self.assertIs(get_origin(alias), mi.peekable)\n256:        self.assertEqual(get_args(alias), (str,))\n257:        self.assertEqual(alias('abc').peek(), 'a')\n258:\n259:    cls = mi.peekable\n260:\n261:    def test_indexing(self):\n262:        \"\"\"\n263:        Indexing into the peekable shouldn't advance the iterator.\n264:        \"\"\"\n265:        p = mi.peekable('abcdefghijkl')",
+  "1:import math\n2:\n3:from collections import Counter, defaultdict, deque\n4:from collections.abc import Sequence\n5:from contextlib import suppress\n6:from functools import cached_property, partial, wraps\n7:from heapq import heapify, heapreplace\n8:from itertools import (\n9:    chain,\n10:    combinations,\n11:    compress,\n12:    count,\n13:    cycle,\n14:    dropwhile,\n15:    groupby,\n16:    islice,\n17:    permutations,\n18:    repeat,\n19:    starmap,\n20:    takewhile,\n21:    tee,\n22:    zip_longest,\n23:    product,\n24:)\n25:from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau\n26:from math import ceil, prod\n27:from queue import Empty, Queue\n28:from random import random, randrange, shuffle, uniform\n29:from operator import (\n30:    attrgetter,\n31:    getitem,\n32:    is_not,\n33:    itemgetter,\n34:    lt,\n35:    neg,\n36:    sub,\n37:    gt,\n38:)\n39:from sys import maxsize\n40:from time import monotonic\n41:from threading import Lock\n42:\n43:from .recipes import (\n44:    _marker,\n45:    consume,\n46:    first_true,\n47:    flatten,\n48:    is_prime,\n49:    nth,\n50:    powerset,\n51:    sieve,\n52:    take,\n53:    unique_everseen,\n54:    all_equal,\n55:    batched,",
+  "375:\n376:    def __init__(self, iterable):\n377:        self._it = iter(iterable)\n378:        self._cache = deque()\n379:\n380:    def __iter__(self):\n381:        return self\n382:\n383:    def __bool__(self):\n384:        try:\n385:            self.peek()\n386:        except StopIteration:\n387:            return False\n388:        return True\n389:\n390:    def peek(self, default=_marker):\n391:        \"\"\"Return the item that will be next returned from ``next()``.\n392:\n393:        Return ``default`` if there are no items left. If ``default`` is not\n394:        provided, raise ``StopIteration``.\n395:\n396:        \"\"\"\n397:        if not self._cache:\n398:            try:\n399:                self._cache.append(next(self._it))\n400:            except StopIteration:",
+  "245:        self.assertEqual(p.peek(), 1)\n246:        self.assertEqual(p.peek(), 1)\n247:        self.assertEqual(next(p), 1)\n248:\n249:\n250:class PeekableTests(PeekableMixinTests, TestCase):\n251:    cls = mi.peekable\n252:\n253:    def test_indexing(self):\n254:        \"\"\"\n255:        Indexing into the peekable shouldn't advance the iterator.\n256:        \"\"\"\n257:        p = mi.peekable('abcdefghijkl')\n258:\n259:        # The 0th index is what ``next()`` will return\n260:        self.assertEqual(p[0], 'a')\n261:        self.assertEqual(next(p), 'a')\n262:\n263:        # Indexing further into the peekable shouldn't advance the iterator\n264:        self.assertEqual(p[2], 'd')\n265:        self.assertEqual(next(p), 'b')",
+  "exit 1\n.E..................\n======================================================================\nERROR: test_generic_alias (tests.test_more.PeekableTests.test_generic_alias)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 254, in test_generic_alias\n    alias = mi.peekable[str]\n            ~~~~~~~~~~~^^^^^\nTypeError: type 'peekable' is not subscriptable\n\n----------------------------------------------------------------------\nRan 20 tests in 0.016s\n\nFAILED (errors=1)\n",
+  "45:    consume,\n46:    first_true,\n47:    flatten,\n48:    is_prime,\n49:    nth,\n50:    powerset,\n51:    sieve,\n52:    take,\n53:    unique_everseen,\n54:    all_equal,\n55:    batched,\n56:)\n57:\n58:__all__ = [\n59:    'AbortThread',\n60:    'SequenceView',\n61:    'adjacent',\n62:    'all_unique',\n63:    'always_iterable',\n64:    'always_reversible',\n65:    'argmax',\n66:    'argmin',\n67:    'bucket',\n68:    'callback_iter',\n69:    'chunked',\n70:    'chunked_even',\n71:    'circular_shifts',\n72:    'collapse',\n73:    'combination_index',\n74:    'combination_with_replacement_index',\n75:    'concurrent_tee',",
+  "376:    def __init__(self, iterable):\n377:        self._it = iter(iterable)\n378:        self._cache = deque()\n379:\n380:    def __iter__(self):\n381:        return self\n382:\n383:    def __bool__(self):\n384:        try:\n385:            self.peek()\n386:        except StopIteration:\n387:            return False\n388:        return True\n389:\n390:    def peek(self, default=_marker):\n391:        \"\"\"Return the item that will be next returned from ``next()``.\n392:\n393:        Return ``default`` if there are no items left. If ``default`` is not\n394:        provided, raise ``StopIteration``.\n395:\n396:        \"\"\"\n397:        if not self._cache:",
+  "248:\n249:\n250:class PeekableTests(PeekableMixinTests, TestCase):\n251:    cls = mi.peekable\n252:\n253:    def test_indexing(self):\n254:        \"\"\"\n255:        Indexing into the peekable shouldn't advance the iterator.\n256:        \"\"\"\n257:        p = mi.peekable('abcdefghijkl')\n258:\n259:        # The 0th index is what ``next()`` will return\n260:        self.assertEqual(p[0], 'a')\n261:        self.assertEqual(next(p), 'a')\n262:\n263:        # Indexing further into the peekable shouldn't advance the iterator\n264:        self.assertEqual(p[2], 'd')\n265:        self.assertEqual(next(p), 'b')\n266:",
+  "1:import math\n2:\n3:from collections import Counter, defaultdict, deque\n4:from collections.abc import Sequence\n5:from contextlib import suppress\n6:from functools import cached_property, partial, wraps\n7:from heapq import heapify, heapreplace\n8:from itertools import (\n9:    chain,\n10:    combinations,\n11:    compress,\n12:    count,\n13:    cycle,\n14:    dropwhile,\n15:    groupby,\n16:    islice,\n17:    permutations,\n18:    repeat,\n19:    starmap,\n20:    takewhile,\n21:    tee,\n22:    zip_longest,\n23:    product,\n24:)\n25:from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau\n26:from math import ceil, prod\n27:from queue import Empty, Queue\n28:from random import random, randrange, shuffle, uniform\n29:from operator import (\n30:    attrgetter,\n31:    getitem,\n32:    is_not,\n33:    itemgetter,\n34:    lt,\n35:    neg,\n36:    sub,\n37:    gt,\n38:)\n39:from sys import maxsize\n40:from time import monotonic\n41:from threading import Lock\n42:\n43:from .recipes import (\n44:    _marker,",
+  "exit 0\n....................\n----------------------------------------------------------------------\nRan 20 tests in 0.047s\n\nOK\n",
+  "more_itertools/more.py:4:from collections.abc import Sequence\nmore_itertools/more.py:317:class peekable:\nmore_itertools/more.pyi:8:from collections.abc import (\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\npyproject.toml:9:requires-python = \">=3.10\"\ntests/test_more.py:9:from collections.abc import Set, Sequence, Iterable, Iterator, Hashable\ntests/test_more.py:209:class PeekableMixinTests:\ntests/test_more.py:250:class PeekableTests(PeekableMixinTests, TestCase):",
+  "360:    Negative indexes are supported, but be aware that they will cache the\n361:    remaining items in the source iterator, which may require significant\n362:    storage.\n363:\n364:    To check whether a peekable is exhausted, check its truth value:\n365:\n366:        >>> p = peekable(['a', 'b'])\n367:        >>> if p:  # peekable has items\n368:        ...     list(p)\n369:        ['a', 'b']\n370:        >>> if not p:  # peekable is exhausted\n371:        ...     list(p)\n372:        []\n373:\n374:    \"\"\"\n375:\n376:    def __init__(self, iterable):\n377:        self._it = iter(iterable)\n378:        self._cache = deque()\n379:\n380:    def __iter__(self):\n381:        return self\n382:",
+  "exit 0\n....................\n----------------------------------------------------------------------\nRan 20 tests in 0.015s\n\nOK\n",
+  "more_itertools/more.py:29:from operator import (\nmore_itertools/more.py:317:class peekable:\nmore_itertools/more.py:576:class sized_iterator:\nmore_itertools/more.py:1124:class bucket:\nmore_itertools/more.py:2235:class numeric_range(Sequence):\nmore_itertools/more.py:2612:class islice_extended:\nmore_itertools/more.py:2876:class SequenceView(Sequence):\nmore_itertools/more.py:2921:class seekable:\nmore_itertools/more.py:3082:class run_length:\nmore_itertools/more.py:3530:class time_limited:\nmore_itertools/more.py:3991:class AbortThread(BaseException):\nmore_itertools/more.py:3995:class callback_iter:\nmore_itertools/more.py:4509:class countable:\nmore_itertools/more.py:5363:class serialize:\nmore_itertools/more.py:5437:class _concurrent_tee:\nmore_itertools/more.pyi:22:from typing import (\nmore_itertools/more.pyi:31:from typing_extensions import Protocol\nmore_itertools/more.pyi:176:class _SizedIterable(Protocol[_T_co], Sized, Iterable[_T_co]): ...\nmore_itertools/more.pyi:179:class _SizedReversible(Protocol[_T_co], Sized, Reversible[_T_co]): ...\nmore_itertools/more.pyi:182:class _SupportsSlicing(Protocol[_T_co]):\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:223:class sized_iterator(Generic[_T], Iterator[_T], Sized):\nmore_itertools/more.pyi:264:class bucket(Generic[_T, _U], Container[_U]):\nmore_itertools/more.pyi:504:class numeric_range(Generic[_T, _U], Sequence[_T], Hashable, Reversible[_T]):\nmore_itertools/more.pyi:550:class islice_extended(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:572:class SequenceView(Generic[_T], Sequence[_T]):\nmore_itertools/more.pyi:580:class seekable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:595:class run_length:\nmore_itertools/more.pyi:658:class time_limited(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:717:class AbortThread(BaseException):\nmore_itertools/more.pyi:720:class callback_iter(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:772:class countable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:849:class _SupportsLessThan(Protocol):\nmore_itertools/more.pyi:951:class serialize(Generic[_T], Iterator[_T]):",
+  "more_itertools/more.py:3:from collections import Counter, defaultdict, deque\nmore_itertools/more.py:4:from collections.abc import Sequence\nmore_itertools/more.py:5:from contextlib import suppress\nmore_itertools/more.py:6:from functools import cached_property, partial, wraps\nmore_itertools/more.py:7:from heapq import heapify, heapreplace\nmore_itertools/more.py:8:from itertools import (\nmore_itertools/more.py:25:from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau\nmore_itertools/more.py:26:from math import ceil, prod\nmore_itertools/more.py:27:from queue import Empty, Queue\nmore_itertools/more.py:28:from random import random, randrange, shuffle, uniform\nmore_itertools/more.py:29:from operator import (\nmore_itertools/more.py:39:from sys import maxsize\nmore_itertools/more.py:40:from time import monotonic\nmore_itertools/more.py:41:from threading import Lock\nmore_itertools/more.py:43:from .recipes import (\nmore_itertools/more.py:376:    def __init__(self, iterable):\nmore_itertools/more.py:593:    def __init__(self, iterable, length):\nmore_itertools/more.py:1167:    def __init__(self, iterable, key, validator=None):\nmore_itertools/more.py:2289:    def __init__(self, *args):\nmore_itertools/more.py:2638:    def __init__(self, iterable, *args):\nmore_itertools/more.py:2906:    def __init__(self, target):\nmore_itertools/more.py:3022:    def __init__(self, iterable, maxlen=None):\nmore_itertools/more.py:3557:    def __init__(self, limit_seconds, iterable):\nmore_itertools/more.py:4051:    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\nmore_itertools/more.py:4527:    def __init__(self, iterable):\nmore_itertools/more.py:5373:    def __init__(self, iterable):\nmore_itertools/more.py:5440:    def __init__(self, iterable):",
+  "376:    def __init__(self, iterable):\n377:        self._it = iter(iterable)\n378:        self._cache = deque()\n379:\n380:    def __iter__(self):",
+  "4527:    def __init__(self, iterable):\n4528:        self._iterator = iter(iterable)\n4529:        self.items_seen = 0\n4530:\n4531:    def __iter__(self):",
+  "5373:    def __init__(self, iterable):\n5374:        self.iterator = iter(iterable)\n5375:        self.lock = Lock()\n5376:\n5377:    def __iter__(self):"
+ ]
+}

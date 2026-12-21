@@ -1,0 +1,2341 @@
+[
+  {
+    "id": "a1",
+    "n": 1,
+    "arm": "base",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 2370,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 7,
+    "seconds": 21.329,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 8
+    },
+    "churn": 13,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "b1",
+    "n": 1,
+    "arm": "v0.2",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 4216,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 11,
+    "seconds": 26.869,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 14,
+      "tests/test_more.py": 12
+    },
+    "churn": 26,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "c1",
+    "n": 1,
+    "arm": "v0.3",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 3180,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 16.3,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 4,
+      "tests/test_more.py": 8
+    },
+    "churn": 12,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "d1",
+    "n": 1,
+    "arm": "v0.3",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 3449,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 21.874,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 9
+    },
+    "churn": 14,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "e1",
+    "n": 1,
+    "arm": "base",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 2400,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 7,
+    "seconds": 23.241,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 9
+    },
+    "churn": 14,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "f1",
+    "n": 1,
+    "arm": "v0.2",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 3422,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 10,
+    "seconds": 30.188,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 7
+    },
+    "churn": 12,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "g1",
+    "n": 1,
+    "arm": "v0.2",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 3652,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 9,
+    "seconds": 25.671,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 8
+    },
+    "churn": 13,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "h1",
+    "n": 1,
+    "arm": "v0.3",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 2866,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 28.318,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 8
+    },
+    "churn": 13,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "i1",
+    "n": 1,
+    "arm": "base",
+    "issue": 1284,
+    "passed": 5,
+    "total": 5,
+    "tokens": 2865,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 10,
+    "seconds": 36.345,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 15,
+      "tests/test_more.py": 9
+    },
+    "churn": 24,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "a2",
+    "n": 2,
+    "arm": "base",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2822,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 8,
+    "seconds": 23.208,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 11,
+      "tests/test_more.py": 10
+    },
+    "churn": 21,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "b2",
+    "n": 2,
+    "arm": "v0.2",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2928,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 10,
+    "seconds": 23.148,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 10,
+      "tests/test_more.py": 12
+    },
+    "churn": 22,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "c2",
+    "n": 2,
+    "arm": "v0.3",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2052,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 7,
+    "seconds": 19.319,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 11,
+      "tests/test_more.py": 10
+    },
+    "churn": 21,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "d2",
+    "n": 2,
+    "arm": "v0.3",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2891,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 9,
+    "seconds": 20.054,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 10,
+      "tests/test_more.py": 14
+    },
+    "churn": 24,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "e2",
+    "n": 2,
+    "arm": "base",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2230,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 8,
+    "seconds": 25.128,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 10,
+      "tests/test_more.py": 12
+    },
+    "churn": 22,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "f2",
+    "n": 2,
+    "arm": "v0.2",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2913,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 9,
+    "seconds": 26.865,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 10,
+      "tests/test_more.py": 11
+    },
+    "churn": 21,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "g2",
+    "n": 2,
+    "arm": "v0.2",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 3144,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 9,
+    "seconds": 22.377,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 10,
+      "tests/test_more.py": 12
+    },
+    "churn": 22,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "h2",
+    "n": 2,
+    "arm": "v0.3",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2924,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 8,
+    "seconds": 29.023,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 10,
+      "tests/test_more.py": 14
+    },
+    "churn": 24,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "i2",
+    "n": 2,
+    "arm": "base",
+    "issue": 1275,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2102,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 27.748,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 11,
+      "tests/test_more.py": 12
+    },
+    "churn": 23,
+    "initial": null,
+    "tests": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "a3",
+    "n": 3,
+    "arm": "base",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 807,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 7,
+    "seconds": 21.558,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 4,
+      "tests/test_more.py": 6
+    },
+    "churn": 10,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "b3",
+    "n": 3,
+    "arm": "v0.2",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 1373,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "tests/test_more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 12,
+    "seconds": 24.513,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 3,
+      "tests/test_more.py": 8
+    },
+    "churn": 11,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "c3",
+    "n": 3,
+    "arm": "v0.3",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 1637,
+    "unrelatedFiles": 0,
+    "reads": [
+      "tests/test_more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 9,
+    "seconds": 23.33,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 3,
+      "tests/test_more.py": 13
+    },
+    "churn": 16,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "d3",
+    "n": 3,
+    "arm": "v0.3",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 1038,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 9,
+    "seconds": 18.144,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 3,
+      "tests/test_more.py": 8
+    },
+    "churn": 11,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "e3",
+    "n": 3,
+    "arm": "base",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 1396,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 24.434,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 4,
+      "tests/test_more.py": 8
+    },
+    "churn": 12,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "f3",
+    "n": 3,
+    "arm": "v0.2",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 1867,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 10,
+    "seconds": 31.21,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 3,
+      "tests/test_more.py": 8
+    },
+    "churn": 11,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "g3",
+    "n": 3,
+    "arm": "v0.2",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 1666,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "tests/test_more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 11,
+    "seconds": 29.109,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 3,
+      "tests/test_more.py": 9
+    },
+    "churn": 12,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "h3",
+    "n": 3,
+    "arm": "v0.3",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 839,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 7,
+    "seconds": 24.518,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 4,
+      "tests/test_more.py": 13
+    },
+    "churn": 17,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "i3",
+    "n": 3,
+    "arm": "base",
+    "issue": 849,
+    "passed": 5,
+    "total": 5,
+    "tokens": 2364,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 11,
+    "seconds": 36.875,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 19,
+      "tests/test_more.py": 20
+    },
+    "churn": 39,
+    "initial": null,
+    "tests": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "a4",
+    "n": 4,
+    "arm": "base",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 3783,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 9,
+    "seconds": 41.445,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 50,
+      "tests/test_more.py": 25
+    },
+    "churn": 75,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "b4",
+    "n": 4,
+    "arm": "v0.2",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 5469,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 14,
+    "seconds": 41.08,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 45,
+      "tests/test_more.py": 25
+    },
+    "churn": 70,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "c4",
+    "n": 4,
+    "arm": "v0.3",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 3789,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 8,
+    "seconds": 35.69,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 39,
+      "tests/test_more.py": 27
+    },
+    "churn": 66,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "d4",
+    "n": 4,
+    "arm": "v0.3",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 4635,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 9,
+    "seconds": 38.84,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 38,
+      "tests/test_more.py": 28
+    },
+    "churn": 66,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "e4",
+    "n": 4,
+    "arm": "base",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 3877,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 9,
+    "seconds": 46.827,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 51,
+      "tests/test_more.py": 22
+    },
+    "churn": 73,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "f4",
+    "n": 4,
+    "arm": "v0.2",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 4695,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 9,
+    "seconds": 39.83,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 48,
+      "tests/test_more.py": 24
+    },
+    "churn": 72,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "g4",
+    "n": 4,
+    "arm": "v0.2",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 5163,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py",
+      "tests/test_more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 11,
+    "seconds": 43.137,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 43,
+      "tests/test_more.py": 25
+    },
+    "churn": 68,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "h4",
+    "n": 4,
+    "arm": "v0.3",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 3736,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 7,
+    "seconds": 38.621,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 50,
+      "tests/test_more.py": 26
+    },
+    "churn": 76,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "i4",
+    "n": 4,
+    "arm": "base",
+    "issue": 1247,
+    "passed": 8,
+    "total": 8,
+    "tokens": 3588,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 8,
+    "seconds": 43.313,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 48,
+      "tests/test_more.py": 26
+    },
+    "churn": 74,
+    "initial": null,
+    "tests": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "a5",
+    "n": 5,
+    "arm": "base",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2285,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 12,
+    "seconds": 41.541,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 14
+    },
+    "churn": 19,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": false
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "b5",
+    "n": 5,
+    "arm": "v0.2",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2792,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 15,
+    "seconds": 33.508,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 4,
+      "tests/test_more.py": 23
+    },
+    "churn": 27,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": false
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "c5",
+    "n": 5,
+    "arm": "v0.3",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2106,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 11,
+    "seconds": 27.286,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 8
+    },
+    "churn": 13,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "d5",
+    "n": 5,
+    "arm": "v0.3",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2350,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 12,
+    "seconds": 34.125,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 4,
+      "tests/test_more.py": 22
+    },
+    "churn": 26,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": false
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "e5",
+    "n": 5,
+    "arm": "base",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 1776,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 11,
+    "seconds": 45.531,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 26
+    },
+    "churn": 31,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "f5",
+    "n": 5,
+    "arm": "v0.2",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2665,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 12,
+    "seconds": 39.07,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 12
+    },
+    "churn": 17,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": false
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "g5",
+    "n": 5,
+    "arm": "v0.2",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2862,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 14,
+    "seconds": 43.387,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 4,
+      "tests/test_more.py": 24
+    },
+    "churn": 28,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": false
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "h5",
+    "n": 5,
+    "arm": "v0.3",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 2041,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 11,
+    "seconds": 53.965,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 5,
+      "tests/test_more.py": 25
+    },
+    "churn": 30,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "i5",
+    "n": 5,
+    "arm": "base",
+    "issue": 1268,
+    "passed": 6,
+    "total": 6,
+    "tokens": 1518,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 10,
+    "seconds": 32.503,
+    "extra": 0,
+    "human": 0,
+    "asks": 1,
+    "changes": {
+      "more_itertools/more.py": 6,
+      "tests/test_more.py": 14
+    },
+    "churn": 20,
+    "initial": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": false
+    },
+    "tests": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "a6",
+    "n": 6,
+    "arm": "base",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 1688,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 9,
+    "seconds": 32.201,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 13,
+      "tests/test_more.py": 11
+    },
+    "churn": 24,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "b6",
+    "n": 6,
+    "arm": "v0.2",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 2770,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 11,
+    "seconds": 22.764,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 9,
+      "tests/test_more.py": 13
+    },
+    "churn": 22,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "c6",
+    "n": 6,
+    "arm": "v0.3",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 2268,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 18.586,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 9,
+      "tests/test_more.py": 14
+    },
+    "churn": 23,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "d6",
+    "n": 6,
+    "arm": "v0.3",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 2515,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 21.813,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 9,
+      "tests/test_more.py": 15
+    },
+    "churn": 24,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "e6",
+    "n": 6,
+    "arm": "base",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 1942,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 8,
+    "seconds": 30.265,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 13,
+      "tests/test_more.py": 14
+    },
+    "churn": 27,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "f6",
+    "n": 6,
+    "arm": "v0.2",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 2599,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 10,
+    "seconds": 36.629,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 9,
+      "tests/test_more.py": 14
+    },
+    "churn": 23,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "g6",
+    "n": 6,
+    "arm": "v0.2",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 2784,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "tests/test_more.py"
+    ],
+    "calls": 11,
+    "seconds": 29.831,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 9,
+      "tests/test_more.py": 10
+    },
+    "churn": 19,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "h6",
+    "n": 6,
+    "arm": "v0.3",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 1343,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 7,
+    "seconds": 27.985,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 13,
+      "tests/test_more.py": 16
+    },
+    "churn": 29,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "i6",
+    "n": 6,
+    "arm": "base",
+    "issue": 1287,
+    "passed": 7,
+    "total": 7,
+    "tokens": 1639,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py"
+    ],
+    "calls": 10,
+    "seconds": 31.015,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      "more_itertools/more.py": 13,
+      "tests/test_more.py": 11
+    },
+    "churn": 24,
+    "initial": null,
+    "tests": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "a7",
+    "n": 7,
+    "arm": "base",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 12357,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      ".travis.yml",
+      "tox.ini",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/recipes.py",
+      "setup.cfg",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "docs/versions.rst",
+      "README.rst",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/more.py",
+      "docs/testing.rst",
+      "README.rst",
+      "more_itertools/more.py",
+      "more_itertools/tests/test_more.py"
+    ],
+    "calls": 44,
+    "seconds": 94.523,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 3,
+      "docs/versions.rst": 4,
+      "more_itertools/more.py": 35,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 31,
+      "more_itertools/tests/test_recipes.py": 6,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 99,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "b7",
+    "n": 7,
+    "arm": "v0.2",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 11545,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      "tox.ini",
+      ".travis.yml",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/recipes.py",
+      "more_itertools/tests/test_more.py",
+      "setup.cfg",
+      "docs/versions.rst",
+      "more_itertools/more.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_more.py",
+      "README.rst",
+      "more_itertools/more.py",
+      "more_itertools/tests/test_more.py",
+      "docs/testing.rst"
+    ],
+    "calls": 41,
+    "seconds": 99.119,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 2,
+      "more_itertools/more.py": 35,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 31,
+      "more_itertools/tests/test_recipes.py": 5,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 93,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "c7",
+    "n": 7,
+    "arm": "v0.3",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 7620,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/recipes.py",
+      "more_itertools/tests/test_more.py",
+      "setup.cfg",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_more.py",
+      "README.rst",
+      "more_itertools/tests/test_more.py"
+    ],
+    "calls": 30,
+    "seconds": 68.826,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 2,
+      "more_itertools/more.py": 27,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 24,
+      "more_itertools/tests/test_recipes.py": 5,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 78,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "d7",
+    "n": 7,
+    "arm": "v0.3",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 8686,
+    "unrelatedFiles": 0,
+    "reads": [
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/tests/test_more.py",
+      "setup.cfg",
+      ".travis.yml",
+      "tox.ini",
+      "setup.py",
+      "more_itertools/tests/test_recipes.py",
+      "README.rst",
+      "more_itertools/more.py"
+    ],
+    "calls": 29,
+    "seconds": 90.673,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 2,
+      "more_itertools/more.py": 33,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 25,
+      "more_itertools/tests/test_recipes.py": 6,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 86,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "e7",
+    "n": 7,
+    "arm": "base",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 11389,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      "setup.cfg",
+      "tox.ini",
+      ".travis.yml",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/tests/test_more.py",
+      "docs/versions.rst",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/more.py",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/more.py",
+      "README.rst",
+      "more_itertools/tests/test_more.py"
+    ],
+    "calls": 36,
+    "seconds": 100.403,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 2,
+      "more_itertools/more.py": 35,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 28,
+      "more_itertools/tests/test_recipes.py": 14,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 99,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "f7",
+    "n": 7,
+    "arm": "v0.2",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 12330,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      ".travis.yml",
+      "tox.ini",
+      "setup.cfg",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_more.py",
+      "docs/versions.rst",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/more.py",
+      "README.rst",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/__init__.py",
+      "more_itertools/more.py"
+    ],
+    "calls": 41,
+    "seconds": 94.16,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 3,
+      "more_itertools/more.py": 37,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 31,
+      "more_itertools/tests/test_recipes.py": 6,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 97,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "g7",
+    "n": 7,
+    "arm": "v0.2",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 11841,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      ".travis.yml",
+      "tox.ini",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/recipes.py",
+      "setup.cfg",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_more.py",
+      "docs/versions.rst",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/more.py",
+      "README.rst"
+    ],
+    "calls": 37,
+    "seconds": 93.917,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 2,
+      "more_itertools/more.py": 35,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 29,
+      "more_itertools/tests/test_recipes.py": 6,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 92,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "h7",
+    "n": 7,
+    "arm": "v0.3",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 8199,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_more.py",
+      "setup.cfg",
+      ".travis.yml",
+      "tox.ini",
+      "more_itertools/more.py"
+    ],
+    "calls": 29,
+    "seconds": 76.62,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "docs/versions.rst": 2,
+      "more_itertools/more.py": 35,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 28,
+      "more_itertools/tests/test_recipes.py": 1,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 86,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  },
+  {
+    "id": "i7",
+    "n": 7,
+    "arm": "base",
+    "issue": 253,
+    "passed": 7,
+    "total": 7,
+    "tokens": 13316,
+    "unrelatedFiles": 0,
+    "reads": [
+      "setup.py",
+      "tox.ini",
+      ".travis.yml",
+      "setup.cfg",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/recipes.py",
+      "README.rst",
+      "more_itertools/tests/test_recipes.py",
+      "more_itertools/more.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/__init__.py",
+      "docs/versions.rst",
+      "more_itertools/tests/test_recipes.py",
+      "docs/testing.rst",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/more.py",
+      "more_itertools/more.py",
+      "more_itertools/recipes.py",
+      "more_itertools/tests/test_more.py",
+      "more_itertools/tests/test_more.py"
+    ],
+    "calls": 40,
+    "seconds": 80.162,
+    "extra": 0,
+    "human": 0,
+    "asks": 0,
+    "changes": {
+      ".travis.yml": 2,
+      "README.rst": 3,
+      "docs/versions.rst": 2,
+      "more_itertools/more.py": 43,
+      "more_itertools/recipes.py": 11,
+      "more_itertools/tests/test_more.py": 30,
+      "more_itertools/tests/test_recipes.py": 3,
+      "setup.py": 5,
+      "tox.ini": 2
+    },
+    "churn": 101,
+    "initial": null,
+    "tests": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true,
+      "fullSuite": true
+    }
+  }
+]

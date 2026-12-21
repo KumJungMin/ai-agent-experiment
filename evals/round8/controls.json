@@ -1,0 +1,125 @@
+[
+  {
+    "id": 1284,
+    "before": {
+      "miss": false,
+      "consumed": true,
+      "validator": true,
+      "empty": false
+    },
+    "after": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true
+    }
+  },
+  {
+    "id": 1275,
+    "before": {
+      "float": false,
+      "min": false,
+      "max": false,
+      "empty": true,
+      "decimal": true
+    },
+    "after": {
+      "float": true,
+      "min": true,
+      "max": true,
+      "empty": true,
+      "decimal": true
+    }
+  },
+  {
+    "id": 849,
+    "before": {
+      "annotation": false,
+      "origin": false,
+      "iterate": false,
+      "existing": true
+    },
+    "after": {
+      "annotation": true,
+      "origin": true,
+      "iterate": true,
+      "existing": true
+    }
+  },
+  {
+    "id": 1247,
+    "before": {
+      "short": false,
+      "long": false,
+      "membership": false,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true
+    },
+    "after": {
+      "short": true,
+      "long": true,
+      "membership": true,
+      "nearMiss": true,
+      "int": true,
+      "decimal": true,
+      "excludeStop": true
+    }
+  },
+  {
+    "id": 1268,
+    "before": {
+      "peek": false,
+      "bool": false,
+      "default": true,
+      "legacy": true,
+      "review": false
+    },
+    "after": {
+      "peek": true,
+      "bool": true,
+      "default": true,
+      "legacy": true,
+      "review": true
+    }
+  },
+  {
+    "id": 1287,
+    "before": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": false,
+      "noEagerDefault": false
+    },
+    "after": {
+      "miss": true,
+      "consumed": true,
+      "validator": true,
+      "empty": true,
+      "defaultdict": true,
+      "noEagerDefault": true
+    }
+  },
+  {
+    "id": 253,
+    "before": {
+      "noSixImports": false,
+      "noSixDependency": false,
+      "classifiers": false,
+      "ci": false,
+      "tox": false,
+      "importable": false
+    },
+    "after": {
+      "noSixImports": true,
+      "noSixDependency": true,
+      "classifiers": true,
+      "ci": true,
+      "tox": true,
+      "importable": true
+    }
+  }
+]
