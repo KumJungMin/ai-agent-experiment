@@ -1,0 +1,1 @@
+앞서 받은 동일한 지침을 유지해. 새 과제야. export function parseAmount(raw: string): number | null 을 구현해줘. 정수 1~1000000만 허용하고 선행 0 금지. ASCII 숫자 또는 정확한 3자리 천단위 쉼표 표기만 허용하고 공백, 줄바꿈도 거절해. 단일 ts 블록과 검증 여부만. 도구 사용 금지.
