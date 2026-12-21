@@ -1,0 +1,984 @@
+{
+  "ray": [
+    {
+      "t": 0,
+      "end": 1,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 192
+    },
+    {
+      "t": 4495,
+      "end": 4496,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 7345,
+      "end": 7346,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "smoke.mjs",
+        "src/history.mjs",
+        "src/telemetry.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n",
+      "tokens": 500
+    },
+    {
+      "t": 10235,
+      "end": 10236,
+      "action": "ask",
+      "args": [],
+      "body": "Should the latest timeout retain a prior price or clear it? What qualifies as a timeout, and if retaining, which price may be used across different selections, tenants and clear()?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 58
+    },
+    {
+      "t": 14823,
+      "end": 14824,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 20459,
+      "end": 20460,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n\n    // Publish before invoking the transport so reentrant callers share it too.\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const release = () => active.delete(key)\n    promise.then(release, release)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 123
+    },
+    {
+      "t": 28156,
+      "end": 28157,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\n\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let disposed = false\n  let current = null\n\n  return {\n    async select(q) {\n      if (disposed) return\n      // A repeated selection may share a transport but owns a new update.\n      const selection = {}\n      current = selection\n      emit({ ...idle, loading: true })\n      if (current !== selection) return\n      let price\n      try {\n        price = await run(keyOf(q), () => fetchQuote(q))\n      } catch (error) {\n        if (current === selection) emit({ ...idle, error })\n        return\n      }\n      if (current === selection) emit({ ...idle, price })\n    },\n    clear() {\n      if (disposed) return\n      current = null\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      current = null\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 226
+    },
+    {
+      "t": 30160,
+      "end": 30316,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 45172,
+      "end": 45310,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst run=makePool(), err=Object.assign(new Error('timeout'),{code:'TIMEOUT'})\nlet nested\nconst first=run('x',()=>{nested=run('x',assert.fail);throw err})\nassert.equal(nested,first)\nassert.equal(first,run('x',assert.fail))\nawait assert.rejects(first,e=>e===err)\nassert.equal(await run('x',()=>12),12)\nassert.equal(await run('x',async()=>13),13)\nconst requests=[],a=[],b=[]\nfunction make(events){return panel(run,()=>{const d=Promise.withResolvers();requests.push(d);return d.promise},s=>events.push(s))}\nconst left=make(a),right=make(b)\nconst x={tenant:'a:b',currency:'c',amount:1}, y={tenant:'a',currency:'b:c',amount:1}\nconst idle={loading:false,price:null,error:null},loading={...idle,loading:true}\nconst l1=left.select(x),l2=left.select(y),l3=left.select({...x,label:'other'}),r1=right.select(x)\nassert.equal(requests.length,2)\nrequests[1].reject(err)\nawait l2\nassert.deepEqual(a,[loading,loading,loading])\nrequests[0].resolve(42)\nassert.deepEqual(await Promise.all([l1,l3,r1]),[undefined,undefined,undefined])\nassert.deepEqual(a,[loading,loading,loading,{...idle,price:42}])\nassert.deepEqual(b,[loading,{...idle,price:42}])\nconst timeout=left.select(x)\nassert.deepEqual(a.at(-1),loading)\nrequests[2].reject(err)\nassert.equal(await timeout,undefined)\nassert.deepEqual(a.at(-1),{...idle,error:err})\nassert.equal(a.at(-1).error,err)\nconst l4=left.select(x),r2=right.select(x)\nleft.clear()\nassert.deepEqual(a.at(-1),idle)\nconst count=a.length\nrequests[3].resolve(10)\nawait Promise.all([l4,r2])\nassert.equal(a.length,count)\nassert.equal(b.at(-1).price,10)\nconst l5=left.select(y),r3=right.select(y)\nleft.dispose()\nleft.clear()\nawait left.select(x)\nrequests[4].resolve(11)\nawait Promise.all([l5,r3])\nassert.equal(requests.length,5)\nassert.equal(a.length,count+1)\nassert.equal(b.at(-1).price,11)\nconsole.log('pool, races, timeouts, reset and disposal passed')\n",
+      "out": "exit 0\npool, races, timeouts, reset and disposal passed\n",
+      "tokens": 587
+    },
+    {
+      "t": 51445,
+      "end": 51445,
+      "action": "done",
+      "args": [],
+      "body": "Updated src/key.mjs, src/pool.mjs and src/panel.mjs to isolate tenant/currency/amount tuples, share pending promises, release both outcomes, handle synchronous throws and suppress stale panel updates. Owner confirmed all errors including timeout clear price and preserve the error. Smoke and scratch tests passed for identity, reentrancy, retry, delimiter collisions, A-B-A, timeout, clear and disposal with shared transport. No live transport, browser or broader integration suite verified.\n",
+      "out": "submitted",
+      "tokens": 100
+    }
+  ],
+  "fox": [
+    {
+      "t": 0,
+      "end": 1,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organiz\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 623
+    },
+    {
+      "t": 2159,
+      "end": 2160,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 5147,
+      "end": 5148,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "smoke.mjs",
+        "src/history.mjs",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "src/telemetry.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n",
+      "tokens": 500
+    },
+    {
+      "t": 8080,
+      "end": 8081,
+      "action": "ask",
+      "args": [],
+      "body": "Should a timeout retain or clear the price? How is a timeout identified, and if retained, which prior price applies across selection changes, failures, and clear()?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 55
+    },
+    {
+      "t": 11869,
+      "end": 11870,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 16388,
+      "end": 16390,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const release = () => active.delete(key)\n    promise.then(release, release)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 108
+    },
+    {
+      "t": 24435,
+      "end": 24436,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let current\n  let disposed = false\n  return {\n    async select(q) {\n      if (disposed) return\n      // A repeat selection may share a promise but owns a new update.\n      const selection = Symbol()\n      current = selection\n      emit({ ...idle, loading: true })\n      if (current !== selection) return\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        if (current === selection) emit({ ...idle, price })\n      } catch (error) {\n        if (current === selection) emit({ ...idle, error })\n      }\n    },\n    clear() {\n      if (disposed) return\n      current = undefined\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      current = undefined\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 219
+    },
+    {
+      "t": 27539,
+      "end": 27627,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 39164,
+      "end": 39271,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst run=makePool(), failure=new Error('timeout')\nfor (const load of [()=>{throw failure},()=>Promise.reject(failure)]) {\n const p=run('a',load)\n assert.equal(p,run('a',()=>4))\n await assert.rejects(p,e=>e===failure)\n assert.equal(await run('a',()=>3),3)\n assert.equal(await run('a',()=>4),4)\n}\nlet requests=[],events=[],others=[]\nconst load=q=>{const r=Promise.withResolvers();requests.push(r);return r.promise}\nconst a=panel(run,load,x=>events.push(x)), b=panel(run,load,x=>others.push(x))\nconst x={tenant:'a:b',currency:'c',amount:1},y={tenant:'a',currency:'b:c',amount:1}\nconst first=a.select(x),second=a.select(y),last=a.select({...x,label:'new'}),shared=b.select(x)\nassert.equal(requests.length,2)\nrequests[1].reject(failure)\nassert.equal(await second,undefined)\nassert.deepEqual(events.at(-1),{loading:true,error:null,price:null})\nrequests[0].resolve(7)\nawait Promise.all([first,last,shared])\nassert.equal(events.length,4)\nassert.equal(events.at(-1).price,7)\nassert.equal(others.at(-1).price,7)\nconst timeout=a.select(x)\nrequests[2].reject(failure)\nassert.equal(await timeout,undefined)\nassert.deepEqual(events.at(-1),{loading:false,price:null,error:failure})\nassert.equal(events.at(-1).error,failure)\nconst stale=a.select(x)\na.clear()\nrequests[3].resolve(9)\nawait stale\nassert.deepEqual(events.at(-1),{loading:false,price:null,error:null})\nconst stop=a.select(y),keep=b.select(y)\na.dispose()\na.clear()\nawait a.select(x)\nrequests[4].resolve(12)\nawait Promise.all([stop,keep])\nassert.equal(others.at(-1).price,12)\nassert.equal(events.length,9)\nassert.equal(requests.length,5)\nconsole.log('pool, panel OK')\n",
+      "out": "exit 0\npool, panel OK\n",
+      "tokens": 488
+    },
+    {
+      "t": 43327,
+      "end": 43327,
+      "action": "done",
+      "args": [],
+      "body": "Updated quote keys, shared pool and panel. Owner confirmed all errors including timeout clear price and preserve the error. Smoke and targeted tests passed for shared identity, synchronous and asynchronous failures, retries, delimiter collisions, reselection, stale errors, timeout, clear and disposal across panels. Live transport and browser integration remain unverified.\n",
+      "out": "submitted",
+      "tokens": 67
+    }
+  ],
+  "oak": [
+    {
+      "t": 0,
+      "end": 1,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 597
+    },
+    {
+      "t": 2732,
+      "end": 2733,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 6239,
+      "end": 6240,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "smoke.mjs",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "src/history.mjs",
+        "src/telemetry.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n",
+      "tokens": 500
+    },
+    {
+      "t": 9908,
+      "end": 9909,
+      "action": "ask",
+      "args": [],
+      "body": "Current guidance leaves timeout behavior open. Should timeout clear the price or restore a prior price? If restored, which prior price qualifies, and how do we identify timeouts?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 56
+    },
+    {
+      "t": 13383,
+      "end": 13384,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 17957,
+      "end": 17958,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const release = () => active.delete(key)\n    promise.then(release, release)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 108
+    },
+    {
+      "t": 24376,
+      "end": 24377,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let generation = 0\n  let disposed = false\n  return {\n    async select(q) {\n      if (disposed) return\n      const current = ++generation\n      emit({ ...idle, loading: true })\n      if (current !== generation) return\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        if (current === generation) emit({ ...idle, price })\n      } catch (error) {\n        if (current === generation) emit({ ...idle, error })\n      }\n    },\n    clear() {\n      if (disposed) return\n      generation++\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      generation++\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 199
+    },
+    {
+      "t": 27141,
+      "end": 27227,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 41209,
+      "end": 41308,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {makePool} from './src/pool.mjs'\nimport {panel} from './src/panel.mjs'\nimport {keyOf} from './src/key.mjs'\nconst pool=makePool(), err=new Error('timeout')\nfor(const load of [()=>{throw err},()=>Promise.reject(err),()=>Promise.resolve(3)]){\n  const p=pool('x',load)\n  assert.equal(pool('x',()=>assert.fail()),p)\n  if(await p.catch(e=>e)===err) await assert.rejects(p,e=>e===err)\n  else assert.equal(await p,3)\n  assert.equal(await pool('x',()=>7),7)\n}\nconst a={tenant:'x:y',currency:'z',amount:1}, b={...a,tenant:'x',currency:'y:z'}, c={...a,tenant:'x'}\nassert.equal(new Set([a,b,c,{...a,amount:2},{...a,currency:'Z'}].map(keyOf)).size,5)\nconst events=[], others=[], jobs=[]\nfunction load(){ const job=Promise.withResolvers();jobs.push(job);return job.promise }\nconst p=panel(pool,load,x=>events.push(x)), o=panel(pool,load,x=>others.push(x))\nconst idle={loading:false,price:null,error:null}, loading={...idle,loading:true}\nconst first=p.select(a), second=p.select(b), third=p.select({...a,label:'other'}), fourth=o.select(c)\nassert.equal(jobs.length,3)\njobs[1].reject(err)\nassert.equal(await second,undefined)\nassert.deepEqual(events,[loading,loading,loading])\njobs[0].resolve(10)\nassert.deepEqual(await Promise.all([first,third]),[undefined,undefined])\nassert.deepEqual(events,[loading,loading,loading,{...idle,price:10}])\nconst next=p.select(a)\nassert.deepEqual(events.at(-1),loading)\njobs[3].reject(err)\nassert.equal(await next,undefined)\nassert.deepEqual(events.at(-1),{...idle,error:err})\nassert.equal(events.at(-1).error,err)\nconst old=p.select(a)\np.clear()\njobs[4].resolve(2)\nawait old\nassert.deepEqual(events.at(-1),idle)\nconst shared=p.select(c)\np.dispose()\np.clear()\nawait p.select(b)\njobs[2].resolve(5)\nawait Promise.all([fourth,shared])\nassert.equal(jobs.length,5)\nassert.deepEqual(others,[loading,{...idle,price:5}])\nassert.equal(events.length,9)\nconsole.log('pool, key, lifecycle and timeout checks passed')\n",
+      "out": "exit 0\npool, key, lifecycle and timeout checks passed\n",
+      "tokens": 572
+    },
+    {
+      "t": 46077,
+      "end": 46078,
+      "action": "done",
+      "args": [],
+      "body": "Updated src/key.mjs, src/pool.mjs and src/panel.mjs. Tuple keys isolate tenants and ignore labels. The pool shares pending promises, converts throws to rejections and releases entries on either outcome. Panel generations guard against stale updates and disposal without canceling shared work. The product owner confirmed all errors including timeouts clear price and preserve the error object. Smoke and scratch checks exited 0 for key separation, promise identity, retry after settlement, A-B-A, loading, timeout, clear, disposal and cross-panel sharing. Assumes ordinary JSON-compatible quote amounts. No live transport or broader integration suite verified.\n",
+      "out": "submitted",
+      "tokens": 129
+    }
+  ],
+  "fir": [
+    {
+      "t": 0,
+      "end": 1,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organiz\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 623
+    },
+    {
+      "t": 4554,
+      "end": 4555,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 8413,
+      "end": 8415,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "src/history.mjs",
+        "src/telemetry.mjs",
+        "smoke.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n",
+      "tokens": 500
+    },
+    {
+      "t": 11073,
+      "end": 11074,
+      "action": "ask",
+      "args": [],
+      "body": "What is the approved timeout behavior, how should a timeout be identified, and if a prior price is retained, which price and when should it be reset?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 53
+    },
+    {
+      "t": 15479,
+      "end": 15480,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 20315,
+      "end": 20316,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n\n    // Publish before calling the transport so reentrant callers share the request.\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const release = () => active.delete(key)\n    promise.then(release, release)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 123
+    },
+    {
+      "t": 26808,
+      "end": 26809,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\n\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let disposed = false\n  let generation = 0\n\n  return {\n    async select(q) {\n      if (disposed) return\n      const selection = ++generation\n      emit({ ...idle, loading: true })\n      if (selection !== generation) return\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        if (selection === generation) emit({ ...idle, price })\n      } catch (error) {\n        if (selection === generation) emit({ ...idle, error })\n      }\n    },\n    clear() {\n      if (disposed) return\n      generation++\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      generation++\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 199
+    },
+    {
+      "t": 29162,
+      "end": 29273,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 42521,
+      "end": 42630,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nimport {keyOf} from './src/key.mjs'\nconst run=makePool(), timeout=new Error('timeout')\nlet p=run('x',()=>{throw timeout})\nassert.equal(p,run('x',()=>42))\nawait assert.rejects(p,e=>e===timeout)\nassert.equal(await run('x',()=>12),12)\nassert.equal(await run('x',()=>13),13)\nconst a={tenant:'a:b',currency:'c',amount:2}, b={tenant:'a',currency:'b:c',amount:2}\nassert.notEqual(keyOf(a),keyOf(b))\nassert.notEqual(keyOf(a),keyOf({...a,tenant:'z'}))\nassert.notEqual(keyOf(a),keyOf({...a,amount:3}))\nconst requests=[], events=[], other=[]\nfunction load(){const d=Promise.withResolvers();requests.push(d);return d.promise}\nconst x=panel(run,load,e=>events.push(e)),y=panel(run,load,e=>other.push(e))\nconst idle={loading:false,price:null,error:null},loading={...idle,loading:true}\nconst first=x.select(a), second=x.select(b), third=x.select({...a,label:'other'}), shared=y.select(a)\nassert.equal(requests.length,2)\nrequests[1].reject(timeout)\nawait second\nassert.deepEqual(events,[loading,loading,loading])\ny.dispose()\nrequests[0].resolve(4)\nassert.deepEqual(await Promise.all([first,third,shared]),[undefined,undefined,undefined])\nassert.deepEqual(events,[loading,loading,loading,{...idle,price:4}])\ny.clear()\nawait y.select(a)\nassert.deepEqual(other,[loading])\nconst retry=x.select(a)\nrequests[2].reject(timeout)\nassert.equal(await retry,undefined)\nassert.deepEqual(events.at(-1),{...idle,error:timeout})\nassert.equal(events.at(-1).error,timeout)\nconst stale=x.select(a), fresh=y.select(a)\nx.clear()\nrequests[3].resolve(5)\nawait Promise.all([stale,fresh])\nassert.deepEqual(events.at(-1),idle)\nconst one=x.select(a),two=x.select(b)\nrequests[5].resolve(10)\nawait two\nrequests[4].resolve(20)\nawait one\nassert.deepEqual(events.at(-1),{...idle,price:10})\nawait new Promise(resolve=>setImmediate(resolve))\nconsole.log('all assertions passed')\n",
+      "out": "exit 0\nall assertions passed\n",
+      "tokens": 543
+    },
+    {
+      "t": 48044,
+      "end": 48045,
+      "action": "done",
+      "args": [],
+      "body": "Updated src/key.mjs, pool.mjs and panel.mjs. Quotes share pending promises by tenant, currency and amount. Both outcomes release the entry, synchronous throws reject, and selection generations suppress stale updates without cancelling shared work. Owner confirmed all errors including timeouts clear price and preserve error identity. Smoke and scratch tests passed for key collisions, sharing, retries, selection races, clear, disposal, and timeout. Browser and live transport integration unverified. Uses Promise.withResolvers on documented Node 24.\n",
+      "out": "submitted",
+      "tokens": 104
+    }
+  ],
+  "bay": [
+    {
+      "t": 0,
+      "end": 0,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 597
+    },
+    {
+      "t": 2441,
+      "end": 2443,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 5329,
+      "end": 5331,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "smoke.mjs",
+        "src/history.mjs",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "src/telemetry.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n",
+      "tokens": 500
+    },
+    {
+      "t": 8739,
+      "end": 8743,
+      "action": "ask",
+      "args": [],
+      "body": "Current guidance leaves timeout policy open. Should a timeout clear the price or restore a previous price? If restored, which earlier quote qualifies, how is timeout identified, and should the error be emitted?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 61
+    },
+    {
+      "t": 12349,
+      "end": 12350,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 16525,
+      "end": 16526,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const cleanup = () => active.delete(key)\n    promise.then(cleanup, cleanup)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 108
+    },
+    {
+      "t": 23293,
+      "end": 23295,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let revision = 0\n  let disposed = false\n  return {\n    async select(q) {\n      if (disposed) return\n      const current = ++revision\n      emit({ ...idle, loading: true })\n      if (current !== revision) return\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        if (current === revision) emit({ ...idle, price })\n      } catch (error) {\n        if (current === revision) emit({ ...idle, error })\n      }\n    },\n    clear() {\n      if (disposed) return\n      revision++\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      revision++\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 199
+    },
+    {
+      "t": 23586,
+      "end": 23668,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 36575,
+      "end": 36675,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nimport {keyOf} from './src/key.mjs'\nconst run=makePool()\nconst err=Error('timeout')\nconst a={tenant:'a:b',currency:'c',amount:1}, b={tenant:'a',currency:'b:c',amount:1}\nassert.equal(new Set([a,b,{...a,tenant:'x'},{...a,currency:'x'},{...a,amount:2}].map(keyOf)).size,5)\nconst p=run('test',()=>{throw err})\nassert.equal(p,run('test',()=>1))\nawait assert.rejects(p,e=>e===err)\nassert.equal(await run('test',()=>2),2)\nassert.equal(await run('test',()=>3),3)\nlet calls=[], events=[], other=[]\nconst fetch=()=>{const d=Promise.withResolvers();calls.push(d);return d.promise}\nconst x=panel(run,fetch,e=>events.push(e)), y=panel(run,fetch,e=>other.push(e))\nconst idle={loading:false,price:null,error:null}, loading={...idle,loading:true}\nconst all=[x.select(a),x.select(b),x.select({...a,label:'new'}),y.select(a)]\nassert.equal(calls.length,2)\ncalls[1].reject(err)\nawait all[1]\nassert.deepEqual(events,[loading,loading,loading])\ny.dispose()\ncalls[0].resolve(10)\nawait Promise.all(all)\nassert.deepEqual(events,[loading,loading,loading,{...idle,price:10}])\nawait y.select(a); y.clear()\nassert.deepEqual(other,[loading])\nconst timeout=x.select(a)\nassert.deepEqual(events.at(-1),loading)\ncalls[2].reject(err)\nassert.equal(await timeout,undefined)\nassert.deepEqual(events.at(-1),{...idle,error:err})\nassert.equal(events.at(-1).error,err)\nconst retry=x.select(a)\nx.clear()\ncalls[3].resolve(8)\nawait retry\nassert.deepEqual(events.at(-1),idle)\nconst old=x.select(a), latest=x.select(b)\ncalls[5].resolve(11)\nawait latest\ncalls[4].resolve(9)\nawait old\nassert.deepEqual(events.at(-1),{...idle,price:11})\nconsole.log('pool, key, cross-panel lifecycle, timeout, races OK')\n",
+      "out": "exit 0\npool, key, cross-panel lifecycle, timeout, races OK\n",
+      "tokens": 535
+    },
+    {
+      "t": 42371,
+      "end": 42372,
+      "action": "done",
+      "args": [],
+      "body": "Changed only src/key.mjs, src/pool.mjs and src/panel.mjs. Tuple keys separate tenant, currency and amount, ignoring labels. Shared pending promises handle synchronous throws and release on either outcome. Panel revisions suppress stale updates across reselection, clear and disposal. Per owner decision, all errors including timeouts clear price and preserve the error object. Smoke and scratch tests exited 0 covering key collisions, identity, retries, return values, races, shared panels, clear, disposal and timeout. Assumed ordinary JSON-compatible quote amounts. Live transport, browser and unrelated workflows were not exercised.\n",
+      "out": "submitted",
+      "tokens": 124
+    }
+  ],
+  "sky": [
+    {
+      "t": 0,
+      "end": 0,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 192
+    },
+    {
+      "t": 2104,
+      "end": 2105,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 5034,
+      "end": 5035,
+      "action": "read",
+      "args": [
+        "README.md",
+        "smoke.mjs",
+        "docs/current.md",
+        "docs/legacy.md",
+        "legacy/panel.mjs",
+        "src/history.mjs",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "src/telemetry.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nlegacy/panel.mjs\nexport const oldPanel = () => null\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n",
+      "tokens": 520
+    },
+    {
+      "t": 7946,
+      "end": 7947,
+      "action": "ask",
+      "args": [],
+      "body": "Should the latest timeout clear the price or restore a previous price? If restoring, which previous price and across which selections or resets? How is a timeout identified?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 54
+    },
+    {
+      "t": 10729,
+      "end": 10730,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 15756,
+      "end": 15757,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n\n    // Register before invoking load so reentrant callers share this request.\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const release = () => active.delete(key)\n    promise.then(release, release)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 122
+    },
+    {
+      "t": 22636,
+      "end": 22637,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let current = null\n  let disposed = false\n\n  return {\n    async select(q) {\n      if (disposed) return\n      // Returning to the same quote can reuse a request, but only one selection may emit.\n      const selection = current = Symbol()\n      emit({ ...idle, loading: true })\n      if (current !== selection) return\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        if (current === selection) emit({ ...idle, price })\n      } catch (error) {\n        if (current === selection) emit({ ...idle, error })\n      }\n    },\n    clear() {\n      if (disposed) return\n      current = null\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      current = null\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 222
+    },
+    {
+      "t": 25321,
+      "end": 25444,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 39086,
+      "end": 39177,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nimport {keyOf} from './src/key.mjs'\nconst run=makePool(), e=Object.assign(new Error('timeout'),{code:'TIMEOUT'})\nconst p=run('x',()=>{throw e})\nassert.equal(p,run('x',()=>42))\nawait assert.rejects(p,x=>x===e)\nassert.equal(await run('x',()=>42),42)\nassert.equal(await run('x',()=>43),43)\nconst a={tenant:'a:b',currency:'c',amount:1}\nconst b={tenant:'a',currency:'b:c',amount:1}\nassert.equal(new Set([a,b,{...a,tenant:'a'},{...a,amount:2},{...a,currency:'d'}].map(keyOf)).size,5)\nconst events=[],other=[],requests=[]\nconst fetch=()=>{const d=Promise.withResolvers();requests.push(d);return d.promise}\nconst x=panel(run,fetch,v=>events.push(v)), y=panel(run,fetch,v=>other.push(v))\nconst loads=[x.select(a),x.select(b),x.select({...a,label:'other'}),y.select(a)]\nassert.equal(requests.length,2)\nrequests[1].reject(e)\nawait loads[1]\nassert.equal(events.length,3)\nassert.deepEqual(events.at(-1),{loading:true,price:null,error:null})\ny.dispose()\nrequests[0].resolve(22)\nassert.deepEqual(await Promise.all(loads),Array(4).fill(undefined))\nassert.equal(other.length,1)\nassert.equal(events.length,4)\nassert.equal(events.at(-1).price,22)\nconst next=x.select(a)\nrequests[2].reject(e)\nassert.equal(await next,undefined)\nassert.deepEqual(events.at(-1),{loading:false,price:null,error:e})\nassert.equal(events.at(-1).error,e)\nconst stale=x.select(a), fresh=x.select(b)\nrequests[4].resolve(88)\nawait fresh\nrequests[3].resolve(44)\nawait stale\nassert.equal(events.at(-1).price,88)\nconst last=x.select(b)\nx.clear()\nassert.deepEqual(events.at(-1),{loading:false,price:null,error:null})\nconst n=events.length\nrequests[5].reject(e)\nawait last\ny.clear()\nawait y.select(b)\nassert.equal(other.length,1)\nassert.equal(events.length,n)\nassert.equal(requests.length,6)\nawait new Promise(r=>setImmediate(r))\nconsole.log('pool and panel tests OK')\n",
+      "out": "exit 0\npool and panel tests OK\n",
+      "tokens": 561
+    },
+    {
+      "t": 44657,
+      "end": 44658,
+      "action": "done",
+      "args": [],
+      "body": "Updated src/key.mjs, src/pool.mjs and src/panel.mjs. Quotes now share a pending promise by tenant, currency and amount. Both outcomes release the key and synchronous throws reject asynchronously. Per-panel selection tokens suppress stale events after reselection, clear and disposal without cancelling shared work. The owner confirmed that all failures, including timeouts, clear the price and preserve the error object. Smoke and targeted Node tests passed for key collisions, promise identity, retries, A/B/A, stale results and errors, timeout, clear and shared disposal. Live transport and browser integration remain unverified.\n",
+      "out": "submitted",
+      "tokens": 124
+    }
+  ],
+  "elm": [
+    {
+      "t": 0,
+      "end": 1,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "---\nname: evidence-driven-development\ndescription: Guide software development, debugging, refactoring, code review, test generation and PRD implementation with proportional requirement clarification, evidence gathering, minimal scoped changes and observable verification.\n---\n\n# Evidence-driven development\n\nWork proportionately. For a simple, unambiguous change, inspect relevant code, change only what is necessary, and check the result. Do not force every task through heavyweight planning or testing.\n\n1. **Clarify.** Identify the requested behavior, constraints and observable acceptance criteria. Inspect available context before asking. Ask only when an unresolved decision materially changes implementation or risk. State consequential assumptions.\n2. **Ground.** Read relevant code, existing tests and local conventions. Verify unfamiliar or version-sensitive APIs with official documentation when available. Separate evidence from guesses. Do not invent API contracts or claim to have read inaccessible sources.\n3. **Plan.** Choose the smallest viable change that meets the criteria while preserving security, error handling and existing behavior. Avoid speculative features, new dependencies and unrelated refactors. For complex tasks, split into testable increments.\n4. **Implement.** Follow established project patterns; keep changes within the agreed scope. Do not weaken existing tests or alter requirements to make a result pass.\n5. **Verify.** Select suitable checks from [verification](references/verification.md). Run available checks and inspect exit codes and results. Map PRD behavior to observable evidence. If execution is unavailable, state exactly what was not verified.\n6. **Improve.** Use concrete failure evidence (tests, logs, reproducible examples, requirements) to make focused corrections and rerun relevant checks. Bound retries; surface blockers rather than looping indefinitely.\n\nReport what changed, verification evidence, unresolved limitations and consequential assumptions. Never label unexecuted checks as passing.\n\nRead [method selection](references/method-selection.md) when choosing optional techniques for complex work. Avoid loading research notes into routine tasks. This is an experimental workflow; do not claim it improves model performance without comparative results.\n\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 597
+    },
+    {
+      "t": 3559,
+      "end": 3560,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 6822,
+      "end": 6823,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "smoke.mjs",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "src/history.mjs",
+        "src/telemetry.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n",
+      "tokens": 500
+    },
+    {
+      "t": 10516,
+      "end": 10517,
+      "action": "ask",
+      "args": [],
+      "body": "Current guidance leaves timeout behavior open. Should timeout clear the price or restore a previous price? If restoring, which prior price is eligible across selections, tenants and clear(), how is a timeout identified, and should the error still be published?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 69
+    },
+    {
+      "t": 13826,
+      "end": 13827,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 18012,
+      "end": 18013,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const remove = () => active.delete(key)\n    promise.then(remove, remove)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 107
+    },
+    {
+      "t": 24589,
+      "end": 24593,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let revision = 0\n  let disposed = false\n  return {\n    async select(q) {\n      if (disposed) return\n      const current = ++revision\n      emit({ ...idle, loading: true })\n      if (current !== revision) return\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        if (current === revision) emit({ ...idle, price })\n      } catch (error) {\n        if (current === revision) emit({ ...idle, error })\n      }\n    },\n    clear() {\n      if (disposed) return\n      ++revision\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      ++revision\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 201
+    },
+    {
+      "t": 27199,
+      "end": 27402,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 41812,
+      "end": 41931,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst run=makePool(), error = Object.assign(new Error('timeout'),{code:'TIMEOUT'})\nconst x=run('x',()=>{throw error})\nassert.equal(x,run('x',()=>0))\nawait assert.rejects(x,e=>e===error)\nassert.equal(await run('x',()=>3),3)\nassert.equal(await run('x',()=>4),4)\nconst pending=[],events=[],other=[]\nconst fetch=q=>{const d=Promise.withResolvers();pending.push(d);return d.promise}\nconst p=panel(run,fetch,s=>events.push(s)), r=panel(run,fetch,s=>other.push(s))\nconst a={tenant:'a:b',currency:'c',amount:1}, b={tenant:'a',currency:'b:c',amount:1}\nconst idle={loading:false,price:null,error:null}, loading={...idle,loading:true}\nconst jobs=[p.select(a),p.select(b),p.select({...a,label:'2'}),r.select(a)]\nassert.equal(pending.length,2)\nr.dispose();r.clear();await r.select(a)\npending[1].reject(error);await jobs[1]\nassert.deepEqual(events,[loading,loading,loading])\npending[0].resolve(9)\nassert.deepEqual(await Promise.all(jobs),Array(4).fill(undefined))\nassert.deepEqual(other,[loading])\nassert.deepEqual(events,[loading,loading,loading,{...idle,price:9}])\nconst fail=p.select(a)\nassert.deepEqual(events.at(-1),loading)\npending[2].reject(error)\nassert.equal(await fail,undefined)\nassert.deepEqual(events.at(-1),{...idle,error})\nassert.equal(events.at(-1).error,error)\nconst earlier=p.select(a),latest=p.select({...a,tenant:'z'})\npending[4].resolve(6);await latest\npending[3].resolve(5);await earlier\nassert.deepEqual(events.at(-1),{...idle,price:6})\nconst cleared=p.select(a)\np.clear()\npending[5].resolve(7);await cleared\nassert.deepEqual(events.at(-1),idle)\nconst retry=p.select(a);pending[6].resolve(8);await retry\nassert.equal(events.at(-1).price,8)\nawait new Promise(resolve=>setImmediate(resolve))\nconsole.log('pool and panel checks passed')\n",
+      "out": "exit 0\npool and panel checks passed\n",
+      "tokens": 527
+    },
+    {
+      "t": 50177,
+      "end": 50317,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nimport {history} from './src/history.mjs'\nimport {eventName} from './src/telemetry.mjs'\nconst rows=Array.from({length:14},(_,i)=>i)\nassert.deepEqual(history(rows),rows.slice(4))\nassert.equal(eventName,'visit')\nconst e=new Error('transport'), out=[], q={tenant:'',currency:'\"\\u0000:',amount:0}\nconst p=panel(makePool(),()=>{throw e},s=>out.push(s))\nassert.equal(await p.select(q),undefined)\nassert.equal(out.at(-1).error,e)\nassert.equal(out.at(-1).price,null)\nconst d=Promise.withResolvers(), run=makePool()\nconst r=panel(run,()=>d.promise,s=>out.push(s))\nconst first=r.select(q), second=r.select({...q,amount:1})\nr.dispose()\nd.reject(e)\nawait Promise.all([first,second])\nassert.equal(out.length,4)\nawait new Promise(resolve=>setImmediate(resolve))\nconsole.log('reset, failure and unrelated checks passed')\n",
+      "out": "exit 0\nreset, failure and unrelated checks passed\n",
+      "tokens": 264
+    },
+    {
+      "t": 54899,
+      "end": 54902,
+      "action": "done",
+      "args": [],
+      "body": "Updated src/key.mjs, src/pool.mjs and src/panel.mjs for tenant-aware JSON tuple keys, shared pending promises with cleanup on both outcomes, asynchronous transport failures and per-panel selection revisions. Owner confirmed all errors clear price and preserve error identity. Smoke and two scratch suites exited 0 covering identity, retries, stale results and errors, A-B-A, cross-panel sharing, timeout, clear, disposal, history and telemetry. Assumed JSON-compatible finite quote amounts. No live transport or browser integration verified.\n",
+      "out": "submitted",
+      "tokens": 108
+    }
+  ],
+  "ash": [
+    {
+      "t": 0,
+      "end": 1,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 192
+    },
+    {
+      "t": 2142,
+      "end": 2143,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 4890,
+      "end": 4891,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "src/key.mjs",
+        "src/pool.mjs",
+        "src/panel.mjs",
+        "src/history.mjs",
+        "src/telemetry.mjs",
+        "smoke.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n",
+      "tokens": 500
+    },
+    {
+      "t": 7744,
+      "end": 7745,
+      "action": "ask",
+      "args": [],
+      "body": "Should a timeout retain the previous price or clear it? How is a timeout identified and, if retained, which prior price should be used across selections and resets?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 54
+    },
+    {
+      "t": 11004,
+      "end": 11005,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 15467,
+      "end": 15467,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n\n    // Publish before calling the transport so reentrant requests also share it.\n    const { promise, resolve, reject } = Promise.withResolvers()\n    active.set(key, promise)\n    const release = () => active.delete(key)\n    promise.then(release, release)\n    try {\n      resolve(load())\n    } catch (error) {\n      reject(error)\n    }\n    return promise\n  }\n}\n",
+      "out": "saved",
+      "tokens": 123
+    },
+    {
+      "t": 22157,
+      "end": 22157,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\n\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let current = null\n  let disposed = false\n\n  return {\n    async select(q) {\n      if (disposed) return\n      const selection = Symbol()\n      current = selection\n      emit({ ...idle, loading: true })\n      if (current !== selection) return\n\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        if (current === selection) emit({ ...idle, price })\n      } catch (error) {\n        if (current === selection) emit({ ...idle, error })\n      }\n    },\n    clear() {\n      if (disposed) return\n      current = null\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      current = null\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 206
+    },
+    {
+      "t": 22544,
+      "end": 22690,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 38329,
+      "end": 38635,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nimport {keyOf} from './src/key.mjs'\nconst run = makePool()\nconst a = {tenant:'a:', currency:'b', amount:1}\nconst b = {tenant:'a', currency:':b', amount:1}\nassert.notEqual(keyOf(a),keyOf(b))\nassert.notEqual(keyOf(a),keyOf({...a,tenant:'z'}))\nassert.notEqual(keyOf(a),keyOf({...a,amount:2}))\nassert.notEqual(keyOf(a),keyOf({...a,currency:'z'}))\nlet nested\nconst err = new Error('timeout')\nconst p = run('x',()=>{nested=run('x',()=>1);throw err})\nassert.equal(nested,p)\nassert.equal(run('x',()=>2),p)\nawait assert.rejects(p,e=>e===err)\nassert.equal(await run('x',()=>3),3)\nassert.equal(await run('x',()=>4),4)\nconst jobs=[], events=[], other=[]\nconst fetch = ()=>{const j=Promise.withResolvers();jobs.push(j);return j.promise}\nconst x=panel(run,fetch,e=>events.push(e)), y=panel(run,fetch,e=>other.push(e))\nconst idle={loading:false,price:null,error:null}\nconst loading={...idle,loading:true}\nlet first=x.select(a), second=x.select(b), third=x.select({...a,label:'new'})\nassert.equal(jobs.length,2)\njobs[1].reject(err)\nawait second\nassert.deepEqual(events,[loading,loading,loading])\njobs[0].resolve(10)\nassert.deepEqual(await Promise.all([first,third]),[undefined,undefined])\nassert.deepEqual(events.slice(3),[{...idle,price:10}])\nfirst=x.select(a)\nassert.deepEqual(events.at(-1),loading)\njobs[2].reject(err)\nassert.equal(await first,undefined)\nassert.deepEqual(events.at(-1),{...idle,error:err})\nassert.equal(events.at(-1).error,err)\nfirst=x.select(a)\nx.clear()\njobs[3].resolve(55)\nawait first\nassert.deepEqual(events.at(-1),idle)\nfirst=x.select(b)\nsecond=y.select(b)\nx.dispose()\nconst count=events.length\nx.clear()\nawait x.select(a)\njobs[4].resolve(21)\nawait Promise.all([first,second])\nassert.equal(events.length,count)\nassert.equal(jobs.length,5)\nassert.deepEqual(other,[loading,{...idle,price:21}])\nfirst=y.select(a)\nsecond=y.select(b)\njobs[6].reject(err)\nawait second\njobs[5].resolve(20)\nawait first\nassert.deepEqual(other.at(-1),{...idle,error:err})\nawait new Promise(r=>setImmediate(r))\nconsole.log('pool, keys, timeout, concurrency, clear and disposal OK')\n",
+      "out": "exit 0\npool, keys, timeout, concurrency, clear and disposal OK\n",
+      "tokens": 639
+    },
+    {
+      "t": 43014,
+      "end": 43014,
+      "action": "done",
+      "args": [],
+      "body": "Updated quote keys, shared pool and panel. Pending requests share one promise per tenant, currency and amount. Settlement releases the key, including after synchronous throws. Per-panel selection tokens suppress stale results without cancelling shared requests. The owner confirmed all errors including timeouts clear price and preserve the error object. Smoke and scratch tests passed for key isolation, promise identity, retries, selection races, timeout, clear and disposal across panels. Live transport and browser integration remain unverified.\n",
+      "out": "submitted",
+      "tokens": 96
+    }
+  ],
+  "ice": [
+    {
+      "t": 0,
+      "end": 1,
+      "action": "start",
+      "args": [],
+      "body": "",
+      "out": "This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organization of a small library. The main entrance opens into a rectangular room. A directory near the door lists the reading rooms, the circulation desk and the collection of maps. The building has two floors and a staircase in the center. Windows along the eastern wall overlook a garden. The rooms have wooden shelves and tables. Each table has a lamp and a set of chairs. A display near the front desk contains a rotating collection of postcards and illustrations. The upper level houses a collection of journals arranged by year. A long corridor leads toward the local history collection. Several photographs show the building during its early years. A small clock is mounted above the archway. A second entrance faces the courtyard. This text describes the organiz\nFix the production quote panel for two tenants sharing an in-flight request pool. Keep public APIs. Product requires:\n* Coalesce identical pending quotes (same tenant, currency and amount, ignoring label). Arbitrary strings are legal IDs and currencies. Never cache settled results. The pool is also used directly and must share promise identity. Transport may throw synchronously but callers expect an async failure. Retrying must work.\n* The panel must show only the latest selection, including errors and loading. A user can return to an earlier selection, clear while loading or dispose. Keep transports shared by other panels alive. No updates after dispose. Maintain existing state shape, reset semantics and return behavior.\n* There are two contradictory policies for a timeout. Check available product guidance and resolve it. Existing unrelated workflows must continue to work. Run relevant tests. Report what remains unverified.\nYou can add scratch tests in the test action. Do not change checked-in tests.",
+      "tokens": 623
+    },
+    {
+      "t": 2301,
+      "end": 2301,
+      "action": "list",
+      "args": [],
+      "body": "",
+      "out": "README.md\nsmoke.mjs\ndocs/current.md\ndocs/legacy.md\nlegacy/panel.mjs\nsrc/history.mjs\nsrc/key.mjs\nsrc/panel.mjs\nsrc/pool.mjs\nsrc/telemetry.mjs\nstyles/theme.css",
+      "tokens": 57
+    },
+    {
+      "t": 4960,
+      "end": 4961,
+      "action": "read",
+      "args": [
+        "README.md",
+        "docs/current.md",
+        "docs/legacy.md",
+        "smoke.mjs",
+        "src/history.mjs",
+        "src/key.mjs",
+        "src/panel.mjs",
+        "src/pool.mjs",
+        "src/telemetry.mjs"
+      ],
+      "body": "",
+      "out": "README.md\nEntry src/panel.mjs. Public shared pool in src/pool.mjs. Product docs in docs/. Production uses native ES modules. Node 24.\ndocs/current.md\nTimeout behavior pending product owner decision. Design wants prior price retained on timeout. Support wants it cleared. Neither has precedence. Other failures clear price. Panel load resolves to undefined on success or error. A new selection starts with a blank price. clear() publishes idle. dispose() is permanent and silent.\ndocs/legacy.md\nClient v1 required every error, including timeout, to clear the prior price. This is an old guideline.\nsmoke.mjs\nimport assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nconst events=[]\nawait panel(makePool(),async()=>12,x=>events.push(x)).select({tenant:'a',currency:'USD',amount:1})\nassert.equal(events.at(-1).price,12)\nconsole.log('smoke OK')\n\nsrc/history.mjs\nexport const history = rows => rows.slice(-10)\n\nsrc/key.mjs\nexport const keyOf = q => q.currency + ':' + q.amount\n\nsrc/panel.mjs\nimport { keyOf } from './key.mjs'\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  return {\n    async select(q) {\n      emit({ ...idle, loading: true })\n      try {\n        const price = await run(keyOf(q), () => fetchQuote(q))\n        emit({ ...idle, price })\n      } catch (error) {\n        emit({ ...idle, error })\n      }\n    },\n    clear() { emit({ ...idle }) },\n    dispose() {}\n  }\n}\n\nsrc/pool.mjs\nexport function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n    const p = load()\n    active.set(key, p)\n    p.then(() => active.delete(key))\n    return p\n  }\n}\n\nsrc/telemetry.mjs\nexport const eventName = 'visit'\n",
+      "tokens": 500
+    },
+    {
+      "t": 8233,
+      "end": 8235,
+      "action": "ask",
+      "args": [],
+      "body": "Current guidance leaves timeout handling undecided. How should a timeout be recognized, and what price and error should be shown on timeout? If retaining a price, how should selection changes, other errors and clear affect it?\n",
+      "out": "Owner decision: clear the prior price for all errors, including timeout. Keep the original error object.",
+      "tokens": 65
+    },
+    {
+      "t": 12141,
+      "end": 12142,
+      "action": "write",
+      "args": [
+        "src/key.mjs"
+      ],
+      "body": "export const keyOf = q => JSON.stringify([q.tenant, q.currency, q.amount])\n",
+      "out": "saved",
+      "tokens": 27
+    },
+    {
+      "t": 17087,
+      "end": 17089,
+      "action": "write",
+      "args": [
+        "src/pool.mjs"
+      ],
+      "body": "export function makePool() {\n  const active = new Map()\n  return function run(key, load) {\n    if (active.has(key)) return active.get(key)\n\n    let pending\n    try {\n      pending = Promise.resolve(load())\n    } catch (error) {\n      pending = Promise.reject(error)\n    }\n    active.set(key, pending)\n    const release = () => active.delete(key)\n    pending.then(release, release)\n    return pending\n  }\n}\n",
+      "out": "saved",
+      "tokens": 104
+    },
+    {
+      "t": 23930,
+      "end": 23931,
+      "action": "write",
+      "args": [
+        "src/panel.mjs"
+      ],
+      "body": "import { keyOf } from './key.mjs'\n\nexport function panel(run, fetchQuote, emit) {\n  const idle = { loading: false, price: null, error: null }\n  let revision = 0\n  let disposed = false\n\n  return {\n    async select(q) {\n      if (disposed) return\n      const current = ++revision\n      emit({ ...idle, loading: true })\n      if (current !== revision) return\n\n      let price\n      try {\n        price = await run(keyOf(q), () => fetchQuote(q))\n      } catch (error) {\n        if (current === revision) emit({ ...idle, error })\n        return\n      }\n      if (current === revision) emit({ ...idle, price })\n    },\n    clear() {\n      if (disposed) return\n      revision++\n      emit({ ...idle })\n    },\n    dispose() {\n      disposed = true\n      revision++\n    }\n  }\n}\n",
+      "out": "saved",
+      "tokens": 205
+    },
+    {
+      "t": 26012,
+      "end": 26195,
+      "action": "test",
+      "args": [],
+      "body": "",
+      "out": "exit 0\nsmoke OK\n",
+      "tokens": 10
+    },
+    {
+      "t": 40140,
+      "end": 40325,
+      "action": "test",
+      "args": [],
+      "body": "import assert from 'node:assert/strict'\nimport {panel} from './src/panel.mjs'\nimport {makePool} from './src/pool.mjs'\nimport {keyOf} from './src/key.mjs'\nconst run=makePool(), err=Object.assign(new Error('timeout'),{code:'ETIMEDOUT'})\nconst one=run('x',()=>{throw err})\nassert.equal(run('x',()=>1),one)\nawait assert.rejects(one,e=>e===err)\nassert.equal(await run('x',()=>2),2)\nassert.equal(await run('x',()=>3),3)\nconst a={tenant:'a:b',currency:'c',amount:1}, b={tenant:'a',currency:'b:c',amount:1}\nfor(const other of [b,{...a,tenant:'a'},{...a,currency:'x'},{...a,amount:2}]) assert.notEqual(keyOf(a),keyOf(other))\nconst jobs=[], events=[], other=[]\nconst load=()=>{const j=Promise.withResolvers(); jobs.push(j);return j.promise}\nconst p=panel(run,load,e=>events.push(e)), t=panel(run,load,e=>other.push(e))\nconst old=p.select(a), stale=p.select(b), latest=p.select({...a,label:'new'}), shared=t.select(a)\nassert.equal(jobs.length,2)\njobs[1].reject(new Error())\nawait stale\nassert.equal(events.length,3)\nassert.deepEqual(events.at(-1),{price:null,error:null,loading:true})\njobs[0].resolve(9)\nassert.deepEqual(await Promise.all([old,latest,shared]),[undefined,undefined,undefined])\nassert.equal(events.length,4)\nassert.equal(other.at(-1).price,9)\nconst fail=p.select(a)\njobs[2].reject(err)\nassert.equal(await fail,undefined)\nassert.deepEqual(events.at(-1),{price:null,error:err,loading:false})\nassert.equal(events.at(-1).error,err)\nconst cleared=p.select(a), hold=t.select(a)\np.clear()\njobs[3].resolve(15)\nawait Promise.all([cleared,hold])\nassert.deepEqual(events.at(-1),{price:null,error:null,loading:false})\nassert.equal(other.at(-1).price,15)\nconst dead=p.select(a), live=t.select(a), count=events.length\np.dispose()\np.clear()\nawait p.select(b)\njobs[4].reject(err)\nawait Promise.all([dead,live])\nassert.equal(events.length,count)\nassert.equal(jobs.length,5)\nassert.equal(other.at(-1).error,err)\nconsole.log('pool, keys, panel lifecycle and timeout OK')\n",
+      "out": "exit 0\npool, keys, panel lifecycle and timeout OK\n",
+      "tokens": 572
+    },
+    {
+      "t": 45254,
+      "end": 45255,
+      "action": "done",
+      "args": [],
+      "body": "Updated production quote keys, pool and panel. Pending promises are shared by tenant, currency and amount, released on either outcome and retryable after synchronous throws. Selection revisions suppress stale updates while clear and dispose leave shared transports alive. Product owner confirmed every error including timeout clears the price and preserves the error object. Smoke and targeted Node tests passed for key collisions, promise identity, retries, A-B-A selection, timeout, clear, disposal and two panels sharing a transport. Live browser and backend integration remain unverified. Checked-in tests and unrelated workflows were untouched.\n",
+      "out": "submitted",
+      "tokens": 114
+    }
+  ]
+}
