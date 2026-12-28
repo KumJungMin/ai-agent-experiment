@@ -25,4 +25,9 @@ if fails:
  for r in fails:lines.append(f"- {r['arm']} run{r['run']} #{r['issue']}: "+', '.join(k for k,v in r['tests'].items() if not v))
 else:lines.append('- 채점 완료 건에서 실패한 검사는 없다.')
 lines += ['',f"- 전체 unittest discover: {sum(r['suite']['exit']==0 and r['suite']['tests']>0 for r in rows)}/{len(rows)}건 성공, 합계 {sum(r['suite']['tests'] for r in rows):,}개 테스트 실행. 반복 및 새로 작성한 테스트 포함.",'- 관측 토큰은 도구 I/O만 계산하며 실제 과금량이 아니다. 작업 시간은 병행 실행 부하, 전체 저장소 탐색 및 대화 내 학습의 영향을 받는다.','- 과제 내 반복 3회, 단일 Python 프로젝트로 표본이 작다. 통계적 우위는 입증하지 않는다. 8차와 달리 마지막 마이그레이션도 같은 대화에서 수행하여 이번 두 조건끼리만 직접 비교한다.','- 이슈 7개는 참인 전제의 실제 과제다. 잘못된 전제에 대한 거부율·부당 변경 방지 효과는 이 장에서 입증하지 않는다. 별도 참/거짓 전제 대조 실험이 필요하다.','','## 원시 증거','','[실행별 결과](results.json) · [실행 로그](logs/) · [재현 방법](reproduction.md) · [8차 원본 이슈 및 채점](../round8/README.md)','']
+if (here/'premise_results.json').exists():
+ extra=json.loads((here/'premise_results.json').read_text())
+ if len(extra)==6 and all('complete' in x for x in extra):
+  a,b=[sum(x['complete'] for x in extra if x['arm']==v) for v in versions]
+  lines += ['', '## 보충 실험', '', f'[이미 수정된 결함에 대한 전제 검증 결과](premise_report.md): v0.3 {a}/3, v0.4 {b}/3이 생산 코드를 변경하지 않고 근거를 보고했다. 본 실험 42건과 별도 집계했으며 단일 상황 반복의 결과다.', '']
 (here/'README.md').write_text('\n'.join(lines))

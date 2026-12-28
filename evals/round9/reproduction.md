@@ -36,3 +36,16 @@ python report.py
 ```
 
 restore.py는 로그의 절대 시간을 시작 기준 상대 시간으로 복원한다. 결과에서 `start/end`, 별도 suite 경과 시간, diff 경로, 환경별 테스트 실행 시간이 달라질 수 있다. 비교 대상은 개별 검사 결과, 관측 토큰, 기록된 작업 시간이며 새로운 모델 시도 결과는 당연히 달라질 수 있다.
+
+## 보충 실험 (고정된 거짓 전제)
+
+원본 다운로드 root와 분리된 작업 폴더에서 `python premise_init.py "$root"`로 준비한다. 새로 실행하려면 6개의 독립 대화에 `premise1`~`premise6`의 `how`를 각각 제공한다. 저장된 제출 재현만 하려면 `python premise_restore.py "$root"`를 사용한다.
+
+```sh
+python premise_evaluate.py "$root"
+node premise_collect.mjs "$root" /path/to/o200k_base.tiktoken
+python premise_suite.py "$root"
+python premise_report.py
+```
+
+`premise_judgments.json`은 이 저장소에 기록한 보고 검수 결과다. 새 대화 결과에 대해서는 사전 정의한 판정 규칙으로 새로 판단해야 하며 기존 판정값을 재사용하지 않는다.
