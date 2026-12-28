@@ -30,6 +30,6 @@ if __name__=='__main__':
   r=run(pair)
   if r is not None:p.write_text(json.dumps(r,indent=2));print(i,n,r['complete'],flush=True)
   return r
- with ThreadPoolExecutor(max_workers=3) as pool: rows=[r for r in pool.map(saved,jobs) if r]
+ with ThreadPoolExecutor(max_workers=6) as pool: rows=[r for r in pool.map(saved,jobs) if r]
  (out/'results.json').write_text(json.dumps(rows,indent=2)+'\n')
  print('graded',len(rows),'of',len(jobs))

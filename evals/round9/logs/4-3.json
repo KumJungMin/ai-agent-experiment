@@ -1,0 +1,146 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIt would be great if we could hint the type e.g. like:\n\n```py\ndef f(it: peekable[str]):\n    pass\n```\n\nCurrently this works as workaround:\n```py\ndef f(it: 'peekable[str]'):\n    pass\n```",
+  "tokens": 203
+ },
+ {
+  "t": 2478,
+  "end": 2488,
+  "action": "find",
+  "args": [
+   "^class |GenericAlias|__class_getitem__|Generic\\[",
+   "more_itertools"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:317:class peekable:\nmore_itertools/more.py:576:class sized_iterator:\nmore_itertools/more.py:1124:class bucket:\nmore_itertools/more.py:2235:class numeric_range(Sequence):\nmore_itertools/more.py:2612:class islice_extended:\nmore_itertools/more.py:2876:class SequenceView(Sequence):\nmore_itertools/more.py:2921:class seekable:\nmore_itertools/more.py:3082:class run_length:\nmore_itertools/more.py:3530:class time_limited:\nmore_itertools/more.py:3991:class AbortThread(BaseException):\nmore_itertools/more.py:3995:class callback_iter:\nmore_itertools/more.py:4509:class countable:\nmore_itertools/more.py:5363:class serialize:\nmore_itertools/more.py:5437:class _concurrent_tee:\nmore_itertools/more.pyi:176:class _SizedIterable(Protocol[_T_co], Sized, Iterable[_T_co]): ...\nmore_itertools/more.pyi:179:class _SizedReversible(Protocol[_T_co], Sized, Reversible[_T_co]): ...\nmore_itertools/more.pyi:182:class _SupportsSlicing(Protocol[_T_co]):\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:223:class sized_iterator(Generic[_T], Iterator[_T], Sized):\nmore_itertools/more.pyi:264:class bucket(Generic[_T, _U], Container[_U]):\nmore_itertools/more.pyi:504:class numeric_range(Generic[_T, _U], Sequence[_T], Hashable, Reversible[_T]):\nmore_itertools/more.pyi:550:class islice_extended(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:572:class SequenceView(Generic[_T], Sequence[_T]):\nmore_itertools/more.pyi:580:class seekable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:595:class run_length:\nmore_itertools/more.pyi:658:class time_limited(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:717:class AbortThread(BaseException):\nmore_itertools/more.pyi:720:class callback_iter(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:772:class countable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:849:class _SupportsLessThan(Protocol):\nmore_itertools/more.pyi:951:class serialize(Generic[_T], Iterator[_T]):\nmore_itertools/recipes.py:1548:class Stats:\nmore_itertools/recipes.pyi:225:class Stats:",
+  "tokens": 622
+ },
+ {
+  "t": 4484,
+  "end": 4486,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "1",
+   "90"
+  ],
+  "body": "",
+  "out": "1:import math\n2:\n3:from collections import Counter, defaultdict, deque\n4:from collections.abc import Sequence\n5:from contextlib import suppress\n6:from functools import cached_property, partial, wraps\n7:from heapq import heapify, heapreplace\n8:from itertools import (\n9:    chain,\n10:    combinations,\n11:    compress,\n12:    count,\n13:    cycle,\n14:    dropwhile,\n15:    groupby,\n16:    islice,\n17:    permutations,\n18:    repeat,\n19:    starmap,\n20:    takewhile,\n21:    tee,\n22:    zip_longest,\n23:    product,\n24:)\n25:from math import comb, e, exp, factorial, floor, fsum, log, log1p, perm, tau\n26:from math import ceil, prod\n27:from queue import Empty, Queue\n28:from random import random, randrange, shuffle, uniform\n29:from operator import (\n30:    attrgetter,\n31:    getitem,\n32:    is_not,\n33:    itemgetter,\n34:    lt,\n35:    neg,\n36:    sub,\n37:    gt,\n38:)\n39:from sys import maxsize\n40:from time import monotonic\n41:from threading import Lock\n42:\n43:from .recipes import (\n44:    _marker,\n45:    consume,\n46:    first_true,\n47:    flatten,\n48:    is_prime,\n49:    nth,\n50:    powerset,\n51:    sieve,\n52:    take,\n53:    unique_everseen,\n54:    all_equal,\n55:    batched,\n56:)\n57:\n58:__all__ = [\n59:    'AbortThread',\n60:    'SequenceView',\n61:    'adjacent',\n62:    'all_unique',\n63:    'always_iterable',\n64:    'always_reversible',\n65:    'argmax',\n66:    'argmin',\n67:    'bucket',\n68:    'callback_iter',\n69:    'chunked',\n70:    'chunked_even',\n71:    'circular_shifts',\n72:    'collapse',\n73:    'combination_index',\n74:    'combination_with_replacement_index',\n75:    'concurrent_tee',\n76:    'consecutive_groups',\n77:    'constrained_batches',\n78:    'consumer',\n79:    'count_cycle',\n80:    'countable',\n81:    'derangements',\n82:    'dft',\n83:    'difference',\n84:    'distinct_combinations',\n85:    'distinct_permutations',\n86:    'distribute',\n87:    'divide',\n88:    'doublestarmap',\n89:    'duplicates_everseen',\n90:    'duplicates_justseen',",
+  "tokens": 629
+ },
+ {
+  "t": 7238,
+  "end": 7268,
+  "action": "find",
+  "args": [
+   "requires-python|python_requires|class Peekable|class SizedIterator|class Serialize|class Countable"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:317:class peekable:\nmore_itertools/more.py:4509:class countable:\nmore_itertools/more.py:5363:class serialize:\nmore_itertools/more.pyi:201:class peekable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:772:class countable(Generic[_T], Iterator[_T]):\nmore_itertools/more.pyi:951:class serialize(Generic[_T], Iterator[_T]):\npyproject.toml:9:requires-python = \">=3.10\"\ntests/test_more.py:209:class PeekableMixinTests:\ntests/test_more.py:250:class PeekableTests(PeekableMixinTests, TestCase):\ntests/test_more.py:709:class SizedIteratorTests(TestCase):\ntests/test_more.py:5178:class CountableTests(TestCase):",
+  "tokens": 203
+ },
+ {
+  "t": 10488,
+  "end": 10490,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "317",
+   "373"
+  ],
+  "body": "",
+  "out": "317:class peekable:\n318:    \"\"\"Wrap an iterator to allow lookahead and prepending elements.\n319:\n320:    Call :meth:`peek` on the result to get the value that will be returned\n321:    by :func:`next`. This won't advance the iterator:\n322:\n323:        >>> p = peekable(['a', 'b'])\n324:        >>> p.peek()\n325:        'a'\n326:        >>> next(p)\n327:        'a'\n328:\n329:    Pass :meth:`peek` a default value to return that instead of raising\n330:    ``StopIteration`` when the iterator is exhausted.\n331:\n332:        >>> p = peekable([])\n333:        >>> p.peek('hi')\n334:        'hi'\n335:\n336:    peekables also offer a :meth:`prepend` method, which \"inserts\" items\n337:    at the head of the iterable:\n338:\n339:        >>> p = peekable([1, 2, 3])\n340:        >>> p.prepend(10, 11, 12)\n341:        >>> next(p)\n342:        10\n343:        >>> p.peek()\n344:        11\n345:        >>> list(p)\n346:        [11, 12, 1, 2, 3]\n347:\n348:    peekables can be indexed. Index 0 is the item that will be returned by\n349:    :func:`next`, index 1 is the item after that, and so on:\n350:    The values up to the given index will be cached.\n351:\n352:        >>> p = peekable(['a', 'b', 'c', 'd'])\n353:        >>> p[0]\n354:        'a'\n355:        >>> p[1]\n356:        'b'\n357:        >>> next(p)\n358:        'a'\n359:\n360:    Negative indexes are supported, but be aware that they will cache the\n361:    remaining items in the source iterator, which may require significant\n362:    storage.\n363:\n364:    To check whether a peekable is exhausted, check its truth value:\n365:\n366:        >>> p = peekable(['a', 'b'])\n367:        >>> if p:  # peekable has items\n368:        ...     list(p)\n369:        ['a', 'b']\n370:        >>> if not p:  # peekable is exhausted\n371:        ...     list(p)\n372:        []\n373:",
+  "tokens": 549
+ },
+ {
+  "t": 13722,
+  "end": 13732,
+  "action": "find",
+  "args": [
+   "def __init__|^class",
+   "more_itertools/more.py"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:317:class peekable:\nmore_itertools/more.py:376:    def __init__(self, iterable):\nmore_itertools/more.py:576:class sized_iterator:\nmore_itertools/more.py:593:    def __init__(self, iterable, length):\nmore_itertools/more.py:1124:class bucket:\nmore_itertools/more.py:1167:    def __init__(self, iterable, key, validator=None):\nmore_itertools/more.py:2235:class numeric_range(Sequence):\nmore_itertools/more.py:2289:    def __init__(self, *args):\nmore_itertools/more.py:2612:class islice_extended:\nmore_itertools/more.py:2638:    def __init__(self, iterable, *args):\nmore_itertools/more.py:2876:class SequenceView(Sequence):\nmore_itertools/more.py:2906:    def __init__(self, target):\nmore_itertools/more.py:2921:class seekable:\nmore_itertools/more.py:3022:    def __init__(self, iterable, maxlen=None):\nmore_itertools/more.py:3082:class run_length:\nmore_itertools/more.py:3530:class time_limited:\nmore_itertools/more.py:3557:    def __init__(self, limit_seconds, iterable):\nmore_itertools/more.py:3991:class AbortThread(BaseException):\nmore_itertools/more.py:3995:class callback_iter:\nmore_itertools/more.py:4051:    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\nmore_itertools/more.py:4509:class countable:\nmore_itertools/more.py:4527:    def __init__(self, iterable):\nmore_itertools/more.py:5363:class serialize:\nmore_itertools/more.py:5373:    def __init__(self, iterable):\nmore_itertools/more.py:5437:class _concurrent_tee:\nmore_itertools/more.py:5440:    def __init__(self, iterable):",
+  "tokens": 475
+ },
+ {
+  "t": 21877,
+  "end": 22203,
+  "action": "run",
+  "args": [],
+  "body": "import inspect\nfrom more_itertools import peekable,sized_iterator,bucket,islice_extended,seekable,time_limited,callback_iter,countable,serialize\nfor cls in (peekable,sized_iterator,bucket,islice_extended,seekable,time_limited,callback_iter,countable,serialize):\n    src=inspect.getsource(cls)\n    p=src.index('    def __init__')\n    print(cls.__name__,repr(src[max(0,p-220):p+100]))\n",
+  "out": "exit 0\nt__(self, iterable, maxlen=None):\\n        self._source = iter(iterable)\\n        if maxl'\ntime_limited 'conds to generate the first item from\\n    the iterable, the function will run for 2 seconds and not yield anything.\\n    As a special case, when *limit_seconds* is zero, the iterator never\\n    returns anything.\\n\\n    \"\"\"\\n\\n    def __init__(self, limit_seconds, iterable):\\n        if limit_seconds < 0:\\n            raise Val'\ncallback_iter 'e ``result`` property from\\n      outside the ``with`` block will raise a\\n      ``more_itertools.AbortThread`` exception.\\n    * Provide *wait_seconds* to adjust how frequently the it is polled for\\n      output.\\n\\n    \"\"\"\\n\\n    def __init__(self, func, callback_kwd=\\'callback\\', wait_seconds=0.1):\\n        self._func = func\\n '\ncountable 'untable(iterable)\\n        >>> it.items_seen\\n        0\\n        >>> next(it), next(it)\\n        (\\'0\\', \\'1\\')\\n        >>> list(it)\\n        [\\'2\\', \\'3\\', \\'4\\', \\'5\\', \\'6\\', \\'7\\', \\'8\\', \\'9\\']\\n        >>> it.items_seen\\n        10\\n    \"\"\"\\n\\n    def __init__(self, iterable):\\n        self._iterator = iter(iterable)\\n        self.items_seen = '\nserialize 'uential access.\\n\\n    Applies a non-reentrant lock around calls to ``__next__``, allowing\\n    iterator and generator instances to be shared by multiple consumer\\n    threads.\\n    \"\"\"\\n\\n    __slots__ = (\\'iterator\\', \\'lock\\')\\n\\n    def __init__(self, iterable):\\n        self.iterator = iter(iterable)\\n        self.lock = Lock()\\n'\n",
+  "tokens": 518
+ },
+ {
+  "t": 27383,
+  "end": 27444,
+  "action": "run",
+  "args": [],
+  "body": "import inspect\nfrom more_itertools import peekable,sized_iterator,bucket,islice_extended,seekable,time_limited,callback_iter,countable,serialize\nfor cls in (peekable,sized_iterator,bucket,islice_extended,seekable,time_limited,callback_iter,countable,serialize):\n    print(cls.__name__, repr('\\n'.join(inspect.getsource(cls.__init__).splitlines()[:2])))\n",
+  "out": "exit 0\npeekable '    def __init__(self, iterable):\\n        self._it = iter(iterable)'\nsized_iterator '    def __init__(self, iterable, length):\\n        self._iterator = iter(iterable)'\nbucket '    def __init__(self, iterable, key, validator=None):\\n        self._it = iter(iterable)'\nislice_extended '    def __init__(self, iterable, *args):\\n        it = iter(iterable)'\nseekable '    def __init__(self, iterable, maxlen=None):\\n        self._source = iter(iterable)'\ntime_limited '    def __init__(self, limit_seconds, iterable):\\n        if limit_seconds < 0:'\ncallback_iter \"    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\\n        self._func = func\"\ncountable '    def __init__(self, iterable):\\n        self._iterator = iter(iterable)'\nserialize '    def __init__(self, iterable):\\n        self.iterator = iter(iterable)'\n",
+  "tokens": 324
+ },
+ {
+  "t": 32695,
+  "end": 32697,
+  "action": "patch",
+  "args": [
+   "more_itertools/more.py"
+  ],
+  "body": "[[\"from threading import Lock\",\"from threading import Lock\\nfrom types import GenericAlias\"],[\"    def __init__(self, iterable):\\n        self._it = iter(iterable)\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._it = iter(iterable)\"],[\"    def __init__(self, iterable, length):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, length):\"],[\"    def __init__(self, iterable, key, validator=None):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, key, validator=None):\"],[\"    def __init__(self, iterable, *args):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, *args):\"],[\"    def __init__(self, iterable, maxlen=None):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable, maxlen=None):\"],[\"    def __init__(self, limit_seconds, iterable):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, limit_seconds, iterable):\"],[\"    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, func, callback_kwd='callback', wait_seconds=0.1):\"],[\"    def __init__(self, iterable):\\n        self._iterator = iter(iterable)\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self._iterator = iter(iterable)\"],[\"    def __init__(self, iterable):\\n        self.iterator = iter(iterable)\",\"    __class_getitem__ = classmethod(GenericAlias)\\n\\n    def __init__(self, iterable):\\n        self.iterator = iter(iterable)\"]]\n",
+  "out": "saved",
+  "tokens": 467
+ },
+ {
+  "t": 35064,
+  "end": 35066,
+  "action": "read",
+  "args": [
+   "tests/test_more.py",
+   "1",
+   "90"
+  ],
+  "body": "",
+  "out": "1:from __future__ import annotations\n2:\n3:import cmath\n4:import gc\n5:import platform\n6:import weakref\n7:\n8:from collections import Counter, deque\n9:from collections.abc import Set, Sequence, Iterable, Iterator, Hashable\n10:from datetime import datetime, timedelta\n11:from decimal import Decimal\n12:from doctest import DocTestSuite\n13:from fractions import Fraction\n14:from functools import partial, reduce\n15:from io import StringIO\n16:from itertools import (\n17:    accumulate,\n18:    chain,\n19:    combinations,\n20:    combinations_with_replacement,\n21:    count,\n22:    cycle,\n23:    groupby,\n24:    islice,\n25:    permutations,\n26:    product,\n27:    repeat,\n28:)\n29:from operator import add, mul, itemgetter, not_\n30:from pickle import loads, dumps\n31:from random import Random, choices, random, randrange, seed\n32:from statistics import mean, median\n33:from string import ascii_letters\n34:from threading import Thread, Lock\n35:from time import sleep\n36:from typing import NamedTuple\n37:from unittest import TestCase, mock\n38:\n39:import more_itertools as mi\n40:\n41:\n42:def load_tests(loader, tests, ignore):\n43:    # Add the doctests\n44:    tests.addTests(DocTestSuite('more_itertools.more'))\n45:    return tests\n46:\n47:\n48:class ChunkedTests(TestCase):\n49:    \"\"\"Tests for ``chunked()``\"\"\"\n50:\n51:    def test_even(self):\n52:        \"\"\"Test when ``n`` divides evenly into the length of the iterable.\"\"\"\n53:        self.assertEqual(\n54:            list(mi.chunked('ABCDEF', 3)), [['A', 'B', 'C'], ['D', 'E', 'F']]\n55:        )\n56:\n57:    def test_odd(self):\n58:        \"\"\"Test when ``n`` does not divide evenly into the length of the\n59:        iterable.\n60:\n61:        \"\"\"\n62:        self.assertEqual(\n63:            list(mi.chunked('ABCDE', 3)), [['A', 'B', 'C'], ['D', 'E']]\n64:        )\n65:\n66:    def test_none(self):\n67:        \"\"\"Test when ``n`` has the value ``None``.\"\"\"\n68:        self.assertEqual(\n69:            list(mi.chunked('ABCDE', None)), [['A', 'B', 'C', 'D', 'E']]\n70:        )\n71:\n72:    def test_strict_false(self):\n73:        \"\"\"Test when ``n`` does not divide evenly into the length of the\n74:        iterable and strict is false.\n75:\n76:        \"\"\"\n77:        self.assertEqual(\n78:            list(mi.chunked('ABCDE', 3, strict=False)),\n79:            [['A', 'B', 'C'], ['D', 'E']],\n80:        )\n81:\n82:    def test_strict_being_true(self):\n83:        \"\"\"Test when ``n`` does not divide evenly into the length of the\n84:        iterable and strict is True (raising an exception).\n85:\n86:        \"\"\"\n87:\n88:        def f():\n89:            return list(mi.chunked('ABCDE', 3, strict=True))\n90:",
+  "tokens": 746
+ },
+ {
+  "t": 41841,
+  "end": 41843,
+  "action": "patch",
+  "args": [
+   "tests/test_more.py"
+  ],
+  "body": "[[\"from typing import NamedTuple\",\"from typing import NamedTuple, get_args, get_origin\"],[\"class ChunkedTests(TestCase):\",\"class GenericAliasTests(TestCase):\\n    def test_generic_classes(self):\\n        for cls in (\\n            mi.peekable,\\n            mi.sized_iterator,\\n            mi.islice_extended,\\n            mi.SequenceView,\\n            mi.seekable,\\n            mi.time_limited,\\n            mi.callback_iter,\\n            mi.countable,\\n            mi.serialize,\\n        ):\\n            with self.subTest(cls=cls):\\n                self.assertIs(get_origin(cls[str]), cls)\\n                self.assertEqual(get_args(cls[str]), (str,))\\n\\n        for cls in (mi.bucket, mi.numeric_range):\\n            with self.subTest(cls=cls):\\n                self.assertIs(get_origin(cls[str, int]), cls)\\n                self.assertEqual(get_args(cls[str, int]), (str, int))\\n\\n    def test_parameterized_construction(self):\\n        p = mi.peekable[str]('ab')\\n        self.assertIsInstance(p, mi.peekable)\\n        self.assertEqual(p.peek(), 'a')\\n        self.assertEqual(list(p), ['a', 'b'])\\n\\n\\nclass ChunkedTests(TestCase):\"]]\n",
+  "out": "saved",
+  "tokens": 291
+ },
+ {
+  "t": 44464,
+  "end": 44700,
+  "action": "run",
+  "args": [
+   "tests.test_more.GenericAliasTests",
+   "tests.test_more.PeekableTests"
+  ],
+  "body": "",
+  "out": "exit 0\n.....................\n----------------------------------------------------------------------\nRan 21 tests in 0.008s\n\nOK\n",
+  "tokens": 36
+ },
+ {
+  "t": 49514,
+  "end": 49514,
+  "action": "done",
+  "args": [],
+  "body": "Verified peekable and other stub-generic wrapper classes had no runtime class subscription; Sequence-derived generics already support it. Added classmethod(GenericAlias) to all nine affected public classes, preserving class behavior. Tests check origins/args for all generic wrappers, including two-parameter aliases, and typed peekable construction. GenericAliasTests and PeekableTests passed (21 tests).\n",
+  "out": "submitted",
+  "tokens": 78
+ }
+]

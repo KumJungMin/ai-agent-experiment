@@ -1,0 +1,125 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\n`numeric_range` derives `len()`, `__contains__` and `index()` by dividing by the step, but produces its items by repeated multiplication. With floats the two disagree, so a range can report a length that does not match what it yields, and can deny membership to its own items.\n\nOn 11.1.0 and on current master (`2fe1b2e`):\n\n### `len()` disagrees with iteration, in both directions\n\n```pycon\n>>> from more_itertools import numeric_range\n\n>>> r = numeric_range(-8.732, -13.532, -2.4)\n>>> list(r)\n[-8.732, -11.132]\n>>> len(r)\n3\n>>> r[2]                      # counted, but it is the excluded stop value\n-13.532\n\n>>> r = numeric_range(-69.37276490678778, -29.8339073344664, 4.942357196540172)\n>>> len(list(r))\n9\n>>> len(r)\n8\n>>> r[8]                      # an item iteration yields, but indexing cannot reach\nIndexError: numeric range object index out of range\n```\n\n### Items are not `in` their own range\n\n```pycon\n>>> r = numeric_range(0.0, 1.0, 0.1)\n>>> r[3]\n0.30000000000000004\n>>> r[3] in r\nFalse\n>>> r.index(r[3])\nValueError: 0.30000000000000004 is not in numeric range\n>>> sum(1 for v in r if v not in r)\n5\n```\n\n`count()` follows `__contains__`, so it returns 0 for those items too.\n\n### Cause\n\n`__iter__` and `_get_by_index` compute items as `start + n * step`. Membership and length instead reason about the step arithmetically:\n\n- `__contains__` and `index` test `(value - start) % step == 0`. `0.30000000000000004` is what the range yields at index 3, but it is not an exact multiple of `0.1`, so the remainder is not zero.\n- `_len` computes `divmod(distance, step)` and rounds up. That measures the distance to cover rather than counting the items actually produced, and lands one over or one under when the multiplication does not agree with the division.\n\nExact types are unaffected — `Decimal`, `Fraction`, `int`, and `datetime`/`timedelta` all give a zero remainder for their own items, so they behave the same before and after. This is specific to binary floats.\n\nThe `__contains__` shortcut dates to #363 (2020); `_len` has had the same shape since it was introduced.\n\n### Note\n\nThis is not only about surprising float repr, which the docstring already warns about. `numeric_range` is a `Sequence`, and here `r[i] not in r` and `len(r) != len(list(r))` — the object disagrees with itself, so `.index()`, `.count()`, `in`, `len()` and indexing give inconsistent answers for the same range.\n\nI have a fix that settles all four against the items the range actually produces, keeping the exact-type behavior and the current performance for them. Happy to open a PR if you would like it.\n",
+  "tokens": 861
+ },
+ {
+  "t": 3720,
+  "end": 3739,
+  "action": "find",
+  "args": [
+   "class numeric_range|class NumericRangeTests|def test_len|def test_index"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:2251:class numeric_range(Sequence):\nmore_itertools/more.pyi:533:class numeric_range(\ntests/test_more.py:263:    def test_indexing(self):\ntests/test_more.py:2145:    def test_length_one_iterable(self):\ntests/test_more.py:2439:    def test_length_one(self):\ntests/test_more.py:2628:class NumericRangeTests(TestCase):\ntests/test_more.py:2967:    def test_len(self):\ntests/test_more.py:3089:    def test_index(self):\ntests/test_more.py:3687:    def test_indexing(self):\ntests/test_more.py:4550:    def test_length(self):",
+  "tokens": 166
+ },
+ {
+  "t": 3956,
+  "end": 3964,
+  "action": "find",
+  "args": [
+   "from math import"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:28:from math import comb, e, exp, floor, fsum, log, log1p, perm, tau\nmore_itertools/more.py:29:from math import ceil, prod\nmore_itertools/more.py:185:    from math import sumprod as _fsumprod\nmore_itertools/more.py:3808:    >>> from math import sqrt\nmore_itertools/recipes.py:37:from math import prod, comb, isqrt, gcd\nmore_itertools/recipes.py:297:    from math import sumprod as _sumprod\ntests/test_recipes.py:14:from math import comb, prod, factorial",
+  "tokens": 149
+ },
+ {
+  "t": 8803,
+  "end": 8805,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "2251",
+   "2490"
+  ],
+  "body": "",
+  "out": "2251:class numeric_range(Sequence):\n2252:    \"\"\"An extension of the built-in ``range()`` function whose arguments can\n2253:    be any orderable numeric type.\n2254:\n2255:    With only *stop* specified, *start* defaults to ``0`` and *step*\n2256:    defaults to ``1``. The output items will match the type of *stop*:\n2257:\n2258:        >>> list(numeric_range(3.5))\n2259:        [0.0, 1.0, 2.0, 3.0]\n2260:\n2261:    With only *start* and *stop* specified, *step* defaults to ``1``. The\n2262:    output items will match the type of *start*:\n2263:\n2264:        >>> from decimal import Decimal\n2265:        >>> start = Decimal('2.1')\n2266:        >>> stop = Decimal('5.1')\n2267:        >>> list(numeric_range(start, stop))\n2268:        [Decimal('2.1'), Decimal('3.1'), Decimal('4.1')]\n2269:\n2270:    With *start*, *stop*, and *step*  specified the output items will match\n2271:    the type of ``start + step``:\n2272:\n2273:        >>> from fractions import Fraction\n2274:        >>> start = Fraction(1, 2)  # Start at 1/2\n2275:        >>> stop = Fraction(5, 2)  # End at 5/2\n2276:        >>> step = Fraction(1, 2)  # Count by 1/2\n2277:        >>> list(numeric_range(start, stop, step))\n2278:        [Fraction(1, 2), Fraction(1, 1), Fraction(3, 2), Fraction(2, 1)]\n2279:\n2280:    If *step* is zero, ``ValueError`` is raised. Negative steps are supported:\n2281:\n2282:        >>> list(numeric_range(3, -1, -1.0))\n2283:        [3.0, 2.0, 1.0, 0.0]\n2284:\n2285:    Be aware of the limitations of floating-point numbers; the representation\n2286:    of the yielded numbers may be surprising.\n2287:\n2288:    ``datetime.datetime`` objects can be used for *start* and *stop*, if *step*\n2289:    is a ``datetime.timedelta`` object:\n2290:\n2291:        >>> import datetime\n2292:        >>> start = datetime.datetime(2019, 1, 1)\n2293:        >>> stop = datetime.datetime(2019, 1, 3)\n2294:        >>> step = datetime.timedelta(days=1)\n2295:        >>> items = iter(numeric_range(start, stop, step))\n2296:        >>> next(items)\n2297:        datetime.datetime(2019, 1, 1, 0, 0)\n2298:        >>> next(items)\n2299:        datetime.datetime(2019, 1, 2, 0, 0)\n2300:\n2301:    \"\"\"\n2302:\n2303:    _EMPTY_HASH = hash(range(0, 0))\n2304:\n2305:    def __init__(self, *args):\n2306:        argc = len(args)\n2307:        if argc == 1:\n2308:            (self._stop,) = args\n2309:            self._start = type(self._stop)(0)\n2310:            self._step = type(self._stop - self._start)(1)\n2311:        elif argc == 2:\n2312:            self._start, self._stop = args\n2313:            self._step = type(self._stop - self._start)(1)\n2314:        elif argc == 3:\n2315:            self._start, self._stop, self._step = args\n2316:        elif argc == 0:\n2317:            raise TypeError(\n2318:                f'numeric_range expected at least 1 argument, got {argc}'\n2319:            )\n2320:        else:\n2321:            raise TypeError(\n2322:                f'numeric_range expected at most 3 arguments, got {argc}'\n2323:            )\n2324:\n2325:        self._zero = type(self._step)(0)\n2326:        if self._step == self._zero:\n2327:            raise ValueError('numeric_range() arg 3 must not be zero')\n2328:        self._growing = self._step > self._zero\n2329:\n2330:    def __bool__(self):\n2331:        if self._growing:\n2332:            return self._start < self._stop\n2333:        else:\n2334:            return self._start > self._stop\n2335:\n2336:    def __contains__(self, elem):\n2337:        if self._growing:\n2338:            if self._start <= elem < self._stop:\n2339:                return (elem - self._start) % self._step == self._zero\n2340:        else:\n2341:            if self._start >= elem > self._stop:\n2342:                return (self._start - elem) % (-self._step) == self._zero\n2343:\n2344:        return False\n2345:\n2346:    def __eq__(self, other):\n2347:        # numeric_range object equality is intended to mirror the built-in range\n2348:        # object's equality.\n2349:        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L499\n2350:        if not isinstance(other, numeric_range):\n2351:            return False\n2352:\n2353:        if self is other:\n2354:            return True\n2355:\n2356:        len_self = len(self)\n2357:        if len_self != len(other):\n2358:            return False\n2359:\n2360:        if not len_self:\n2361:            return True\n2362:\n2363:        if self._start != other._start:\n2364:            return False\n2365:\n2366:        if len_self == 1:\n2367:            return True\n2368:\n2369:        return self._step == other._step\n2370:\n2371:    def __getitem__(self, key):\n2372:        if isinstance(key, int):\n2373:            return self._get_by_index(key)\n2374:        elif isinstance(key, slice):\n2375:            start_idx, stop_idx, step_idx = key.indices(self._len)\n2376:            return numeric_range(\n2377:                self._start + start_idx * self._step,\n2378:                self._start + stop_idx * self._step,\n2379:                self._step * step_idx,\n2380:            )\n2381:        else:\n2382:            raise TypeError(\n2383:                'numeric range indices must be '\n2384:                f'integers or slices, not {type(key).__name__}'\n2385:            )\n2386:\n2387:    def __hash__(self):\n2388:        # numeric_range hashing is intended to mirror the built-in range object's\n2389:        # hashing.\n2390:        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L570\n2391:        len_self = len(self)\n2392:        if not len_self:\n2393:            return hash((len_self, None, None))\n2394:        if len_self == 1:\n2395:            return hash((len_self, self._start, None))\n2396:        return hash((len_self, self._start, self._step))\n2397:\n2398:    def __iter__(self):\n2399:        values = (self._start + (n * self._step) for n in count())\n2400:        if self._growing:\n2401:            return takewhile(partial(gt, self._stop), values)\n2402:        else:\n2403:            return takewhile(partial(lt, self._stop), values)\n2404:\n2405:    def __len__(self):\n2406:        return self._len\n2407:\n2408:    @cached_property\n2409:    def _len(self):\n2410:        if self._growing:\n2411:            start = self._start\n2412:            stop = self._stop\n2413:            step = self._step\n2414:        else:\n2415:            start = self._stop\n2416:            stop = self._start\n2417:            step = -self._step\n2418:        distance = stop - start\n2419:        if distance <= self._zero:\n2420:            return 0\n2421:        else:  # distance > 0 and step > 0: regular euclidean division\n2422:            q, r = divmod(distance, step)\n2423:            return int(q) + int(r != self._zero)\n2424:\n2425:    def __reduce__(self):\n2426:        return numeric_range, (self._start, self._stop, self._step)\n2427:\n2428:    def __repr__(self):\n2429:        if self._step == 1:\n2430:            return f\"numeric_range({self._start!r}, {self._stop!r})\"\n2431:        return (\n2432:            f\"numeric_range({self._start!r}, {self._stop!r}, {self._step!r})\"\n2433:        )\n2434:\n2435:    def __reversed__(self):\n2436:        # Empty iterator\n2437:        try:\n2438:            start = self._get_by_index(-1)\n2439:        except IndexError:\n2440:            return iter([])\n2441:\n2442:        return iter(\n2443:            numeric_range(start, self._start - self._step, -self._step)\n2444:        )\n2445:\n2446:    def count(self, value):\n2447:        return int(value in self)\n2448:\n2449:    def index(self, value):\n2450:        if self._growing:\n2451:            if self._start <= value < self._stop:\n2452:                q, r = divmod(value - self._start, self._step)\n2453:                if r == self._zero:\n2454:                    return int(q)\n2455:        else:\n2456:            if self._start >= value > self._stop:\n2457:                q, r = divmod(self._start - value, -self._step)\n2458:                if r == self._zero:\n2459:                    return int(q)\n2460:\n2461:        raise ValueError(f\"{value} is not in numeric range\")\n2462:\n2463:    def _get_by_index(self, i):\n2464:        if i < 0:\n2465:            i += self._len\n2466:        if i < 0 or i >= self._len:\n2467:            raise IndexError(\"numeric range object index out of range\")\n2468:        return self._start + i * self._step\n2469:\n2470:",
+  "tokens": 2555
+ },
+ {
+  "t": 9025,
+  "end": 9026,
+  "action": "read",
+  "args": [
+   "tests/test_more.py",
+   "2967",
+   "3015"
+  ],
+  "body": "",
+  "out": "2967:    def test_len(self):\n2968:        for args, expected in [\n2969:            ((1.0, 7.0, 1.5), 4),\n2970:            ((1.0, 7.01, 1.5), 5),\n2971:            ((7.0, 1.0, -1.5), 4),\n2972:            ((7.01, 1.0, -1.5), 5),\n2973:            ((0.1, 0.30000000000000001, 0.2), 1),  # IEE 754 !\n2974:            (\n2975:                (\n2976:                    Decimal(\"0.1\"),\n2977:                    Decimal(\"0.30000000000000001\"),\n2978:                    Decimal(\"0.2\"),\n2979:                ),\n2980:                2,\n2981:            ),  # works with Decimal\n2982:            ((Decimal(\"1.0\"), Decimal(\"9.0\"), Decimal(\"1.5\")), 6),\n2983:            ((Fraction(1, 1), Fraction(5, 1), Fraction(3, 2)), 3),\n2984:            (\n2985:                (\n2986:                    datetime(2019, 3, 29),\n2987:                    datetime(2019, 3, 30),\n2988:                    timedelta(hours=10),\n2989:                ),\n2990:                3,\n2991:            ),\n2992:        ]:\n2993:            self.assertEqual(expected, len(mi.numeric_range(*args)))\n2994:\n2995:    def test_repr(self):\n2996:        for args, *expected in [\n2997:            ((7.0,), \"numeric_range(0.0, 7.0)\"),\n2998:            ((1.0, 7.0), \"numeric_range(1.0, 7.0)\"),\n2999:            ((7.0, 1.0, -1.5), \"numeric_range(7.0, 1.0, -1.5)\"),\n3000:            (\n3001:                (Decimal(\"1.0\"), Decimal(\"9.0\"), Decimal(\"1.5\")),\n3002:                (\n3003:                    \"numeric_range(Decimal('1.0'), Decimal('9.0'), \"\n3004:                    \"Decimal('1.5'))\"\n3005:                ),\n3006:            ),\n3007:            (\n3008:                (Fraction(7, 7), Fraction(10, 2), Fraction(3, 2)),\n3009:                (\n3010:                    \"numeric_range(Fraction(1, 1), Fraction(5, 1), \"\n3011:                    \"Fraction(3, 2))\"\n3012:                ),\n3013:            ),\n3014:            (\n3015:                (",
+  "tokens": 644
+ },
+ {
+  "t": 9251,
+  "end": 9254,
+  "action": "read",
+  "args": [
+   "tests/test_more.py",
+   "3089",
+   "3160"
+  ],
+  "body": "",
+  "out": "3089:    def test_index(self):\n3090:        for args, v, i in [\n3091:            ((7.0,), 0.0, 0),\n3092:            ((7.0,), 6.0, 6),\n3093:            ((7.0, 0.0, -1.0), 7.0, 0),\n3094:            ((7.0, 0.0, -1.0), 1.0, 6),\n3095:            (\n3096:                (Decimal(\"1.0\"), Decimal(\"5.0\"), Decimal(\"1.5\")),\n3097:                Decimal('4.0'),\n3098:                2,\n3099:            ),\n3100:            (\n3101:                (Fraction(1, 1), Fraction(5, 1), Fraction(3, 2)),\n3102:                Fraction(5, 2),\n3103:                1,\n3104:            ),\n3105:            (\n3106:                (\n3107:                    datetime(2019, 3, 29),\n3108:                    datetime(2019, 3, 30),\n3109:                    timedelta(hours=10),\n3110:                ),\n3111:                datetime(2019, 3, 29, 20),\n3112:                2,\n3113:            ),\n3114:        ]:\n3115:            self.assertEqual(i, mi.numeric_range(*args).index(v))\n3116:\n3117:        for args, v in [\n3118:            ((0.7,), 0.5),\n3119:            ((0.7,), 7.0),\n3120:            ((0.7,), 10.0),\n3121:            ((7.0, 0.0, -1.0), 0.5),\n3122:            ((7.0, 0.0, -1.0), 0.0),\n3123:            ((7.0, 0.0, -1.0), 10.0),\n3124:            ((7.0, 0.0), 5.0),\n3125:            ((Decimal(\"1.0\"), Decimal(\"5.0\"), Decimal(\"1.5\")), Decimal('4.5')),\n3126:            ((Fraction(1, 1), Fraction(5, 1), Fraction(3, 2)), Fraction(5, 3)),\n3127:            (\n3128:                (\n3129:                    datetime(2019, 3, 29),\n3130:                    datetime(2019, 3, 30),\n3131:                    timedelta(hours=10),\n3132:                ),\n3133:                datetime(2019, 3, 30),\n3134:            ),\n3135:        ]:\n3136:            with self.assertRaises(ValueError):\n3137:                mi.numeric_range(*args).index(v)\n3138:\n3139:    def test_parent_classes(self):\n3140:        r = mi.numeric_range(7.0)\n3141:        self.assertTrue(isinstance(r, Iterable))\n3142:        self.assertFalse(isinstance(r, Iterator))\n3143:        self.assertTrue(isinstance(r, Sequence))\n3144:        self.assertTrue(isinstance(r, Hashable))\n3145:\n3146:    def test_bad_key(self):\n3147:        r = mi.numeric_range(7.0)\n3148:        for arg, message in [\n3149:            ('a', 'numeric range indices must be integers or slices, not str'),\n3150:            (\n3151:                (),\n3152:                'numeric range indices must be integers or slices, not tuple',\n3153:            ),\n3154:        ]:\n3155:            with self.assertRaisesRegex(TypeError, message):\n3156:                r[arg]\n3157:\n3158:    def test_pickle(self):\n3159:        for args in [\n3160:            (7.0,),",
+  "tokens": 870
+ },
+ {
+  "t": 33360,
+  "end": 33364,
+  "action": "patch",
+  "args": [
+   "tests/test_more.py"
+  ],
+  "body": "[[\"    def test_repr(self):\\n        for args, *expected in [\",\"    def test_float_range_consistency(self):\\n        cases = [\\n            (-8.732, -13.532, -2.4),\\n            (-69.37276490678778, -29.8339073344664, 4.942357196540172),\\n            (0.0, 1.0, 0.1),\\n            (1.0, 0.0, -0.1),\\n        ]\\n        for args in cases:\\n            with self.subTest(args=args):\\n                r = mi.numeric_range(*args)\\n                values = list(iter(r))\\n                self.assertEqual(len(r), len(values))\\n                for i, value in enumerate(values):\\n                    self.assertEqual(r[i], value)\\n                    self.assertIn(value, r)\\n                    self.assertEqual(r.index(value), i)\\n                    self.assertEqual(r.count(value), 1)\\n                self.assertNotIn(args[1], r)\\n                self.assertNotIn(args[0] + args[2] / 2, r)\\n                with self.assertRaises(IndexError):\\n                    r[len(values)]\\n\\n    def test_repr(self):\\n        for args, *expected in [\"]]\n",
+  "out": "saved",
+  "tokens": 301
+ },
+ {
+  "t": 33632,
+  "end": 33886,
+  "action": "run",
+  "args": [
+   "tests.test_more.NumericRangeTests.test_float_range_consistency"
+  ],
+  "body": "",
+  "out": "exit 1\n==========================\nFAIL: test_float_range_consistency (tests.test_more.NumericRangeTests.test_float_range_consistency) (args=(-69.37276490678778, -29.8339073344664, 4.942357196540172))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3006, in test_float_range_consistency\n    self.assertEqual(len(r), len(values))\nAssertionError: 8 != 9\n\n======================================================================\nFAIL: test_float_range_consistency (tests.test_more.NumericRangeTests.test_float_range_consistency) (args=(0.0, 1.0, 0.1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3009, in test_float_range_consistency\n    self.assertIn(value, r)\nAssertionError: 0.30000000000000004 not found in numeric_range(0.0, 1.0, 0.1)\n\n======================================================================\nFAIL: test_float_range_consistency (tests.test_more.NumericRangeTests.test_float_range_consistency) (args=(1.0, 0.0, -0.1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3009, in test_float_range_consistency\n    self.assertIn(value, r)\nAssertionError: 0.9 not found in numeric_range(1.0, 0.0, -0.1)\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nFAILED (failures=4)\n",
+  "tokens": 353
+ },
+ {
+  "t": 34155,
+  "end": 34158,
+  "action": "patch",
+  "args": [
+   "more_itertools/more.py"
+  ],
+  "body": "[[\"        self._growing = self._step > self._zero\\n\",\"        self._growing = self._step > self._zero\\n        self._float = any(\\n            isinstance(x, float) for x in (self._start, self._stop, self._step)\\n        )\\n\"],[\"    def __contains__(self, elem):\\n        if self._growing:\",\"    def __contains__(self, elem):\\n        if self._float:\\n            try:\\n                self.index(elem)\\n            except ValueError:\\n                return False\\n            return True\\n        if self._growing:\"],[\"            return int(q) + int(r != self._zero)\\n\\n    def __reduce__(self):\",\"            n = int(q) + int(r != self._zero)\\n            if not self._float:\\n                return n\\n            # Inexact division can disagree with the values produced by\\n            # multiplication. Find the first index outside the range.\\n            if n and not self._before(n - 1, self._stop):\\n                return self._lower_bound(0, n, self._stop)\\n            if self._before(n, self._stop):\\n                hi = max(1, n * 2)\\n                while self._before(hi, self._stop):\\n                    hi *= 2\\n                return self._lower_bound(n, hi, self._stop)\\n            return n\\n\\n    def _before(self, i, value):\\n        item = self._start + i * self._step\\n        return item < value if self._growing else item > value\\n\\n    def _lower_bound(self, lo, hi, value):\\n        while lo < hi:\\n            mid = (lo + hi) // 2\\n            if self._before(mid, value):\\n                lo = mid + 1\\n            else:\\n                hi = mid\\n        return lo\\n\\n    def __reduce__(self):\"],[\"    def index(self, value):\\n        if self._growing:\",\"    def index(self, value):\\n        if self._float:\\n            i = self._lower_bound(0, self._len, value)\\n            if i < self._len and self._get_by_index(i) == value:\\n                return i\\n            raise ValueError(f\\\"{value} is not in numeric range\\\")\\n        if self._growing:\"]]\n",
+  "out": "saved",
+  "tokens": 540
+ },
+ {
+  "t": 34400,
+  "end": 34641,
+  "action": "run",
+  "args": [
+   "tests.test_more.NumericRangeTests"
+  ],
+  "body": "",
+  "out": "exit 0\n...................\n----------------------------------------------------------------------\nRan 19 tests in 0.003s\n\nOK\n",
+  "tokens": 29
+ },
+ {
+  "t": 39603,
+  "end": 39604,
+  "action": "done",
+  "args": [],
+  "body": "Reproduced both length mismatches and ascending/descending membership mismatches with regression tests. For float ranges, validate the estimated length against actual generated values and binary-search boundaries and indexes as needed; exact arithmetic retains its original path. All NumericRangeTests passed. Does not change reverse or slice arithmetic.\n",
+  "out": "submitted",
+  "tokens": 63
+ }
+]

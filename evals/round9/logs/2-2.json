@@ -1,0 +1,126 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\n`reversed(numeric_range(...))` can change the values and length of a floating-point range. It also raises `OverflowError` for valid ranges that start at a datetime limit.\n\nReproduced on Python 3.13.13 / Windows with master at `9ed3dbb0ae527230cd156d91d0af305478558fba`:\n\n```python\nfrom more_itertools import numeric_range\n\nvalues = numeric_range(0.0, 1.0, 0.1)\nforward = list(values)\nbackward = list(reversed(values))\n\nprint(len(forward), len(backward))\n# 10 11\n\nprint(backward[-1])\n# -0.09999999999999998\n\nassert backward == forward[::-1]  # fails\n```\n\nReverse iteration should produce exactly the original ten values in reverse order. The additional negative value lies outside the range, and several of the other values differ from those produced by forward iteration.\n\nA related endpoint problem appears with datetimes:\n\n```python\nfrom datetime import datetime, timedelta\nfrom more_itertools import numeric_range\n\nvalues = numeric_range(\n    datetime.min,\n    datetime.min + timedelta(days=2),\n    timedelta(days=1),\n)\nprint(list(values))\n# [datetime.datetime(1, 1, 1, 0, 0), datetime.datetime(1, 1, 2, 0, 0)]\n\nprint(list(reversed(values)))\n# OverflowError: date value out of range\n```\n\nThe expected reverse sequence contains January 2 followed by January 1. Descending ranges starting at `datetime.max` have the corresponding overflow.\n\n`__reversed__` currently constructs a new range using the final value as its start and `self._start - self._step` as its stop. That arithmetic can change floating-point values and move the stop beyond datetime's representable limits. Reading the original range's indexes in descending order appears to address both cases while preserving lazy iteration.\n\nThis report was prepared and reproduced with OpenAI Codex at the account owner's request.\n",
+  "tokens": 575
+ },
+ {
+  "t": 3507,
+  "end": 3524,
+  "action": "find",
+  "args": [
+   "class numeric_range|class NumericRange|def __reversed__|def test_reversed"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:2266:class numeric_range(Sequence):\nmore_itertools/more.py:2460:    def __reversed__(self):\nmore_itertools/more.pyi:534:class numeric_range(\nmore_itertools/more.pyi:562:    def __reversed__(self) -> Iterator[_T_co]: ...\ntests/test_more.py:194:    def test_reversed_is_none(self):\ntests/test_more.py:2705:class NumericRangeTests(TestCase):\ntests/test_more.py:3159:    def test_reversed(self):",
+  "tokens": 139
+ },
+ {
+  "t": 3747,
+  "end": 3751,
+  "action": "find",
+  "args": [
+   "reversed\\(",
+   "tests/test_more.py"
+  ],
+  "body": "",
+  "out": "tests/test_more.py:478:    def test_prepend_reversed(self):\ntests/test_more.py:481:        it.prepend(*reversed((10, 11, 12)))\ntests/test_more.py:3159:    def test_reversed(self):\ntests/test_more.py:3186:            self.assertEqual(expected, list(reversed(mi.numeric_range(*args))))\ntests/test_more.py:3302:    def test_empty_reversed(self):\ntests/test_more.py:3303:        self.assertEqual(list(reversed(mi.numeric_range(0))), [])\ntests/test_more.py:3845:        self.assertEqual(list(reversed(view)), list(reversed(seq)))\ntests/test_more.py:3901:    def test_regular_reversed(self):\ntests/test_more.py:3903:            list(reversed(range(10))), list(mi.always_reversible(range(10)))\ntests/test_more.py:3906:            list(reversed([1, 2, 3])), list(mi.always_reversible([1, 2, 3]))\ntests/test_more.py:3909:            reversed([1, 2, 3]).__class__,\ntests/test_more.py:3913:    def test_nonseq_reversed(self):\ntests/test_more.py:3916:            reversed(x for x in range(10))\ntests/test_more.py:3919:            list(reversed(range(10))),\ntests/test_more.py:3923:            list(reversed([1, 2, 3])),\ntests/test_more.py:3927:            reversed((1, 2)).__class__,\ntests/test_more.py:4764:        data_rev = list(reversed(data))\ntests/test_more.py:4782:        data_rev = list(reversed(data))",
+  "tokens": 371
+ },
+ {
+  "t": 6450,
+  "end": 6453,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "2330",
+   "2505"
+  ],
+  "body": "",
+  "out": "2330:            self._start, self._stop, self._step = args\n2331:        elif argc == 0:\n2332:            raise TypeError(\n2333:                f'numeric_range expected at least 1 argument, got {argc}'\n2334:            )\n2335:        else:\n2336:            raise TypeError(\n2337:                f'numeric_range expected at most 3 arguments, got {argc}'\n2338:            )\n2339:\n2340:        self._zero = type(self._step)(0)\n2341:        if self._step == self._zero:\n2342:            raise ValueError('numeric_range() arg 3 must not be zero')\n2343:        self._growing = self._step > self._zero\n2344:\n2345:    def __bool__(self):\n2346:        if self._growing:\n2347:            return self._start < self._stop\n2348:        else:\n2349:            return self._start > self._stop\n2350:\n2351:    def __contains__(self, elem):\n2352:        try:\n2353:            self.index(elem)\n2354:        except ValueError:\n2355:            return False\n2356:        return True\n2357:\n2358:    def __eq__(self, other):\n2359:        # numeric_range object equality is intended to mirror the built-in range\n2360:        # object's equality.\n2361:        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L499\n2362:        if not isinstance(other, numeric_range):\n2363:            return False\n2364:\n2365:        if self is other:\n2366:            return True\n2367:\n2368:        len_self = len(self)\n2369:        if len_self != len(other):\n2370:            return False\n2371:\n2372:        if not len_self:\n2373:            return True\n2374:\n2375:        if self._start != other._start:\n2376:            return False\n2377:\n2378:        if len_self == 1:\n2379:            return True\n2380:\n2381:        return self._step == other._step\n2382:\n2383:    def __getitem__(self, key):\n2384:        if isinstance(key, int):\n2385:            return self._get_by_index(key)\n2386:        elif isinstance(key, slice):\n2387:            start_idx, stop_idx, step_idx = key.indices(self._len)\n2388:            return numeric_range(\n2389:                self._start + start_idx * self._step,\n2390:                self._start + stop_idx * self._step,\n2391:                self._step * step_idx,\n2392:            )\n2393:        else:\n2394:            raise TypeError(\n2395:                'numeric range indices must be '\n2396:                f'integers or slices, not {type(key).__name__}'\n2397:            )\n2398:\n2399:    def __hash__(self):\n2400:        # numeric_range hashing is intended to mirror the built-in range object's\n2401:        # hashing.\n2402:        # https://github.com/python/cpython/blob/f5c4880151b609e0a0a0b05c292d36b18038c061/Objects/rangeobject.c#L570\n2403:        len_self = len(self)\n2404:        if not len_self:\n2405:            return hash((len_self, None, None))\n2406:        if len_self == 1:\n2407:            return hash((len_self, self._start, None))\n2408:        return hash((len_self, self._start, self._step))\n2409:\n2410:    def __iter__(self):\n2411:        values = (self._start + (n * self._step) for n in count())\n2412:        if self._growing:\n2413:            return takewhile(partial(gt, self._stop), values)\n2414:        else:\n2415:            return takewhile(partial(lt, self._stop), values)\n2416:\n2417:    def __len__(self):\n2418:        return self._len\n2419:\n2420:    @cached_property\n2421:    def _len(self):\n2422:        if self._growing:\n2423:            start = self._start\n2424:            stop = self._stop\n2425:            step = self._step\n2426:        else:\n2427:            start = self._stop\n2428:            stop = self._start\n2429:            step = -self._step\n2430:        distance = stop - start\n2431:        if distance <= self._zero:\n2432:            return 0\n2433:        else:  # distance > 0 and step > 0: regular euclidean division\n2434:            q, r = divmod(distance, step)\n2435:            n = int(q) + int(r != self._zero)\n2436:            # The division above measures the distance to cover, but the items\n2437:            # are produced by repeated multiplication (see `__iter__`). With\n2438:            # inexact arithmetic the two disagree at the boundary, so settle\n2439:            # the count against the items themselves.\n2440:            while n and not self._before_stop(n - 1):\n2441:                n -= 1\n2442:            while self._before_stop(n):\n2443:                n += 1\n2444:            return n\n2445:\n2446:    def _before_stop(self, i):\n2447:        value = self._start + i * self._step\n2448:        return value < self._stop if self._growing else value > self._stop\n2449:\n2450:    def __reduce__(self):\n2451:        return numeric_range, (self._start, self._stop, self._step)\n2452:\n2453:    def __repr__(self):\n2454:        if self._step == 1:\n2455:            return f\"numeric_range({self._start!r}, {self._stop!r})\"\n2456:        return (\n2457:            f\"numeric_range({self._start!r}, {self._stop!r}, {self._step!r})\"\n2458:        )\n2459:\n2460:    def __reversed__(self):\n2461:        # Empty iterator\n2462:        try:\n2463:            start = self._get_by_index(-1)\n2464:        except IndexError:\n2465:            return iter([])\n2466:\n2467:        return iter(\n2468:            numeric_range(start, self._start - self._step, -self._step)\n2469:        )\n2470:\n2471:    def count(self, value):\n2472:        return int(value in self)\n2473:\n2474:    def index(self, value):\n2475:        if self._growing:\n2476:            if self._start <= value < self._stop:\n2477:                q, _ = divmod(value - self._start, self._step)\n2478:                return self._index_near(int(q), value)\n2479:        else:\n2480:            if self._start >= value > self._stop:\n2481:                q, _ = divmod(self._start - value, -self._step)\n2482:                return self._index_near(int(q), value)\n2483:\n2484:        raise ValueError(f\"{value} is not in numeric range\")\n2485:\n2486:    def _index_near(self, i, value):\n2487:        # `i` is the quotient of the division of `value` by the step, which\n2488:        # locates the value on the grid of items this range produces. For\n2489:        # exact types that quotient is the index. For inexact ones (floats)\n2490:        # it can land one short, and the remainder of the division is not a\n2491:        # reliable membership test either: `numeric_range(0.0, 1.0, 0.1)`\n2492:        # yields 0.30000000000000004, which leaves a non-zero remainder.\n2493:        # So compare against the item the range actually produces there.\n2494:        for candidate in (i, i + 1):\n2495:            if 0 <= candidate < self._len:\n2496:                if self._start + candidate * self._step == value:\n2497:                    return candidate\n2498:\n2499:        raise ValueError(f\"{value} is not in numeric range\")\n2500:\n2501:    def _get_by_index(self, i):\n2502:        if i < 0:\n2503:            i += self._len\n2504:        if i < 0 or i >= self._len:\n2505:            raise IndexError(\"numeric range object index out of range\")",
+  "tokens": 2019
+ },
+ {
+  "t": 6674,
+  "end": 6675,
+  "action": "read",
+  "args": [
+   "tests/test_more.py",
+   "3140",
+   "3195"
+  ],
+  "body": "",
+  "out": "3140:                ),\n3141:            ),\n3142:            (\n3143:                (\n3144:                    datetime(2019, 3, 29),\n3145:                    datetime(2019, 3, 30),\n3146:                    timedelta(hours=10),\n3147:                ),\n3148:                \"numeric_range(datetime.datetime(2019, 3, 29, 0, 0), \"\n3149:                \"datetime.datetime(2019, 3, 30, 0, 0), \"\n3150:                \"datetime.timedelta(seconds=36000))\",\n3151:                \"numeric_range(datetime.datetime(2019, 3, 29, 0, 0), \"\n3152:                \"datetime.datetime(2019, 3, 30, 0, 0), \"\n3153:                \"datetime.timedelta(0, 36000))\",\n3154:            ),\n3155:        ]:\n3156:            with self.subTest(args=args):\n3157:                self.assertIn(repr(mi.numeric_range(*args)), expected)\n3158:\n3159:    def test_reversed(self):\n3160:        for args, expected in [\n3161:            ((7.0,), [6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0]),\n3162:            ((1.0, 7.0), [6.0, 5.0, 4.0, 3.0, 2.0, 1.0]),\n3163:            ((7.0, 1.0, -1.5), [2.5, 4.0, 5.5, 7.0]),\n3164:            ((7.0, 0.9, -1.5), [1.0, 2.5, 4.0, 5.5, 7.0]),\n3165:            (\n3166:                (Decimal(\"1.0\"), Decimal(\"5.0\"), Decimal(\"1.5\")),\n3167:                [Decimal('4.0'), Decimal('2.5'), Decimal('1.0')],\n3168:            ),\n3169:            (\n3170:                (Fraction(1, 1), Fraction(5, 1), Fraction(3, 2)),\n3171:                [Fraction(4, 1), Fraction(5, 2), Fraction(1, 1)],\n3172:            ),\n3173:            (\n3174:                (\n3175:                    datetime(2019, 3, 29),\n3176:                    datetime(2019, 3, 30),\n3177:                    timedelta(hours=10),\n3178:                ),\n3179:                [\n3180:                    datetime(2019, 3, 29, 20),\n3181:                    datetime(2019, 3, 29, 10),\n3182:                    datetime(2019, 3, 29),\n3183:                ],\n3184:            ),\n3185:        ]:\n3186:            self.assertEqual(expected, list(reversed(mi.numeric_range(*args))))\n3187:\n3188:    def test_count(self):\n3189:        for args, v, c in [\n3190:            ((7.0,), 0.0, 1),\n3191:            ((7.0,), 0.5, 0),\n3192:            ((7.0,), 6.0, 1),\n3193:            ((7.0,), 7.0, 0),\n3194:            ((7.0,), 10.0, 0),\n3195:            (",
+  "tokens": 813
+ },
+ {
+  "t": 6892,
+  "end": 6894,
+  "action": "read",
+  "args": [
+   "tests/test_more.py",
+   "1",
+   "40"
+  ],
+  "body": "",
+  "out": "1:from __future__ import annotations\n2:\n3:import cmath\n4:import gc\n5:import platform\n6:import types\n7:import weakref\n8:\n9:from collections import Counter, deque\n10:from collections.abc import Set, Sequence, Iterable, Iterator, Hashable\n11:from datetime import datetime, timedelta\n12:from decimal import Decimal\n13:from doctest import DocTestSuite\n14:from fractions import Fraction\n15:from functools import partial, reduce\n16:from io import StringIO\n17:from itertools import (\n18:    accumulate,\n19:    chain,\n20:    combinations,\n21:    combinations_with_replacement,\n22:    count,\n23:    cycle,\n24:    groupby,\n25:    islice,\n26:    permutations,\n27:    product,\n28:    repeat,\n29:)\n30:from math import factorial\n31:from operator import add, mul, itemgetter, not_\n32:from pickle import loads, dumps\n33:from random import Random, choices, random, randrange, seed\n34:from statistics import mean, median\n35:from string import ascii_letters\n36:from threading import Event, Thread, Lock\n37:from time import sleep\n38:from typing import NamedTuple\n39:from unittest import TestCase, mock\n40:",
+  "tokens": 296
+ },
+ {
+  "t": 17294,
+  "end": 17296,
+  "action": "patch",
+  "args": [
+   "tests/test_more.py"
+  ],
+  "body": "[[\"    def test_count(self):\\n        for args, v, c in [\",\"    def test_reversed_matches_forward(self):\\n        for args in [\\n            (0.0, 1.0, 0.1),\\n            (1.0, 0.0, -0.1),\\n            (datetime.min, datetime.min + timedelta(days=2), timedelta(days=1)),\\n            (datetime.max, datetime.max - timedelta(days=2), -timedelta(days=1)),\\n        ]:\\n            with self.subTest(args=args):\\n                values = mi.numeric_range(*args)\\n                self.assertEqual(list(reversed(values)), list(values)[::-1])\\n\\n    def test_count(self):\\n        for args, v, c in [\"]]\n",
+  "out": "saved",
+  "tokens": 185
+ },
+ {
+  "t": 17512,
+  "end": 17738,
+  "action": "run",
+  "args": [
+   "tests.test_more.NumericRangeTests.test_reversed_matches_forward"
+  ],
+  "body": "",
+  "out": "exit 1\n,[36 chars] 0.0]\n\nFirst differing element 2:\n0.7\n0.7000000000000001\n\nFirst list contains 1 additional elements.\nFirst extra element 10:\n-0.09999999999999998\n\n  [0.9,\n   0.8,\n-  0.7,\n-  0.6,\n+  0.7000000000000001,\n+  0.6000000000000001,\n   0.5,\n   0.4,\n+  0.30000000000000004,\n-  0.29999999999999993,\n-  0.19999999999999996,\n-  0.09999999999999998,\n-  0.0,\n?    ^\n\n+  0.2,\n?    ^\n\n-  -0.09999999999999998]\n+  0.1,\n+  0.0]\n\n======================================================================\nFAIL: test_reversed_matches_forward (tests.test_more.NumericRangeTests.test_reversed_matches_forward) (args=(1.0, 0.0, -0.1))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"./tests/test_more.py\", line 3197, in test_reversed_matches_forward\n    self.assertEqual(list(reversed(values)), list(values)[::-1])\nAssertionError: Lists differ: [0.09[30 chars]999998, 0.3, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9, 1.0] != [0.09[30 chars]999996, 0.29999999999999993, 0.399999999999999[27 chars] 1.0]\n\nFirst differing element 1:\n0.19999999999999998\n0.19999999999999996\n\n  [0.09999999999999998,\n-  0.19999999999999998,\n?                    ^\n\n+  0.19999999999999996,\n?                    ^\n\n-  0.3,\n-  0.4,\n+  0.29999999999999993,\n+  0.3999999999999999,\n   0.5,\n   0.6,\n-  0.7000000000000001,\n+  0.7,\n   0.8,\n   0.9,\n   1.0]\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=2, errors=2)\n",
+  "tokens": 591
+ },
+ {
+  "t": 18015,
+  "end": 18018,
+  "action": "patch",
+  "args": [
+   "more_itertools/more.py"
+  ],
+  "body": "[[\"        # Empty iterator\\n        try:\\n            start = self._get_by_index(-1)\\n        except IndexError:\\n            return iter([])\\n\\n        return iter(\\n            numeric_range(start, self._start - self._step, -self._step)\\n        )\",\"        return (\\n            self._get_by_index(i) for i in range(self._len - 1, -1, -1)\\n        )\"]]\n",
+  "out": "saved",
+  "tokens": 106
+ },
+ {
+  "t": 18292,
+  "end": 18484,
+  "action": "run",
+  "args": [
+   "tests.test_more.NumericRangeTests"
+  ],
+  "body": "",
+  "out": "exit 0\n......................\n----------------------------------------------------------------------\nRan 22 tests in 0.006s\n\nOK\n",
+  "tokens": 29
+ },
+ {
+  "t": 18701,
+  "end": 18701,
+  "action": "done",
+  "args": [],
+  "body": "Replaced reconstructed reverse range with lazy original-index traversal to preserve values and avoid moving stop beyond datetime limits. Regression covers ascending/descending floats and datetime.min/max. NumericRangeTests passed.\n",
+  "out": "submitted",
+  "tokens": 40
+ }
+]

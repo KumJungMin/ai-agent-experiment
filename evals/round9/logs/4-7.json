@@ -1,0 +1,363 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIt's almost 2019, which will be the last year with any releases that explicitly support Python 2.7. See [here](https://python3statement.org/) for some information on motivation.\n\nWhat this means:\n* I'll continue to accept additions that require Python 2-specific code throughout 2019\n* At the end of 2019 I'll make a final Python 2.7-compatible release\n* After that release I will make issues for making use of Python 3-only features, like `yield from`\n* I'll remove `six` from the requirements and remove the places where it's used\n* I'll accept PRs that change existing tools to use Python 3-only features\n* I'll accept PRs that add new tools with Python 3-only features\n\nIf someone wants to make a fork targeting older Python versions they are of course welcome to; if requested I will provide a link in the docs.",
+  "tokens": 334
+ },
+ {
+  "t": 2369,
+  "end": 2370,
+  "action": "list",
+  "args": [],
+  "body": "",
+  "out": ".gitattributes\n.gitignore\n.travis.yml\nLICENSE\nMANIFEST.in\nREADME.rst\ndocs/Makefile\ndocs/_static/theme_overrides.css\ndocs/api.rst\ndocs/conf.py\ndocs/index.rst\ndocs/license.rst\ndocs/make.bat\ndocs/testing.rst\ndocs/versions.rst\nmore_itertools/__init__.py\nmore_itertools/more.py\nmore_itertools/recipes.py\nmore_itertools/tests/__init__.py\nmore_itertools/tests/test_more.py\nmore_itertools/tests/test_recipes.py\nsetup.cfg\nsetup.py\ntox.ini",
+  "tokens": 128
+ },
+ {
+  "t": 5969,
+  "end": 5988,
+  "action": "find",
+  "args": [
+   "(^|[^[:alnum:]_])six|Python 2|Python :: 2|2\\.7|py27|PY2|PY3|__future__|python2"
+  ],
+  "body": "",
+  "out": ".travis.yml:5:    - \"2.7\"\n.travis.yml:10:    - \"pypy2.7-6.0\"\n.travis.yml:11:    - \"pypy3.5-6.0\"\ndocs/versions.rst:102:    * :func:`consecutive_groups` (Based on the example in the `Python 2.4 docs <https://docs.python.org/release/2.4.4/lib/itertools-example.html>`_)\ndocs/versions.rst:171:* PyPy and PyPy3 are now supported.\ndocs/versions.rst:253:* Python 3.5 is now supported. Python 2.6 is no longer supported.\nmore_itertools/more.py:1:from __future__ import print_function\nmore_itertools/more.py:245:        # For Python 2 compatibility\nmore_itertools/more.py:301:    next = __next__  # For Python 2 compatibility\nmore_itertools/more.py:387:    On Python 2.7, this function delegates to :func:`heapq.merge` if neither\nmore_itertools/recipes.py:18:from six import PY2\nmore_itertools/recipes.py:319:    if PY2:\nmore_itertools/tests/test_more.py:1:from __future__ import division, print_function, unicode_literals\nmore_itertools/tests/test_more.py:122:    raise an ``AttributeError`` rather than ``TypeError`` in Python 2.\nsetup.py:47:        'Programming Language :: Python :: 2',\nsetup.py:48:        'Programming Language :: Python :: 2.7',\ntox.ini:2:envlist = py27, py34, py35, py36, py37",
+  "tokens": 412
+ },
+ {
+  "t": 10596,
+  "end": 10627,
+  "action": "find",
+  "args": [
+   "six|\\b(xrange|izip|imap|ifilter|unicode|basestring|long|iteritems|itervalues|PY2|PY3|next = __next__)\\b|sys.version_info|version_info|unittest2|funcsigs|ordereddict"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:20:from sys import maxsize, version_info\nmore_itertools/more.py:26:from six import binary_type, string_types, text_type\nmore_itertools/more.py:27:from six.moves import filter, map, range, zip, zip_longest\nmore_itertools/more.py:301:    next = __next__  # For Python 2 compatibility\nmore_itertools/more.py:400:if version_info >= (3, 5, 0):\nmore_itertools/more.py:2032:    next = __next__\nmore_itertools/recipes.py:18:from six import PY2\nmore_itertools/recipes.py:19:from six.moves import filter, filterfalse, map, range, zip, zip_longest\nmore_itertools/recipes.py:319:    if PY2:\nmore_itertools/tests/test_more.py:3:from collections import OrderedDict\nmore_itertools/tests/test_more.py:22:from six.moves import filter, map, range, zip\nmore_itertools/tests/test_more.py:189:    def test_ordereddict(self):\nmore_itertools/tests/test_more.py:191:        od = OrderedDict()\nmore_itertools/tests/test_recipes.py:6:from six.moves import range\nsetup.py:38:    install_requires=['six>=1.0.0,<2.0.0'],",
+  "tokens": 356
+ },
+ {
+  "t": 12744,
+  "end": 12745,
+  "action": "read",
+  "args": [
+   "setup.py"
+  ],
+  "body": "",
+  "out": "1:# Hack to prevent stupid error on exit of `python setup.py test`. (See\n2:# http://www.eby-sarna.com/pipermail/peak/2010-May/003357.html.)\n3:try:\n4:    import multiprocessing  # noqa\n5:except ImportError:\n6:    pass\n7:from re import sub\n8:\n9:from setuptools import setup, find_packages\n10:\n11:\n12:def get_long_description():\n13:    # Fix display issues on PyPI caused by RST markup\n14:    readme = open('README.rst').read()\n15:\n16:    version_lines = []\n17:    with open('docs/versions.rst') as infile:\n18:        next(infile)\n19:        for line in infile:\n20:            line = line.rstrip().replace('.. automodule:: more_itertools', '')\n21:            version_lines.append(line)\n22:    version_history = '\\n'.join(version_lines)\n23:    version_history = sub(r':func:`([a-zA-Z0-9._]+)`', r'\\1', version_history)\n24:\n25:    ret = readme + '\\n\\n' + version_history\n26:    return ret\n27:\n28:\n29:setup(\n30:    name='more-itertools',\n31:    version='5.0.0',\n32:    description='More routines for operating on iterables, beyond itertools',\n33:    long_description=get_long_description(),\n34:    author='Erik Rose',\n35:    author_email='erikrose@grinchcentral.com',\n36:    license='MIT',\n37:    packages=find_packages(exclude=['ez_setup']),\n38:    install_requires=['six>=1.0.0,<2.0.0'],\n39:    test_suite='more_itertools.tests',\n40:    url='https://github.com/erikrose/more-itertools',\n41:    include_package_data=True,\n42:    classifiers=[\n43:        'Development Status :: 5 - Production/Stable',\n44:        'Intended Audience :: Developers',\n45:        'Natural Language :: English',\n46:        'License :: OSI Approved :: MIT License',\n47:        'Programming Language :: Python :: 2',\n48:        'Programming Language :: Python :: 2.7',\n49:        'Programming Language :: Python :: 3',\n50:        'Programming Language :: Python :: 3.4',\n51:        'Programming Language :: Python :: 3.5',\n52:        'Programming Language :: Python :: 3.6',\n53:        'Programming Language :: Python :: 3.7',\n54:        'Topic :: Software Development :: Libraries'],\n55:    keywords=['itertools', 'iterator', 'iteration', 'filter', 'peek',\n56:              'peekable', 'collate', 'chunk', 'chunked'],\n57:)",
+  "tokens": 613
+ },
+ {
+  "t": 16644,
+  "end": 16655,
+  "action": "find",
+  "args": [
+   "binary_type|string_types|text_type|__next__|version_info|except AttributeError|__nonzero__|\\.next\\(|StopIteration|collections import",
+   "more_itertools"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:3:from collections import Counter, defaultdict, deque\nmore_itertools/more.py:20:from sys import maxsize, version_info\nmore_itertools/more.py:24:    from collections import Sequence\nmore_itertools/more.py:26:from six import binary_type, string_types, text_type\nmore_itertools/more.py:135:    except StopIteration:\nmore_itertools/more.py:136:        # I'm on the edge about raising ValueError instead of StopIteration. At\nmore_itertools/more.py:139:        # exception, and it's weird to explicitly catch StopIteration.\nmore_itertools/more.py:185:    ``StopIteration`` when the iterator is exhausted.\nmore_itertools/more.py:240:        except StopIteration:\nmore_itertools/more.py:244:    def __nonzero__(self):\nmore_itertools/more.py:252:        provided, raise ``StopIteration``.\nmore_itertools/more.py:258:            except StopIteration:\nmore_itertools/more.py:277:        previously raised ``StopIteration``.\nmore_itertools/more.py:283:            StopIteration\nmore_itertools/more.py:290:            StopIteration\nmore_itertools/more.py:295:    def __next__(self):\nmore_itertools/more.py:301:    next = __next__  # For Python 2 compatibility\nmore_itertools/more.py:400:if version_info >= (3, 5, 0):\nmore_itertools/more.py:530:    except StopIteration:\nmore_itertools/more.py:535:    except StopIteration:\nmore_itertools/more.py:775:        except StopIteration:\nmore_itertools/more.py:799:                    except StopIteration:\nmore_itertools/more.py:915:            isinstance(node, string_types) or\nmore_itertools/more.py:1337:                raise StopIteration\nmore_itertools/more.py:1387:def always_iterable(obj, base_type=(text_type, binary_type)):\nmore_itertools/more.py:1909:    except StopIteration:\nmore_itertools/more.py:2018:    def __next__(self):\nmore_itertools/more.py:2032:    next = __next__\nmore_itertools/recipes.py:11:from collections import deque\nmore_itertools/recipes.py:73:    except StopIteration:\nmore_itertools/recipes.py:145:        StopIteration\nmore_itertools/recipes.py:155:        StopIteration\nmore_itertools/recipes.py:322:        nexts = cycle(iter(it).__next__ for it in iterables)\nmore_itertools/recipes.py:327:        except StopIteration:\nmore_itertools/tests/test_more.py:3:from collections import OrderedDict\nmore_itertools/tests/test_more.py:106:        \"\"\"Test that it doesn't raise StopIteration prematurely.\"\"\"\nmore_itertools/tests/test_more.py:110:        \"\"\"It should raise StopIteration for empty iterables.\"\"\"\nmore_itertools/tests/test_more.py:153:        \"\"\"Test that it doesn't raise StopIteration prematurely.\"\"\"\nmore_itertools/tests/test_more.py:171:        \"\"\"Test that it doesn't raise StopIteration prematurely.\"\"\"\nmore_itertools/tests/test_more.py:361:        \"\"\"Tests that ``__bool__()`` or ``__nonzero__()`` works properly\nmore_itertools/tests/test_more.py:393:        self.assertRaises(StopIteration, lambda: next(it))\nmore_itertools/tests/test_more.py:396:        self.assertRaises(StopIteration, lambda: next(it))\nmore_itertools/tests/test_more.py:1656:        self.assertRaises(StopIteration, lambda: next(groupby1))\nmore_itertools/tests/test_more.py:1657:        self.assertRaises(StopIteration, lambda: next(groupby2))\nmore_itertools/tests/test_recipes.py:126:        self.assertRaises(StopIteration, lambda: next(r))\nmore_itertools/tests/test_recipes.py:216:        self.assertRaises(StopIteration, lambda: next(n))\nmore_itertools/tests/test_recipes.py:221:        self.assertRaises(StopIteration, lambda: next(n))\nmore_itertools/tests/test_recipes.py:267:        self.assertRaises(StopIteration, lambda: next(r))\nmore_itertools/tests/test_recipes.py:281:        self.assertRaises(StopIteration, lambda: next(p))",
+  "tokens": 963
+ },
+ {
+  "t": 19736,
+  "end": 19738,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "1",
+   "58"
+  ],
+  "body": "",
+  "out": "1:from __future__ import print_function\n2:\n3:from collections import Counter, defaultdict, deque\n4:from functools import partial, wraps\n5:from heapq import merge\n6:from itertools import (\n7:    chain,\n8:    compress,\n9:    count,\n10:    cycle,\n11:    dropwhile,\n12:    groupby,\n13:    islice,\n14:    repeat,\n15:    starmap,\n16:    takewhile,\n17:    tee\n18:)\n19:from operator import itemgetter, lt, gt, sub\n20:from sys import maxsize, version_info\n21:try:\n22:    from collections.abc import Sequence\n23:except ImportError:\n24:    from collections import Sequence\n25:\n26:from six import binary_type, string_types, text_type\n27:from six.moves import filter, map, range, zip, zip_longest\n28:\n29:from .recipes import consume, flatten, take\n30:\n31:__all__ = [\n32:    'adjacent',\n33:    'always_iterable',\n34:    'always_reversible',\n35:    'bucket',\n36:    'chunked',\n37:    'circular_shifts',\n38:    'collapse',\n39:    'collate',\n40:    'consecutive_groups',\n41:    'consumer',\n42:    'count_cycle',\n43:    'difference',\n44:    'distinct_permutations',\n45:    'distribute',\n46:    'divide',\n47:    'exactly_n',\n48:    'first',\n49:    'groupby_transform',\n50:    'ilen',\n51:    'interleave_longest',\n52:    'interleave',\n53:    'intersperse',\n54:    'islice_extended',\n55:    'iterate',\n56:    'last',\n57:    'locate',\n58:    'lstrip',",
+  "tokens": 425
+ },
+ {
+  "t": 22603,
+  "end": 22604,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "225",
+   "252"
+  ],
+  "body": "",
+  "out": "225:        >>> if not p:  # peekable is exhaused\n226:        ...     list(p)\n227:        []\n228:\n229:    \"\"\"\n230:    def __init__(self, iterable):\n231:        self._it = iter(iterable)\n232:        self._cache = deque()\n233:\n234:    def __iter__(self):\n235:        return self\n236:\n237:    def __bool__(self):\n238:        try:\n239:            self.peek()\n240:        except StopIteration:\n241:            return False\n242:        return True\n243:\n244:    def __nonzero__(self):\n245:        # For Python 2 compatibility\n246:        return self.__bool__()\n247:\n248:    def peek(self, default=_marker):\n249:        \"\"\"Return the item that will be next returned from ``next()``.\n250:\n251:        Return ``default`` if there are no items left. If ``default`` is not\n252:        provided, raise ``StopIteration``.",
+  "tokens": 231
+ },
+ {
+  "t": 26123,
+  "end": 26124,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "350",
+   "422"
+  ],
+  "body": "",
+  "out": "350:    min_or_max = partial(max if reverse else min, key=itemgetter(0))\n351:    peekables = [peekable(it) for it in iterables]\n352:    peekables = [p for p in peekables if p]  # Kill empties.\n353:    while peekables:\n354:        _, p = min_or_max((key(p.peek()), p) for p in peekables)\n355:        yield next(p)\n356:        peekables = [x for x in peekables if x]\n357:\n358:\n359:def collate(*iterables, **kwargs):\n360:    \"\"\"Return a sorted merge of the items from each of several already-sorted\n361:    *iterables*.\n362:\n363:        >>> list(collate('ACDZ', 'AZ', 'JKL'))\n364:        ['A', 'A', 'C', 'D', 'J', 'K', 'L', 'Z', 'Z']\n365:\n366:    Works lazily, keeping only the next value from each iterable in memory. Use\n367:    :func:`collate` to, for example, perform a n-way mergesort of items that\n368:    don't fit in memory.\n369:\n370:    If a *key* function is specified, the iterables will be sorted according\n371:    to its result:\n372:\n373:        >>> key = lambda s: int(s)  # Sort by numeric value, not by string\n374:        >>> list(collate(['1', '10'], ['2', '11'], key=key))\n375:        ['1', '2', '10', '11']\n376:\n377:\n378:    If the *iterables* are sorted in descending order, set *reverse* to\n379:    ``True``:\n380:\n381:        >>> list(collate([5, 3, 1], [4, 2, 0], reverse=True))\n382:        [5, 4, 3, 2, 1, 0]\n383:\n384:    If the elements of the passed-in iterables are out of order, you might get\n385:    unexpected results.\n386:\n387:    On Python 2.7, this function delegates to :func:`heapq.merge` if neither\n388:    of the keyword arguments are specified. On Python 3.5+, this function\n389:    is an alias for :func:`heapq.merge`.\n390:\n391:    \"\"\"\n392:    if not kwargs:\n393:        return merge(*iterables)\n394:\n395:    return _collate(*iterables, **kwargs)\n396:\n397:\n398:# If using Python version 3.5 or greater, heapq.merge() will be faster than\n399:# collate - use that instead.\n400:if version_info >= (3, 5, 0):\n401:    _collate_docstring = collate.__doc__\n402:    collate = partial(merge)\n403:    collate.__doc__ = _collate_docstring\n404:\n405:\n406:def consumer(func):\n407:    \"\"\"Decorator that automatically advances a PEP-342-style \"reverse iterator\"\n408:    to its first yield point so you don't have to call ``next()`` on it\n409:    manually.\n410:\n411:        >>> @consumer\n412:        ... def tally():\n413:        ...     i = 0\n414:        ...     while True:\n415:        ...         print('Thing number %s is %s.' % (i, (yield)))\n416:        ...         i += 1\n417:        ...\n418:        >>> t = tally()\n419:        >>> t.send('red')\n420:        Thing number 0 is red.\n421:        >>> t.send('fish')\n422:        Thing number 1 is fish.",
+  "tokens": 829
+ },
+ {
+  "t": 29591,
+  "end": 29592,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "873",
+   "929"
+  ],
+  "body": "",
+  "out": "873:    \"\"\"Return a new iterable yielding from each iterable in turn,\n874:    skipping any that are exhausted.\n875:\n876:        >>> list(interleave_longest([1, 2, 3], [4, 5], [6, 7, 8]))\n877:        [1, 4, 6, 2, 5, 7, 3, 8]\n878:\n879:    This function produces the same output as :func:`roundrobin`, but may\n880:    perform better for some inputs (in particular when the number of iterables\n881:    is large).\n882:\n883:    \"\"\"\n884:    i = chain.from_iterable(zip_longest(*iterables, fillvalue=_marker))\n885:    return (x for x in i if x is not _marker)\n886:\n887:\n888:def collapse(iterable, base_type=None, levels=None):\n889:    \"\"\"Flatten an iterable with multiple levels of nesting (e.g., a list of\n890:    lists of tuples) into non-iterable types.\n891:\n892:        >>> iterable = [(1, 2), ([3, 4], [[5], [6]])]\n893:        >>> list(collapse(iterable))\n894:        [1, 2, 3, 4, 5, 6]\n895:\n896:    String types are not considered iterable and will not be collapsed.\n897:    To avoid collapsing other types, specify *base_type*:\n898:\n899:        >>> iterable = ['ab', ('cd', 'ef'), ['gh', 'ij']]\n900:        >>> list(collapse(iterable, base_type=tuple))\n901:        ['ab', ('cd', 'ef'), 'gh', 'ij']\n902:\n903:    Specify *levels* to stop flattening after a certain level:\n904:\n905:    >>> iterable = [('a', ['b']), ('c', ['d'])]\n906:    >>> list(collapse(iterable))  # Fully flattened\n907:    ['a', 'b', 'c', 'd']\n908:    >>> list(collapse(iterable, levels=1))  # Only one level flattened\n909:    ['a', ['b'], 'c', ['d']]\n910:\n911:    \"\"\"\n912:    def walk(node, level):\n913:        if (\n914:            ((levels is not None) and (level > levels)) or\n915:            isinstance(node, string_types) or\n916:            ((base_type is not None) and isinstance(node, base_type))\n917:        ):\n918:            yield node\n919:            return\n920:\n921:        try:\n922:            tree = iter(node)\n923:        except TypeError:\n924:            yield node\n925:            return\n926:        else:\n927:            for child in tree:\n928:                for x in walk(child, level + 1):\n929:                    yield x",
+  "tokens": 635
+ },
+ {
+  "t": 33542,
+  "end": 33543,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "1310",
+   "1350"
+  ],
+  "body": "",
+  "out": "1310:    This is similar to using ``zip(*iterable)``, but it avoids reading\n1311:    *iterable* into memory. Note, however, that this function uses\n1312:    :func:`itertools.tee` and thus may require significant storage.\n1313:\n1314:    \"\"\"\n1315:    head, iterable = spy(iter(iterable))\n1316:    if not head:\n1317:        # empty iterable, e.g. zip([], [], [])\n1318:        return ()\n1319:    # spy returns a one-length iterable as head\n1320:    head = head[0]\n1321:    iterables = tee(iterable, len(head))\n1322:\n1323:    def itemgetter(i):\n1324:        def getter(obj):\n1325:            try:\n1326:                return obj[i]\n1327:            except IndexError:\n1328:                # basically if we have an iterable like\n1329:                # iter([(1, 2, 3), (4, 5), (6,)])\n1330:                # the second unzipped iterable would fail at the third tuple\n1331:                # since it would try to access tup[1]\n1332:                # same with the third unzipped iterable and the second tuple\n1333:                # to support these \"improperly zipped\" iterables,\n1334:                # we create a custom itemgetter\n1335:                # which just stops the unzipped iterables\n1336:                # at first length mismatch\n1337:                raise StopIteration\n1338:        return getter\n1339:\n1340:    return tuple(map(itemgetter(i), it) for i, it in enumerate(iterables))\n1341:\n1342:\n1343:def divide(n, iterable):\n1344:    \"\"\"Divide the elements from *iterable* into *n* parts, maintaining\n1345:    order.\n1346:\n1347:        >>> group_1, group_2 = divide(2, [1, 2, 3, 4, 5, 6])\n1348:        >>> list(group_1)\n1349:        [1, 2, 3]\n1350:        >>> list(group_2)",
+  "tokens": 499
+ },
+ {
+  "t": 36080,
+  "end": 36080,
+  "action": "read",
+  "args": [
+   "more_itertools/recipes.py",
+   "1",
+   "35"
+  ],
+  "body": "",
+  "out": "1:\"\"\"Imported from the recipes section of the itertools documentation.\n2:\n3:All functions taken from the recipes section of the itertools library docs\n4:[1]_.\n5:Some backward-compatible usability improvements have been made.\n6:\n7:.. [1] http://docs.python.org/library/itertools.html#recipes\n8:\n9:\"\"\"\n10:import warnings\n11:from collections import deque\n12:from itertools import (\n13:    chain, combinations, count, cycle, groupby, islice, repeat, starmap, tee\n14:)\n15:import operator\n16:from random import randrange, sample, choice\n17:\n18:from six import PY2\n19:from six.moves import filter, filterfalse, map, range, zip, zip_longest\n20:\n21:__all__ = [\n22:    'accumulate',\n23:    'all_equal',\n24:    'consume',\n25:    'dotproduct',\n26:    'first_true',\n27:    'flatten',\n28:    'grouper',\n29:    'iter_except',\n30:    'ncycles',\n31:    'nth',\n32:    'nth_combination',\n33:    'padnone',\n34:    'pairwise',\n35:    'partition',",
+  "tokens": 283
+ },
+ {
+  "t": 38820,
+  "end": 38820,
+  "action": "read",
+  "args": [
+   "more_itertools/recipes.py",
+   "300",
+   "337"
+  ],
+  "body": "",
+  "out": "300:        )\n301:        n, iterable = iterable, n\n302:    args = [iter(iterable)] * n\n303:    return zip_longest(fillvalue=fillvalue, *args)\n304:\n305:\n306:def roundrobin(*iterables):\n307:    \"\"\"Yields an item from each iterable, alternating between them.\n308:\n309:        >>> list(roundrobin('ABC', 'D', 'EF'))\n310:        ['A', 'D', 'E', 'B', 'F', 'C']\n311:\n312:    This function produces the same output as :func:`interleave_longest`, but\n313:    may perform better for some inputs (in particular when the number of\n314:    iterables is small).\n315:\n316:    \"\"\"\n317:    # Recipe credited to George Sakkis\n318:    pending = len(iterables)\n319:    if PY2:\n320:        nexts = cycle(iter(it).next for it in iterables)\n321:    else:\n322:        nexts = cycle(iter(it).__next__ for it in iterables)\n323:    while pending:\n324:        try:\n325:            for next in nexts:\n326:                yield next()\n327:        except StopIteration:\n328:            pending -= 1\n329:            nexts = cycle(islice(nexts, pending))\n330:\n331:\n332:def partition(pred, iterable):\n333:    \"\"\"\n334:    Returns a 2-tuple of iterables derived from the input iterable.\n335:    The first yields the items that have ``pred(item) == False``.\n336:    The second yields the items that have ``pred(item) == True``.\n337:",
+  "tokens": 372
+ },
+ {
+  "t": 41712,
+  "end": 41713,
+  "action": "read",
+  "args": [
+   "more_itertools/tests/test_more.py",
+   "1",
+   "177"
+  ],
+  "body": "",
+  "out": "1:from __future__ import division, print_function, unicode_literals\n2:\n3:from collections import OrderedDict\n4:from decimal import Decimal\n5:from doctest import DocTestSuite\n6:from fractions import Fraction\n7:from functools import partial, reduce\n8:from heapq import merge\n9:from io import StringIO\n10:from itertools import (\n11:    chain,\n12:    count,\n13:    groupby,\n14:    islice,\n15:    permutations,\n16:    product,\n17:    repeat,\n18:)\n19:from operator import add, mul, itemgetter\n20:from unittest import TestCase\n21:\n22:from six.moves import filter, map, range, zip\n23:\n24:import more_itertools as mi\n25:\n26:\n27:def load_tests(loader, tests, ignore):\n28:    # Add the doctests\n29:    tests.addTests(DocTestSuite('more_itertools.more'))\n30:    return tests\n31:\n32:\n33:class CollateTests(TestCase):\n34:    \"\"\"Unit tests for ``collate()``\"\"\"\n35:    # Also accidentally tests peekable, though that could use its own tests\n36:\n37:    def test_default(self):\n38:        \"\"\"Test with the default `key` function.\"\"\"\n39:        iterables = [range(4), range(7), range(3, 6)]\n40:        self.assertEqual(\n41:            sorted(reduce(list.__add__, [list(it) for it in iterables])),\n42:            list(mi.collate(*iterables))\n43:        )\n44:\n45:    def test_key(self):\n46:        \"\"\"Test using a custom `key` function.\"\"\"\n47:        iterables = [range(5, 0, -1), range(4, 0, -1)]\n48:        actual = sorted(\n49:            reduce(list.__add__, [list(it) for it in iterables]), reverse=True\n50:        )\n51:        expected = list(mi.collate(*iterables, key=lambda x: -x))\n52:        self.assertEqual(actual, expected)\n53:\n54:    def test_empty(self):\n55:        \"\"\"Be nice if passed an empty list of iterables.\"\"\"\n56:        self.assertEqual([], list(mi.collate()))\n57:\n58:    def test_one(self):\n59:        \"\"\"Work when only 1 iterable is passed.\"\"\"\n60:        self.assertEqual([0, 1], list(mi.collate(range(2))))\n61:\n62:    def test_reverse(self):\n63:        \"\"\"Test the `reverse` kwarg.\"\"\"\n64:        iterables = [range(4, 0, -1), range(7, 0, -1), range(3, 6, -1)]\n65:\n66:        actual = sorted(\n67:            reduce(list.__add__, [list(it) for it in iterables]), reverse=True\n68:        )\n69:        expected = list(mi.collate(*iterables, reverse=True))\n70:        self.assertEqual(actual, expected)\n71:\n72:    def test_alias(self):\n73:        self.assertNotEqual(merge.__doc__, mi.collate.__doc__)\n74:        self.assertNotEqual(partial.__doc__, mi.collate.__doc__)\n75:\n76:\n77:class ChunkedTests(TestCase):\n78:    \"\"\"Tests for ``chunked()``\"\"\"\n79:\n80:    def test_even(self):\n81:        \"\"\"Test when ``n`` divides evenly into the length of the iterable.\"\"\"\n82:        self.assertEqual(\n83:            list(mi.chunked('ABCDEF', 3)), [['A', 'B', 'C'], ['D', 'E', 'F']]\n84:        )\n85:\n86:    def test_odd(self):\n87:        \"\"\"Test when ``n`` does not divide evenly into the length of the\n88:        iterable.\n89:\n90:        \"\"\"\n91:        self.assertEqual(\n92:            list(mi.chunked('ABCDE', 3)), [['A', 'B', 'C'], ['D', 'E']]\n93:        )\n94:\n95:\n96:class FirstTests(TestCase):\n97:    \"\"\"Tests for ``first()``\"\"\"\n98:\n99:    def test_many(self):\n100:        \"\"\"Test that it works on many-item iterables.\"\"\"\n101:        # Also try it on a generator expression to make sure it works on\n102:        # whatever those return, across Python versions.\n103:        self.assertEqual(mi.first(x for x in range(4)), 0)\n104:\n105:    def test_one(self):\n106:        \"\"\"Test that it doesn't raise StopIteration prematurely.\"\"\"\n107:        self.assertEqual(mi.first([3]), 3)\n108:\n109:    def test_empty_stop_iteration(self):\n110:        \"\"\"It should raise StopIteration for empty iterables.\"\"\"\n111:        self.assertRaises(ValueError, lambda: mi.first([]))\n112:\n113:    def test_default(self):\n114:        \"\"\"It should return the provided default arg for empty iterables.\"\"\"\n115:        self.assertEqual(mi.first([], 'boo'), 'boo')\n116:\n117:\n118:class IterOnlyRange:\n119:    \"\"\"User-defined iterable class which only support __iter__.\n120:\n121:    It is not specified to inherit ``object``, so indexing on a instance will\n122:    raise an ``AttributeError`` rather than ``TypeError`` in Python 2.\n123:\n124:    >>> r = IterOnlyRange(5)\n125:    >>> r[0]\n126:    AttributeError: IterOnlyRange instance has no attribute '__getitem__'\n127:\n128:    Note: In Python 3, ``TypeError`` will be raised because ``object`` is\n129:    inherited implicitly by default.\n130:\n131:    >>> r[0]\n132:    TypeError: 'IterOnlyRange' object does not support indexing\n133:    \"\"\"\n134:    def __init__(self, n):\n135:        \"\"\"Set the length of the range.\"\"\"\n136:        self.n = n\n137:\n138:    def __iter__(self):\n139:        \"\"\"Works same as range().\"\"\"\n140:        return iter(range(self.n))\n141:\n142:\n143:class LastTests(TestCase):\n144:    \"\"\"Tests for ``last()``\"\"\"\n145:\n146:    def test_many_nonsliceable(self):\n147:        \"\"\"Test that it works on many-item non-slice-able iterables.\"\"\"\n148:        # Also try it on a generator expression to make sure it works on\n149:        # whatever those return, across Python versions.\n150:        self.assertEqual(mi.last(x for x in range(4)), 3)\n151:\n152:    def test_one_nonsliceable(self):\n153:        \"\"\"Test that it doesn't raise StopIteration prematurely.\"\"\"\n154:        self.assertEqual(mi.last(x for x in range(1)), 0)\n155:\n156:    def test_empty_stop_iteration_nonsliceable(self):\n157:        \"\"\"It should raise ValueError for empty non-slice-able iterables.\"\"\"\n158:        self.assertRaises(ValueError, lambda: mi.last(x for x in range(0)))\n159:\n160:    def test_default_nonsliceable(self):\n161:        \"\"\"It should return the provided default arg for empty non-slice-able\n162:        iterables.\n163:        \"\"\"\n164:        self.assertEqual(mi.last((x for x in range(0)), 'boo'), 'boo')\n165:\n166:    def test_many_sliceable(self):\n167:        \"\"\"Test that it works on many-item slice-able iterables.\"\"\"\n168:        self.assertEqual(mi.last([0, 1, 2, 3]), 3)\n169:\n170:    def test_one_sliceable(self):\n171:        \"\"\"Test that it doesn't raise StopIteration prematurely.\"\"\"\n172:        self.assertEqual(mi.last([3]), 3)\n173:\n174:    def test_empty_stop_iteration_sliceable(self):\n175:        \"\"\"It should raise ValueError for empty slice-able iterables.\"\"\"\n176:        self.assertRaises(ValueError, lambda: mi.last([]))\n177:",
+  "tokens": 1742
+ },
+ {
+  "t": 44079,
+  "end": 44079,
+  "action": "read",
+  "args": [
+   ".travis.yml"
+  ],
+  "body": "",
+  "out": "1:dist: \"xenial\"\n2:language: \"python\"\n3:\n4:python:\n5:    - \"2.7\"\n6:    - \"3.4\"\n7:    - \"3.5\"\n8:    - \"3.6\"\n9:    - \"3.7\"\n10:    - \"pypy2.7-6.0\"\n11:    - \"pypy3.5-6.0\"\n12:\n13:install:\n14:    - \"pip install .\"\n15:    - \"pip install -U coveralls flake8 sphinx sphinx_rtd_theme\"\n16:\n17:script:\n18:    - \"coverage run --include='more_itertools/*.py' --omit='more_itertools/tests/*' setup.py test\"\n19:    - \"flake8 .\"\n20:    - \"sphinx-build -W -b html docs docs/_build/html\"\n21:\n22:notifications:\n23:    - email: false\n24:\n25:after_success:\n26:    - \"coveralls\"",
+  "tokens": 232
+ },
+ {
+  "t": 46234,
+  "end": 46235,
+  "action": "read",
+  "args": [
+   "tox.ini"
+  ],
+  "body": "",
+  "out": "1:[tox]\n2:envlist = py27, py34, py35, py36, py37\n3:\n4:[testenv]\n5:commands = {envbindir}/python -m unittest discover -v",
+  "tokens": 51
+ },
+ {
+  "t": 48809,
+  "end": 48810,
+  "action": "read",
+  "args": [
+   "README.rst",
+   "1",
+   "75"
+  ],
+  "body": "",
+  "out": "1:==============\n2:More Itertools\n3:==============\n4:\n5:.. image:: https://coveralls.io/repos/github/erikrose/more-itertools/badge.svg?branch=master\n6:  :target: https://coveralls.io/github/erikrose/more-itertools?branch=master\n7:\n8:Python's ``itertools`` library is a gem - you can compose elegant solutions\n9:for a variety of problems with the functions it provides. In ``more-itertools``\n10:we collect additional building blocks, recipes, and routines for working with\n11:Python iterables.\n12:\n13:----\n14:\n15:+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n16:| Grouping               | `chunked <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.chunked>`_,                                                                                                                        |\n17:|                        | `sliced <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.sliced>`_,                                                                                                                          |\n18:|                        | `distribute <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.distribute>`_,                                                                                                                  |\n19:|                        | `divide <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.divide>`_,                                                                                                                          |\n20:|                        | `split_at <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.split_at>`_,                                                                                                                      |\n21:|                        | `split_before <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.split_before>`_,                                                                                                              |\n22:|                        | `split_after <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.split_after>`_,                                                                                                                |\n23:|                        | `split_into <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.split_into>`_,                                                                                                                  |\n24:|                        | `bucket <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.bucket>`_,                                                                                                                          |\n25:|                        | `unzip <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.unzip>`_,                                                                                                                            |\n26:|                        | `grouper <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.grouper>`_,                                                                                                                        |\n27:|                        | `partition <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.partition>`_                                                                                                                     |\n28:+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n29:| Lookahead and lookback | `spy <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.spy>`_,                                                                                                                                |\n30:|                        | `peekable <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.peekable>`_,                                                                                                                      |\n31:|                        | `seekable <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.seekable>`_                                                                                                                       |\n32:+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n33:| Windowing              | `windowed <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.windowed>`_,                                                                                                                      |\n34:|                        | `substrings <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.substrings>`_,                                                                                                                  |\n35:|                        | `stagger <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.stagger>`_,                                                                                                                        |\n36:|                        | `pairwise <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.pairwise>`_                                                                                                                       |\n37:+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n38:| Augmenting             | `count_cycle <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.count_cycle>`_,                                                                                                                |\n39:|                        | `intersperse <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.intersperse>`_,                                                                                                                |\n40:|                        | `padded <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.padded>`_,                                                                                                                          |\n41:|                        | `adjacent <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.adjacent>`_,                                                                                                                      |\n42:|                        | `groupby_transform <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.groupby_transform>`_,                                                                                                    |\n43:|                        | `padnone <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.padnone>`_,                                                                                                                        |\n44:|                        | `ncycles <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.ncycles>`_                                                                                                                         |\n45:+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n46:| Combining              | `collapse <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.collapse>`_,                                                                                                                      |\n47:|                        | `sort_together <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.sort_together>`_,                                                                                                            |\n48:|                        | `interleave <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.interleave>`_,                                                                                                                  |\n49:|                        | `interleave_longest <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.interleave_longest>`_,                                                                                                  |\n50:|                        | `collate <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.collate>`_,                                                                                                                        |\n51:|                        | `zip_offset <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.zip_offset>`_,                                                                                                                  |\n52:|                        | `dotproduct <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.dotproduct>`_,                                                                                                                  |\n53:|                        | `flatten <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.flatten>`_,                                                                                                                        |\n54:|                        | `roundrobin <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.roundrobin>`_,                                                                                                                  |\n55:|                        | `prepend <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.prepend>`_                                                                                                                         |\n56:+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n57:| Summarizing            | `ilen <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.ilen>`_,                                                                                                                              |\n58:|                        | `first <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.first>`_,                                                                                                                            |\n59:|                        | `last <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.last>`_,                                                                                                                              |\n60:|                        | `one <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.one>`_,                                                                                                                                |\n61:|                        | `unique_to_each <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.unique_to_each>`_,                                                                                                          |\n62:|                        | `locate <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.locate>`_,                                                                                                                          |\n63:|                        | `rlocate <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.rlocate>`_,                                                                                                                        |\n64:|                        | `consecutive_groups <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.consecutive_groups>`_,                                                                                                  |\n65:|                        | `exactly_n <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.exactly_n>`_,                                                                                                                    |\n66:|                        | `run_length <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.run_length>`_,                                                                                                                  |\n67:|                        | `map_reduce <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.map_reduce>`_,                                                                                                                  |\n68:|                        | `all_equal <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.all_equal>`_,                                                                                                                    |\n69:|                        | `first_true <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.first_true>`_,                                                                                                                  |\n70:|                        | `nth <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.nth>`_,                                                                                                                                |\n71:|                        | `quantify <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.quantify>`_                                                                                                                       |\n72:+------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+\n73:| Selecting              | `islice_extended <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.islice_extended>`_,                                                                                                        |\n74:|                        | `strip <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.strip>`_,                                                                                                                            |\n75:|                        | `lstrip <https://more-itertools.readthedocs.io/en/stable/api.html#more_itertools.lstrip>`_,                                                                                                                          |",
+  "tokens": 2127
+ },
+ {
+  "t": 52293,
+  "end": 52295,
+  "action": "find",
+  "args": [
+   "Python|python",
+   "README.rst",
+   "docs/index.rst",
+   "docs/testing.rst",
+   "docs/conf.py",
+   "setup.cfg"
+  ],
+  "body": "",
+  "out": "README.rst:8:Python's ``itertools`` library is a gem - you can compose elegant solutions\nREADME.rst:11:Python iterables.\nREADME.rst:120:The recipes from the `itertools docs <https://docs.python.org/3/library/itertools.html#itertools-recipes>`_\nREADME.rst:123:.. code-block:: python\nREADME.rst:132:.. code-block:: python\ndocs/testing.rst:7:    python setup.py test\ndocs/testing.rst:9:Multiple Python Versions\ndocs/testing.rst:12:To run the tests on all the versions of Python more-itertools supports, install",
+  "tokens": 158
+ },
+ {
+  "t": 58826,
+  "end": 58856,
+  "action": "find",
+  "args": [
+   "class .*\\(object\\)|except \\(.*AttributeError|2\\.x|py2|Py2|Python 2|python 2|\\.next\\b|u\\x27|u\\x22"
+  ],
+  "body": "",
+  "out": ".travis.yml:10:    - \"pypy2.7-6.0\"\ndocs/conf.py:45:project = u'more-itertools'\ndocs/conf.py:46:copyright = u'2012, Erik Rose'\ndocs/conf.py:48:# The version info for the project you're documenting, acts as replacement for\ndocs/conf.py:193:  ('index', 'more-itertools.tex', u'more-itertools Documentation',\ndocs/conf.py:194:   u'Erik Rose', 'manual'),\ndocs/conf.py:223:    ('index', 'more-itertools', u'more-itertools Documentation',\ndocs/conf.py:224:     [u'Erik Rose'], 1)\ndocs/conf.py:237:  ('index', 'more-itertools', u'more-itertools Documentation',\ndocs/conf.py:238:   u'Erik Rose', 'more-itertools', 'One line description of project.',\ndocs/versions.rst:102:    * :func:`consecutive_groups` (Based on the example in the `Python 2.4 docs <https://docs.python.org/release/2.4.4/lib/itertools-example.html>`_)\ndocs/versions.rst:103:    * :func:`seekable` (If you're looking for how to \"reset\" an iterator,\ndocs/versions.rst:104:      you're in luck!)\ndocs/versions.rst:180:    consume(print(x, file=f) for f in context(file_obj) for x in u'123')\ndocs/versions.rst:185:        consume(print(x, file=f) for x in u'123')\ndocs/versions.rst:253:* Python 3.5 is now supported. Python 2.6 is no longer supported.\nmore_itertools/more.py:162:        except (TypeError, AttributeError, KeyError):\nmore_itertools/more.py:172:class peekable(object):\nmore_itertools/more.py:245:        # For Python 2 compatibility\nmore_itertools/more.py:301:    next = __next__  # For Python 2 compatibility\nmore_itertools/more.py:387:    On Python 2.7, this function delegates to :func:`heapq.merge` if neither\nmore_itertools/more.py:632:        [['p', 'p'], ['o', 'u', 'r']]\nmore_itertools/more.py:730:class bucket(object):\nmore_itertools/more.py:971:        >>> before = lambda: print(u'HEADER', file=f)\nmore_itertools/more.py:973:        >>> it = [u'a', u'b', u'c']\nmore_itertools/more.py:1958:class seekable(object):\nmore_itertools/more.py:2044:class run_length(object):\nmore_itertools/recipes.py:18:from six import PY2\nmore_itertools/recipes.py:319:    if PY2:\nmore_itertools/recipes.py:320:        nexts = cycle(iter(it).next for it in iterables)\nmore_itertools/tests/test_more.py:122:    raise an ``AttributeError`` rather than ``TypeError`` in Python 2.\nmore_itertools/tests/test_more.py:615:            mi.unique_to_each(*iterables), [['p', 'p'], ['o', 'u', 'r']]\nmore_itertools/tests/test_recipes.py:469:    python versions 2.x and 3.x, these tests use highly probably events to\ntox.ini:2:envlist = py27, py34, py35, py36, py37",
+  "tokens": 801
+ },
+ {
+  "t": 65492,
+  "end": 65492,
+  "action": "read",
+  "args": [
+   "more_itertools/tests/test_recipes.py",
+   "1",
+   "20"
+  ],
+  "body": "",
+  "out": "1:import warnings\n2:from doctest import DocTestSuite\n3:from unittest import TestCase\n4:\n5:from itertools import combinations\n6:from six.moves import range\n7:\n8:import more_itertools as mi\n9:\n10:\n11:def load_tests(loader, tests, ignore):\n12:    # Add the doctests\n13:    tests.addTests(DocTestSuite('more_itertools.recipes'))\n14:    return tests\n15:\n16:\n17:class AccumulateTests(TestCase):\n18:    \"\"\"Tests for ``accumulate()``\"\"\"\n19:\n20:    def test_empty(self):",
+  "tokens": 146
+ },
+ {
+  "t": 69375,
+  "end": 69376,
+  "action": "read",
+  "args": [
+   "more_itertools/tests/test_recipes.py",
+   "462",
+   "475"
+  ],
+  "body": "",
+  "out": "462:        )\n463:\n464:\n465:class RandomProductTests(TestCase):\n466:    \"\"\"Tests for ``random_product()``\n467:\n468:    Since random.choice() has different results with the same seed across\n469:    python versions 2.x and 3.x, these tests use highly probably events to\n470:    create predictable outcomes across platforms.\n471:    \"\"\"\n472:\n473:    def test_simple_lists(self):\n474:        \"\"\"Ensure that one item is chosen from each list in each pair.\n475:        Also ensure that each item from each list eventually appears in",
+  "tokens": 136
+ },
+ {
+  "t": 77829,
+  "end": 77830,
+  "action": "patch",
+  "args": [
+   "more_itertools/more.py"
+  ],
+  "body": "[[\"from __future__ import print_function\\n\\n\",\"\"],[\"from collections import Counter, defaultdict, deque\",\"from collections import Counter, defaultdict, deque\\nfrom collections.abc import Sequence\"],[\"    tee\\n)\",\"    tee,\\n    zip_longest,\\n)\"],[\"try:\\n    from collections.abc import Sequence\\nexcept ImportError:\\n    from collections import Sequence\\n\\nfrom six import binary_type, string_types, text_type\\nfrom six.moves import filter, map, range, zip, zip_longest\\n\",\"\"],[\"    def __nonzero__(self):\\n        # For Python 2 compatibility\\n        return self.__bool__()\\n\\n\",\"\"],[\"    next = __next__  # For Python 2 compatibility\\n\\n\",\"\"],[\"    next = __next__\\n\\n\",\"\"],[\"On Python 2.7, this function\",\"On Python 3.4, this function\"],[\"isinstance(node, string_types)\",\"isinstance(node, str)\"],[\"base_type=(text_type, binary_type)\",\"base_type=(str, bytes)\"],[\"class peekable(object):\",\"class peekable:\"],[\"class bucket(object):\",\"class bucket:\"],[\"class seekable(object):\",\"class seekable:\"],[\"class run_length(object):\",\"class run_length:\"]]\n",
+  "out": "saved",
+  "tokens": 283
+ },
+ {
+  "t": 83998,
+  "end": 83999,
+  "action": "patch",
+  "args": [
+   "more_itertools/recipes.py"
+  ],
+  "body": "[[\"    chain, combinations, count, cycle, groupby, islice, repeat, starmap, tee\",\"    chain, combinations, count, cycle, filterfalse, groupby, islice, repeat,\\n    starmap, tee, zip_longest\"],[\"from six import PY2\\nfrom six.moves import filter, filterfalse, map, range, zip, zip_longest\\n\\n\",\"\"],[\"    if PY2:\\n        nexts = cycle(iter(it).next for it in iterables)\\n    else:\\n        nexts = cycle(iter(it).__next__ for it in iterables)\",\"    nexts = cycle(iter(it).__next__ for it in iterables)\"]]\n",
+  "out": "saved",
+  "tokens": 157
+ },
+ {
+  "t": 88222,
+  "end": 88223,
+  "action": "patch",
+  "args": [
+   "setup.py"
+  ],
+  "body": "[[\"    install_requires=['six>=1.0.0,<2.0.0'],\",\"    python_requires='>=3.4',\"],[\"        'Programming Language :: Python :: 2',\\n        'Programming Language :: Python :: 2.7',\",\"        'Programming Language :: Python :: 3 :: Only',\"]]\n",
+  "out": "saved",
+  "tokens": 76
+ },
+ {
+  "t": 91494,
+  "end": 91495,
+  "action": "patch",
+  "args": [
+   ".travis.yml"
+  ],
+  "body": "[[\"    - \\\"2.7\\\"\\n\",\"\"],[\"    - \\\"pypy2.7-6.0\\\"\\n\",\"\"]]\n",
+  "out": "saved",
+  "tokens": 37
+ },
+ {
+  "t": 94626,
+  "end": 94627,
+  "action": "patch",
+  "args": [
+   "tox.ini"
+  ],
+  "body": "[[\"envlist = py27, py34, py35, py36, py37\",\"envlist = py34, py35, py36, py37\"]]\n",
+  "out": "saved",
+  "tokens": 41
+ },
+ {
+  "t": 106674,
+  "end": 106675,
+  "action": "patch",
+  "args": [
+   "more_itertools/tests/test_more.py"
+  ],
+  "body": "[[\"from __future__ import division, print_function, unicode_literals\\n\\n\",\"\"],[\"from six.moves import filter, map, range, zip\\n\\n\",\"\"],[\"from unittest import TestCase\",\"from unittest import TestCase\\nfrom subprocess import check_call\\nfrom sys import executable\"],[\"    \\\"\\\"\\\"User-defined iterable class which only support __iter__.\\n\\n    It is not specified to inherit ``object``, so indexing on a instance will\\n    raise an ``AttributeError`` rather than ``TypeError`` in Python 2.\\n\\n    >>> r = IterOnlyRange(5)\\n    >>> r[0]\\n    AttributeError: IterOnlyRange instance has no attribute '__getitem__'\\n\\n    Note: In Python 3, ``TypeError`` will be raised because ``object`` is\\n    inherited implicitly by default.\\n\\n    >>> r[0]\\n    TypeError: 'IterOnlyRange' object does not support indexing\\n    \\\"\\\"\\\"\",\"    \\\"\\\"\\\"User-defined iterable class which supports only __iter__.\\\"\\\"\\\"\"],[\"``__bool__()`` or ``__nonzero__()``\",\"``__bool__()``\"],[\"class CollateTests(TestCase):\",\"class Python3OnlyTests(TestCase):\\n    def test_import_without_six(self):\\n        check_call([executable, '-c', (\\n            \\\"import sys; sys.modules['six'] = None; \\\"\\n            \\\"import more_itertools as mi; \\\"\\n            \\\"assert list(mi.roundrobin('ab', 'cd')) == list('acbd'); \\\"\\n            \\\"assert list(mi.always_iterable(b'ab')) == [b'ab']; \\\"\\n            \\\"assert list(mi.collapse([b'ab', 'cd'])) == [97, 98, 'cd']\\\"\\n        )])\\n\\n\\nclass CollateTests(TestCase):\"]]\n",
+  "out": "saved",
+  "tokens": 411
+ },
+ {
+  "t": 110209,
+  "end": 110210,
+  "action": "patch",
+  "args": [
+   "more_itertools/tests/test_recipes.py"
+  ],
+  "body": "[[\"from six.moves import range\\n\",\"\"],[\"    python versions 2.x and 3.x, these tests use highly probably events to\",\"    Python versions, these tests use highly probable events to\"]]\n",
+  "out": "saved",
+  "tokens": 54
+ },
+ {
+  "t": 114101,
+  "end": 114102,
+  "action": "patch",
+  "args": [
+   "README.rst"
+  ],
+  "body": "[[\"Python iterables.\",\"Python iterables.\\n\\nThis project requires Python 3.4 or later. Python 2.7 users can install\\nthe last compatible release, more-itertools 5.0.0.\"]]\n",
+  "out": "saved",
+  "tokens": 56
+ },
+ {
+  "t": 117702,
+  "end": 117946,
+  "action": "run",
+  "args": [],
+  "body": "import unittest\nsuite = unittest.defaultTestLoader.discover('.')\nresult = unittest.TextTestRunner().run(suite)\nassert result.wasSuccessful()\n",
+  "out": "exit 0\n...................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 387 tests in 0.109s\n\nOK\n",
+  "tokens": 57
+ },
+ {
+  "t": 129642,
+  "end": 129642,
+  "action": "done",
+  "args": [],
+  "body": "Verified Python 2 and six compatibility paths in production, tests, packaging and CI. Removed six usage/dependency, Python 2 iterator aliases and fallback imports, retained the existing supported Python 3.4+ range (including its collate fallback), and updated classifiers/Requires-Python, CI and README. Subprocess regression blocks six imports and checks representative behavior, including existing str/bytes contracts. Full unittest discovery passed (387 tests) on the provided interpreter; older supported Python versions and CI/docs builds were not run here.\n",
+  "out": "submitted",
+  "tokens": 109
+ }
+]

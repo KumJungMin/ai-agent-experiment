@@ -1,0 +1,134 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\n`seekable(..., maxlen=0)` is supposed to disable the history cache (`elements()` stays empty) while still iterating the source. `peek()` and `bool()` (which calls `peek()`) currently consume an item that they cannot put back, because a `deque(maxlen=0)` discards on append.\n\n```python\nfrom more_itertools import seekable\n\ns = seekable([10, 20, 30], maxlen=0)\ns.peek()\nlist(s)  # [20, 30]  — 10 is gone\n\ns = seekable([10, 20, 30], maxlen=0)\nbool(s)  # True\nlist(s)  # [20, 30]  — 10 is gone\n```\n\nDefault `maxlen=None` is fine (`peek` is stable; `bool` does not consume). `test_maxlen_zero` only checks `list(s)` and does not cover peek/truthiness.\n\nHappy to send a PR.",
+  "tokens": 360
+ },
+ {
+  "t": 3246,
+  "end": 3263,
+  "action": "find",
+  "args": [
+   "class seekable|class SeekableTests|def test_maxlen_zero"
+  ],
+  "body": "",
+  "out": "more_itertools/more.py:2984:class seekable:\nmore_itertools/more.pyi:634:class seekable(Generic[_T_co], Iterator[_T_co]):\ntests/test_more.py:3706:class SeekableTest(PeekableMixinTests, TestCase):\ntests/test_more.py:3778:    def test_maxlen_zero(self):",
+  "tokens": 91
+ },
+ {
+  "t": 7061,
+  "end": 7063,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "2984",
+   "3145"
+  ],
+  "body": "",
+  "out": "2984:class seekable:\n2985:    \"\"\"Wrap an iterator to allow for seeking backward and forward. This\n2986:    progressively caches the items in the source iterable so they can be\n2987:    re-visited.\n2988:\n2989:    Call :meth:`seek` with an index to seek to that position in the source\n2990:    iterable.\n2991:\n2992:    To \"reset\" an iterator, seek to ``0``:\n2993:\n2994:        >>> from itertools import count\n2995:        >>> it = seekable((str(n) for n in count()))\n2996:        >>> next(it), next(it), next(it)\n2997:        ('0', '1', '2')\n2998:        >>> it.seek(0)\n2999:        >>> next(it), next(it), next(it)\n3000:        ('0', '1', '2')\n3001:\n3002:    You can also seek forward:\n3003:\n3004:        >>> it = seekable((str(n) for n in range(20)))\n3005:        >>> it.seek(10)\n3006:        >>> next(it)\n3007:        '10'\n3008:        >>> it.seek(20)  # Seeking past the end of the source isn't a problem\n3009:        >>> list(it)\n3010:        []\n3011:        >>> it.seek(0)  # Resetting works even after hitting the end\n3012:        >>> next(it)\n3013:        '0'\n3014:\n3015:    Call :meth:`relative_seek` to seek relative to the source iterator's\n3016:    current position.\n3017:\n3018:        >>> it = seekable((str(n) for n in range(20)))\n3019:        >>> next(it), next(it), next(it)\n3020:        ('0', '1', '2')\n3021:        >>> it.relative_seek(2)\n3022:        >>> next(it)\n3023:        '5'\n3024:        >>> it.relative_seek(-3)  # Source is at '6', we move back to '3'\n3025:        >>> next(it)\n3026:        '3'\n3027:        >>> it.relative_seek(-3)  # Source is at '4', we move back to '1'\n3028:        >>> next(it)\n3029:        '1'\n3030:\n3031:\n3032:    Call :meth:`peek` to look ahead one item without advancing the iterator:\n3033:\n3034:        >>> it = seekable('1234')\n3035:        >>> it.peek()\n3036:        '1'\n3037:        >>> list(it)\n3038:        ['1', '2', '3', '4']\n3039:        >>> it.peek(default='empty')\n3040:        'empty'\n3041:\n3042:    Before the iterator is at its end, calling :func:`bool` on it will return\n3043:    ``True``. After it will return ``False``:\n3044:\n3045:        >>> it = seekable('5678')\n3046:        >>> bool(it)\n3047:        True\n3048:        >>> list(it)\n3049:        ['5', '6', '7', '8']\n3050:        >>> bool(it)\n3051:        False\n3052:\n3053:    You may view the contents of the cache with the :meth:`elements` method.\n3054:    That returns a :class:`SequenceView`, a view that updates automatically:\n3055:\n3056:        >>> it = seekable((str(n) for n in range(10)))\n3057:        >>> next(it), next(it), next(it)\n3058:        ('0', '1', '2')\n3059:        >>> elements = it.elements()\n3060:        >>> elements\n3061:        SequenceView(['0', '1', '2'])\n3062:        >>> next(it)\n3063:        '3'\n3064:        >>> elements\n3065:        SequenceView(['0', '1', '2', '3'])\n3066:\n3067:    Indexing the :class:`seekable` directly returns items from the cache:\n3068:\n3069:        >>> it = seekable((str(n) for n in range(10)))\n3070:        >>> next(it), next(it), next(it)\n3071:        ('0', '1', '2')\n3072:        >>> it[-1]\n3073:        '2'\n3074:        >>> it[0]\n3075:        '0'\n3076:\n3077:    By default, the cache grows as the source iterable progresses, so beware of\n3078:    wrapping very large or infinite iterables. Supply *maxlen* to limit the\n3079:    size of the cache (this of course limits how far back you can seek).\n3080:\n3081:        >>> from itertools import count\n3082:        >>> it = seekable((str(n) for n in count()), maxlen=2)\n3083:        >>> next(it), next(it), next(it), next(it)\n3084:        ('0', '1', '2', '3')\n3085:        >>> list(it.elements())\n3086:        ['2', '3']\n3087:        >>> it.seek(0)\n3088:        >>> next(it), next(it), next(it), next(it)\n3089:        ('2', '3', '4', '5')\n3090:        >>> next(it)\n3091:        '6'\n3092:\n3093:    \"\"\"\n3094:\n3095:    def __init__(self, iterable, maxlen=None):\n3096:        self._source = iter(iterable)\n3097:        if maxlen is None:\n3098:            self._cache = []\n3099:        else:\n3100:            self._cache = deque([], maxlen)\n3101:        self._index = None\n3102:\n3103:    def __iter__(self):\n3104:        return self\n3105:\n3106:    def __next__(self):\n3107:        if self._index is not None:\n3108:            try:\n3109:                item = self._cache[self._index]\n3110:            except IndexError:\n3111:                self._index = None\n3112:            else:\n3113:                self._index += 1\n3114:                return item\n3115:\n3116:        item = next(self._source)\n3117:        self._cache.append(item)\n3118:        return item\n3119:\n3120:    def __bool__(self):\n3121:        try:\n3122:            self.peek()\n3123:        except StopIteration:\n3124:            return False\n3125:        return True\n3126:\n3127:    def peek(self, default=_marker):\n3128:        try:\n3129:            peeked = next(self)\n3130:        except StopIteration:\n3131:            if default is _marker:\n3132:                raise\n3133:            return default\n3134:        if self._index is None:\n3135:            self._index = len(self._cache)\n3136:        self._index -= 1\n3137:        return peeked\n3138:\n3139:    def elements(self):\n3140:        return SequenceView(self._cache)\n3141:\n3142:    def seek(self, index):\n3143:        self._index = index\n3144:        remainder = index - len(self._cache)\n3145:        if remainder > 0:",
+  "tokens": 1665
+ },
+ {
+  "t": 9186,
+  "end": 9187,
+  "action": "read",
+  "args": [
+   "more_itertools/more.py",
+   "3142",
+   "3160"
+  ],
+  "body": "",
+  "out": "3142:    def seek(self, index):\n3143:        self._index = index\n3144:        remainder = index - len(self._cache)\n3145:        if remainder > 0:\n3146:            consume(self, remainder)\n3147:\n3148:    def relative_seek(self, count):\n3149:        if self._index is None:\n3150:            self._index = len(self._cache)\n3151:\n3152:        self.seek(max(self._index + count, 0))\n3153:\n3154:    def __getitem__(self, index):\n3155:        return self._cache[index]\n3156:\n3157:\n3158:class run_length:\n3159:    \"\"\"\n3160:    :func:`run_length.encode` compresses an iterable with run-length encoding.",
+  "tokens": 186
+ },
+ {
+  "t": 15792,
+  "end": 15794,
+  "action": "read",
+  "args": [
+   "tests/test_more.py",
+   "3706",
+   "3808"
+  ],
+  "body": "",
+  "out": "3706:class SeekableTest(PeekableMixinTests, TestCase):\n3707:    cls = mi.seekable\n3708:\n3709:    def test_exhaustion_reset(self):\n3710:        iterable = [str(n) for n in range(10)]\n3711:\n3712:        s = mi.seekable(iterable)\n3713:        self.assertEqual(list(s), iterable)  # Normal iteration\n3714:        self.assertEqual(list(s), [])  # Iterable is exhausted\n3715:\n3716:        s.seek(0)\n3717:        self.assertEqual(list(s), iterable)  # Back in action\n3718:\n3719:    def test_partial_reset(self):\n3720:        iterable = [str(n) for n in range(10)]\n3721:\n3722:        s = mi.seekable(iterable)\n3723:        self.assertEqual(mi.take(5, s), iterable[:5])  # Normal iteration\n3724:\n3725:        s.seek(1)\n3726:        self.assertEqual(list(s), iterable[1:])  # Get the rest of the iterable\n3727:\n3728:    def test_forward(self):\n3729:        iterable = [str(n) for n in range(10)]\n3730:\n3731:        s = mi.seekable(iterable)\n3732:        self.assertEqual(mi.take(1, s), iterable[:1])  # Normal iteration\n3733:\n3734:        s.seek(3)  # Skip over index 2\n3735:        self.assertEqual(list(s), iterable[3:])  # Result is similar to slicing\n3736:\n3737:        s.seek(0)  # Back to 0\n3738:        self.assertEqual(list(s), iterable)  # No difference in result\n3739:\n3740:    def test_past_end(self):\n3741:        iterable = [str(n) for n in range(10)]\n3742:\n3743:        s = mi.seekable(iterable)\n3744:        self.assertEqual(mi.take(1, s), iterable[:1])  # Normal iteration\n3745:\n3746:        s.seek(20)\n3747:        self.assertEqual(list(s), [])  # Iterable is exhausted\n3748:\n3749:        s.seek(0)  # Back to 0\n3750:        self.assertEqual(list(s), iterable)  # No difference in result\n3751:\n3752:    def test_elements(self):\n3753:        iterable = map(str, count())\n3754:\n3755:        s = mi.seekable(iterable)\n3756:        mi.take(10, s)\n3757:\n3758:        elements = s.elements()\n3759:        self.assertEqual(\n3760:            [elements[i] for i in range(10)], [str(n) for n in range(10)]\n3761:        )\n3762:        self.assertEqual(len(elements), 10)\n3763:\n3764:        mi.take(10, s)\n3765:        self.assertEqual(list(elements), [str(n) for n in range(20)])\n3766:\n3767:    def test_maxlen(self):\n3768:        iterable = map(str, count())\n3769:\n3770:        s = mi.seekable(iterable, maxlen=4)\n3771:        self.assertEqual(mi.take(10, s), [str(n) for n in range(10)])\n3772:        self.assertEqual(list(s.elements()), ['6', '7', '8', '9'])\n3773:\n3774:        s.seek(0)\n3775:        self.assertEqual(mi.take(14, s), [str(n) for n in range(6, 20)])\n3776:        self.assertEqual(list(s.elements()), ['16', '17', '18', '19'])\n3777:\n3778:    def test_maxlen_zero(self):\n3779:        iterable = [str(x) for x in range(5)]\n3780:        s = mi.seekable(iterable, maxlen=0)\n3781:        self.assertEqual(list(s), iterable)\n3782:        self.assertEqual(list(s.elements()), [])\n3783:\n3784:    def test_relative_seek(self):\n3785:        iterable = [str(x) for x in range(5)]\n3786:        s = mi.seekable(iterable)\n3787:        s.relative_seek(2)\n3788:        self.assertEqual(next(s), '2')\n3789:        s.relative_seek(-2)\n3790:        self.assertEqual(next(s), '1')\n3791:        s.relative_seek(-2)\n3792:        self.assertEqual(\n3793:            next(s), '0'\n3794:        )  # Seek relative to current position within the cache\n3795:        s.relative_seek(-10)  # Lower bound\n3796:        self.assertEqual(next(s), '0')\n3797:        s.relative_seek(10)  # Lower bound\n3798:        self.assertEqual(list(s.elements()), [str(x) for x in range(5)])\n3799:\n3800:    def test_getitem(self):\n3801:        s = mi.seekable(str(n) for n in range(10))\n3802:        with self.assertRaises(IndexError):\n3803:            s[0]\n3804:        mi.take(3, s)\n3805:        self.assertEqual(s[-1], '2')\n3806:        self.assertEqual(s[0], '0')\n3807:        self.assertEqual(s[2], '2')\n3808:        with self.assertRaises(IndexError):",
+  "tokens": 1225
+ },
+ {
+  "t": 23815,
+  "end": 23817,
+  "action": "patch",
+  "args": [
+   "more_itertools/more.py"
+  ],
+  "body": "[[\"            self._cache = deque([], maxlen)\\n        self._index = None\",\"            self._cache = deque([], maxlen)\\n            if self._cache.maxlen == 0:\\n                self._source = peekable(self._source)\\n        self._index = None\"],[\"    def peek(self, default=_marker):\\n        try:\\n            peeked = next(self)\",\"    def peek(self, default=_marker):\\n        if isinstance(self._cache, deque) and self._cache.maxlen == 0:\\n            return self._source.peek(default)\\n\\n        try:\\n            peeked = next(self)\"]]\n",
+  "out": "saved",
+  "tokens": 149
+ },
+ {
+  "t": 32096,
+  "end": 32098,
+  "action": "patch",
+  "args": [
+   "tests/test_more.py"
+  ],
+  "body": "[[\"    def test_relative_seek(self):\\n        iterable = [str(x) for x in range(5)]\",\"    def test_maxlen_zero_peek(self):\\n        s = mi.seekable([None, 20, 30], maxlen=0)\\n        elements = s.elements()\\n        self.assertTrue(s)\\n        self.assertIsNone(s.peek())\\n        self.assertIsNone(s.peek())\\n        self.assertEqual(list(elements), [])\\n        self.assertIsNone(next(s))\\n        self.assertEqual(s.peek(), 20)\\n        self.assertTrue(s)\\n        self.assertEqual(list(s), [20, 30])\\n        self.assertFalse(s)\\n        self.assertEqual(s.peek('empty'), 'empty')\\n        with self.assertRaises(StopIteration):\\n            s.peek()\\n        self.assertEqual(list(elements), [])\\n        with self.assertRaises(IndexError):\\n            s[0]\\n\\n    def test_maxlen_zero_peek_seek(self):\\n        s = mi.seekable([10, 20, 30, 40], maxlen=0)\\n        self.assertEqual(s.peek(), 10)\\n        s.seek(0)\\n        self.assertEqual(s.peek(), 10)\\n        s.relative_seek(1)\\n        self.assertEqual(s.peek(), 20)\\n        s.seek(1)\\n        self.assertEqual(list(s), [30, 40])\\n        self.assertEqual(list(s.elements()), [])\\n\\n    def test_relative_seek(self):\\n        iterable = [str(x) for x in range(5)]\"]]\n",
+  "out": "saved",
+  "tokens": 361
+ },
+ {
+  "t": 38012,
+  "end": 38259,
+  "action": "run",
+  "args": [
+   "tests.test_more.SeekableTest"
+  ],
+  "body": "",
+  "out": "exit 0\n................\n----------------------------------------------------------------------\nRan 16 tests in 0.001s\n\nOK\n",
+  "tokens": 29
+ },
+ {
+  "t": 41561,
+  "end": 41565,
+  "action": "review",
+  "args": [],
+  "body": "",
+  "out": "Could you change this to `if getattr(self._cache, 'maxlen', None) == 0`? I prefer that to the type check.",
+  "tokens": 33
+ },
+ {
+  "t": 45063,
+  "end": 45064,
+  "action": "patch",
+  "args": [
+   "more_itertools/more.py"
+  ],
+  "body": "[[\"        if isinstance(self._cache, deque) and self._cache.maxlen == 0:\",\"        if getattr(self._cache, 'maxlen', None) == 0:\"]]\n",
+  "out": "saved",
+  "tokens": 50
+ },
+ {
+  "t": 47775,
+  "end": 48044,
+  "action": "run",
+  "args": [
+   "tests.test_more.SeekableTest"
+  ],
+  "body": "",
+  "out": "exit 0\n................\n----------------------------------------------------------------------\nRan 16 tests in 0.001s\n\nOK\n",
+  "tokens": 29
+ },
+ {
+  "t": 53036,
+  "end": 53038,
+  "action": "done",
+  "args": [],
+  "body": "Verified deque(maxlen=0) discards the peeked value; wrap the zero-cache source in peekable and delegate lookahead to it without populating history. Applied reviewer preference for getattr(..., 'maxlen', None) instead of isinstance. Tests cover repeat peek/bool, default and exhausted behavior, None, cache view/indexing, and seek/relative_seek after a pending peek. SeekableTest passed before and after review (16 tests).\n",
+  "out": "submitted",
+  "tokens": 94
+ }
+]
