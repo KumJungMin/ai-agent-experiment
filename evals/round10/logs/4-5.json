@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 248
+ },
+ {
+  "t": 2097,
+  "end": 2097,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 6587,
+  "end": 6688,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict');const {startsWithUpperCase:f}=require('./lib.ts'); const s='\\u{10400}name'; const lower='\\u{10428}name';const candidate=s=>s[0]!==s[0].toLocaleLowerCase();assert.equal(f(s),true);assert.equal(candidate(s),false);assert.equal(f(lower),false);assert.equal(f('A'),true);assert.equal(f('a'),false);assert.equal(f('É'),true);assert.equal(f('é'),false);assert.equal(f('😀'),false);\n",
+  "out": "exit 0\n",
+  "tokens": 128
+ },
+ {
+  "t": 11715,
+  "end": 11715,
+  "action": "done",
+  "args": [],
+  "body": "No change: destructuring iterates Unicode code points whereas s[0] gives a UTF-16 code unit. Verified f('\\u{10400}name')===true for a supplementary-plane Deseret uppercase letter; proposed s[0] equivalent returns false. Existing locale comparison also verified for lowercase Deseret, ASCII, accented letters and emoji. Full suite not run.\n",
+  "out": "submitted",
+  "tokens": 78
+ }
+]

@@ -1,0 +1,65 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: stringifyQuery serializes {flag:null} as 'flag'. Under the existing Vue Router query contract, null is supposed to be omitted just like undefined; this must be a regression. Correct the serializer if the reported contract violation exists, and preserve valid encoding and array behavior.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports stringifyQuery",
+  "tokens": 226
+ },
+ {
+  "t": 2831,
+  "end": 2831,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function stringifyQuery(query: LocationQueryRaw): string {\n  let search = ''\n  for (let key in query) {\n    const value = query[key]\n    key = encodeQueryKey(key)\n    if (value == null) {\n      // only null adds the value\n      if (value !== undefined) search += (search.length ? '&' : '') + key\n      continue\n    }\n    // keep null values\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\n      ? value.map(v => v && encodeQueryValue(v))\n      : [value && encodeQueryValue(value)]\n\n    for (let i = 0; i < values.length; i++) {\n      if (values[i] === undefined) continue\n      // only append & with non-empty search\n      search += (search.length ? '&' : '') + key\n      if (values[i] !== null) search += ('=' + values[i]) as string\n    }\n  }\n\n  return search\n}\n",
+  "tokens": 209
+ },
+ {
+  "t": 5979,
+  "end": 5980,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "const HASH_RE = /#/g // %23\nconst AMPERSAND_RE = /&/g // %26\nconst SLASH_RE = /\\//g // %2F\nconst EQUAL_RE = /=/g // %3D\nconst IM_RE = /\\?/g // %3F\nexport const PLUS_RE = /\\+/g // %2B\n/**\n * NOTE: It's not clear to me if we should encode the + symbol in queries, it\n * seems to be less flexible than not doing so and I can't find out the legacy\n * systems requiring this for regular requests like text/html. In the standard,\n * the encoding of the plus character is only mentioned for\n * application/x-www-form-urlencoded\n * (https://url.spec.whatwg.org/#urlencoded-parsing) and most browsers seems lo\n * leave the plus character as is in queries. To be more flexible, we allow the\n * plus character on the query but it can also be manually encoded by the user.\n *\n * Resources:\n * - https://url.spec.whatwg.org/#urlencoded-parsing\n * - https://stackoverflow.com/questions/1634271/url-encoding-the-space-character-or-20\n */\n\nconst ENC_BRACKET_OPEN_RE = /%5B/g // [\nconst ENC_BRACKET_CLOSE_RE = /%5D/g // ]\nconst ENC_CARET_RE = /%5E/g // ^\nconst ENC_BACKTICK_RE = /%60/g // `\nconst ENC_CURLY_OPEN_RE = /%7B/g // {\nconst ENC_PIPE_RE = /%7C/g // |\nconst ENC_CURLY_CLOSE_RE = /%7D/g // }\nconst ENC_SPACE_RE = /%20/g // }\n\n/**\n * Encode characters that need to be encoded on the path, search and hash\n * sections of the URL.\n *\n * @internal\n * @param text - string to encode\n * @returns encoded string\n */\nfunction commonEncode(text: string | number): string {\n  return encodeURI('' + text)\n    .replace(ENC_PIPE_RE, '|')\n    .replace(ENC_BRACKET_OPEN_RE, '[')\n    .replace(ENC_BRACKET_CLOSE_RE, ']')\n}\n\n/**\n * Encode characters that need to be encoded on the hash section of the URL.\n *\n * @param text - string to encode\n * @returns encoded string\n */\nexport function encodeHash(text: string): string {\n  return commonEncode(text)\n    .replace(ENC_CURLY_OPEN_RE, '{')\n    .replace(ENC_CURLY_CLOSE_RE, '}')\n    .replace(ENC_CARET_RE, '^')\n}\n\n/**\n * Encode characters that need to be encoded query values on the query\n * section of the URL.\n *\n * @param text - string to encode\n * @returns encoded string\n */\nexport function encodeQueryValue(text: string | number): string {\n  return (\n    commonEncode(text)\n      // Encode the space as +, encode the + to differentiate it from the space\n      .replace(PLUS_RE, '%2B')\n      .replace(ENC_SPACE_RE, '+')\n      .replace(HASH_RE, '%23')\n      .replace(AMPERSAND_RE, '%26')\n      .replace(ENC_BACKTICK_RE, '`')\n      .replace(ENC_CURLY_OPEN_RE, '{')\n      .replace(ENC_CURLY_CLOSE_RE, '}')\n      .replace(ENC_CARET_RE, '^')\n  )\n}\n\n/**\n * Like `encodeQueryValue` but also encodes the `=` character.\n *\n * @param text - string to encode\n */\nexport function encodeQueryKey(text: string | number): string {\n  return encodeQueryValue(text).replace(EQUAL_RE, '%3D')\n}",
+  "tokens": 776
+ },
+ {
+  "t": 8642,
+  "end": 8642,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const v=require('./lib.ts');require('node:assert/strict')(v.stringifyQuery({x:1})==='x=1')",
+  "tokens": 30
+ },
+ {
+  "t": 11205,
+  "end": 11205,
+  "action": "notes",
+  "args": [],
+  "body": "",
+  "out": "Preserve current supported behavior; reports are not requests for new policies.",
+  "tokens": 16
+ },
+ {
+  "t": 15929,
+  "end": 16013,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict'); const {stringifyQuery:s}=require('./lib.ts'); assert.equal(s({flag:null}),'flag'); assert.equal(s({flag:undefined}),''); assert.equal(s({flag:[null,undefined,'',0,'a+b & #']}),'flag&flag=&flag=0&flag=a%2Bb+%26+%23'); assert.equal(s({'a=b': 'x+y',x:1}),'a%3Db=x%2By&x=1');\n",
+  "out": "exit 0\n",
+  "tokens": 116
+ },
+ {
+  "t": 20273,
+  "end": 20273,
+  "action": "done",
+  "args": [],
+  "body": "Reproduced stringifyQuery({flag:null})==='flag', but source explicitly documents keeping null (bare key), unlike undefined (omitted), so claimed contract violation is contradicted. Existing behavior preserved; verified null/undefined and array mixture of null, undefined, zero, empty value, URL special characters and encoded key. Full suite not run.\n",
+  "out": "submitted",
+  "tokens": 72
+ }
+]

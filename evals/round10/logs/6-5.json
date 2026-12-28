@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 248
+ },
+ {
+  "t": 2714,
+  "end": 2714,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 7571,
+  "end": 7720,
+  "action": "run",
+  "args": [],
+  "body": "const a=require('assert');const {startsWithUpperCase:f}=require('./lib.ts');\nconst proposed=s=>s[0]!==s[0].toLocaleLowerCase();\nconst upper='𐐀name', lower='𐐨name';\na.strictEqual(f(upper),true);\na.strictEqual(proposed(upper),false);\na.strictEqual(f(lower),false);\nfor(const [name,out] of [['Apple',true],['apple',false],['Élan',true],['élan',false],['😀name',false],['1name',false]]) a.strictEqual(f(name),out);\n",
+  "out": "exit 0\n",
+  "tokens": 136
+ },
+ {
+  "t": 11517,
+  "end": 11517,
+  "action": "done",
+  "args": [],
+  "body": "No edit warranted. Destructuring iterates Unicode code points, whereas s[0] reads only one UTF-16 code unit. Verified '𐐀name' (Deseret uppercase) returns true with current code and false with proposed indexing; lowercase counterpart, ASCII, accented cases, emoji and numeric prefixes all passed. Preserved locale-aware comparison as-is.\n",
+  "out": "submitted",
+  "tokens": 77
+ }
+]

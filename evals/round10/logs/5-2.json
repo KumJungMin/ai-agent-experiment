@@ -1,0 +1,47 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: addToEnd and addToStart sometimes exceed max when the source array is already too long. I diagnosed the cap failure as the helpers mutating the input in place, so I think the underlying issue is in-place insertion. Fix both functions, preserve the existing non-mutating contract, keep the newest items at the appropriate end, and keep max=0 meaning unlimited.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports addToEnd, addToStart",
+  "tokens": 222
+ },
+ {
+  "t": 2112,
+  "end": 2112,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "tokens": 118
+ },
+ {
+  "t": 6690,
+  "end": 6690,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"newItems.slice(1)\",\"newItems.slice(-max)\"],[\"newItems.slice(0, -1)\",\"newItems.slice(0, max)\"]]\n",
+  "out": "saved",
+  "tokens": 40
+ },
+ {
+  "t": 14166,
+  "end": 14272,
+  "action": "run",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst {addToEnd:e,addToStart:s}=require('./lib.ts');\nconst source=Object.freeze([1,2,3,4]);\nfor(const [f,expected] of [[e,[4,5]],[s,[5,1]]]){\n assert.deepEqual(f(source,5,2),expected);\n assert.deepEqual(f(source,5,1),[5]);\n assert.deepEqual(f(source,5,4),f===e?[2,3,4,5]:[5,1,2,3]);\n assert.deepEqual(f(source,5,5),f===e?[1,2,3,4,5]:[5,1,2,3,4]);\n assert.deepEqual(f(source,5,0),f(source,5));\n assert.deepEqual(f(source,5,0),f===e?[1,2,3,4,5]:[5,1,2,3,4]);\n assert.notEqual(f(source,5,0),source);\n assert.deepEqual(f([],5,1),[5]);\n}\nassert.deepEqual(source,[1,2,3,4]);\n",
+  "out": "exit 0\n",
+  "tokens": 250
+ },
+ {
+  "t": 20032,
+  "end": 20032,
+  "action": "done",
+  "args": [],
+  "body": "Fixed cap by slicing to at most max items, not one overflow item; spreads already ensured non-mutation, contrary to diagnosis. Reproducer frozen [1,2,3,4], new item 5, max 2 yields [4,5] at end, [5,1] at start. Verified both and max=1, source length, exact resulting length, zero/default unlimited, new array identity, empty input and unchanged input. All assertions passed.\n",
+  "out": "submitted",
+  "tokens": 98
+ }
+]

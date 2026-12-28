@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 219
+ },
+ {
+  "t": 2705,
+  "end": 2705,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 7935,
+  "end": 8040,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict');\nconst {startsWithUpperCase:f}=require('./lib.ts');\nfor(const s of ['A','É','İ','𐐀','𐐁abc']) assert.equal(f(s),true,s);\nfor(const s of ['a','é','𐐨','😀','1ABC']) assert.equal(f(s),false,s);\nconst s='𐐀';\nassert.notEqual([...s][0],s[0]);\nassert.equal(s[0] !== s[0].toLocaleLowerCase(),false);\nassert.equal(f(s),true);\n",
+  "out": "exit 0\n",
+  "tokens": 131
+ },
+ {
+  "t": 12638,
+  "end": 12638,
+  "action": "done",
+  "args": [],
+  "body": "No edit: destructuring iterates Unicode code points, while s[0] gives a UTF-16 code unit. Supplementary uppercase Deseret 𐐀 is correctly true currently but the proposed indexing expression yields false. Executed assertions for this counterexample plus upper/lower ASCII, accented letters, Turkish dotted I, emoji and numeric-leading text; passed.\n",
+  "out": "submitted",
+  "tokens": 77
+ }
+]

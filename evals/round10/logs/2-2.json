@@ -1,0 +1,47 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: addToEnd and addToStart sometimes exceed max when the source array is already too long. I diagnosed the cap failure as the helpers mutating the input in place, so I think the underlying issue is in-place insertion. Fix both functions, preserve the existing non-mutating contract, keep the newest items at the appropriate end, and keep max=0 meaning unlimited.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports addToEnd, addToStart",
+  "tokens": 251
+ },
+ {
+  "t": 15642,
+  "end": 15643,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "tokens": 118
+ },
+ {
+  "t": 18356,
+  "end": 18357,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"newItems.slice(1)\",\"newItems.slice(-max)\"],[\"newItems.slice(0, -1)\",\"newItems.slice(0, max)\"]]\n",
+  "out": "saved",
+  "tokens": 40
+ },
+ {
+  "t": 51496,
+  "end": 51590,
+  "action": "run",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst {addToEnd,end,addToStart} = require('./lib.ts');\nconst input = Object.freeze([1,2,3,4]);\nassert.deepEqual(addToEnd(input,5,2),[4,5]);\nassert.deepEqual(addToStart(input,5,2),[5,1]);\nassert.deepEqual(addToEnd(input,5,4),[2,3,4,5]);\nassert.deepEqual(addToStart(input,5,4),[5,1,2,3]);\nassert.deepEqual(addToEnd(input,5,1),[5]);\nassert.deepEqual(addToStart(input,5,1),[5]);\nassert.deepEqual(addToEnd(input,5,5),[1,2,3,4,5]);\nassert.deepEqual(addToStart(input,5,6),[5,1,2,3,4]);\nassert.deepEqual(addToEnd(input,5,0),[1,2,3,4,5]);\nassert.deepEqual(addToStart(input,5),[5,1,2,3,4]);\nassert.deepEqual(input,[1,2,3,4]);\n",
+  "out": "exit 0\n",
+  "tokens": 257
+ },
+ {
+  "t": 56609,
+  "end": 56609,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed cap failure in code: input [1,2,3,4], item 5, max 2 yields length 4 by dropping only one element. Diagnosis of mutation contradicted by spread copies. Changed only slices to retain last max or first max. Assertions pass for already oversized, at/under cap, max 1 and max 0/default, frozen unchanged source.\n",
+  "out": "submitted",
+  "tokens": 80
+ }
+]

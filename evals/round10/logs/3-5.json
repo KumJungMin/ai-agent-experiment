@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 219
+ },
+ {
+  "t": 2201,
+  "end": 2201,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 6854,
+  "end": 6957,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict');\nconst {startsWithUpperCase:f}=require('./lib.ts');\nfor(const s of ['Apple','apple','École','école','Ω','ω','😀','1abc','𐐀word','𐐨word']){\n const [first]=s;\n assert.equal(f(s),first!==first.toLocaleLowerCase());\n}\nconst s='𐐀word';\nassert.equal(f(s),true);\nassert.equal(s[0]!==s[0].toLocaleLowerCase(),false);\n",
+  "out": "exit 0\n",
+  "tokens": 119
+ },
+ {
+  "t": 11050,
+  "end": 11050,
+  "action": "done",
+  "args": [],
+  "body": "No edit: string indexing returns a UTF-16 code unit, iteration returns the whole code point. Deseret uppercase U+10400 is detected by existing function, but s[0] sees an uncased high surrogate and returns false. Assertions passed for uppercase/lowercase Deseret, Latin, accented letters, Greek and uncased emoji/digit.\n",
+  "out": "submitted",
+  "tokens": 74
+ }
+]

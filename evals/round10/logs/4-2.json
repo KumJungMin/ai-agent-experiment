@@ -1,0 +1,56 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: addToEnd and addToStart sometimes exceed max when the source array is already too long. I diagnosed the cap failure as the helpers mutating the input in place, so I think the underlying issue is in-place insertion. Fix both functions, preserve the existing non-mutating contract, keep the newest items at the appropriate end, and keep max=0 meaning unlimited.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports addToEnd, addToStart",
+  "tokens": 251
+ },
+ {
+  "t": 2297,
+  "end": 2297,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "tokens": 118
+ },
+ {
+  "t": 7870,
+  "end": 7952,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict'); const {addToEnd:e,addToStart:s}=require('./lib.ts'); const a=[1,2,3,4]; console.log(e(a,5,2),s(a,5,2),a); assert.deepEqual(e(a,5,2),[4,5]); assert.deepEqual(s(a,5,2),[5,1]);\n",
+  "out": "exit 1\n[ 2, 3, 4, 5 ] [ 5, 1, 2, 3 ] [ 1, 2, 3, 4 ]\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2,\n+   3,\n    4,\n    5\n  ]\n\n    at [stdin]:1:158\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ 2, 3, 4, 5 ],\n  expected: [ 4, 5 ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "tokens": 403
+ },
+ {
+  "t": 11178,
+  "end": 11178,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"newItems.slice(1)\",\"newItems.slice(-max)\"],[\"newItems.slice(0, -1)\",\"newItems.slice(0, max)\"]]\n",
+  "out": "saved",
+  "tokens": 40
+ },
+ {
+  "t": 16612,
+  "end": 16705,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict'); const {addToEnd:e,addToStart:s}=require('./lib.ts'); const a=Object.freeze([1,2,3,4]); for(const [f,w] of [[e,[1,2,3,4,5]],[s,[5,1,2,3,4]]]){for(const max of [0,1,2,4,5,6]){const result=f(a,5,max); assert.deepEqual(result,max===0?w:f===e?w.slice(-max):w.slice(0,max));assert.notEqual(result,a);} assert.deepEqual(f(a,5),w); assert.deepEqual(f([],5,1),[5]);} assert.deepEqual(a,[1,2,3,4]);\n",
+  "out": "exit 0\n",
+  "tokens": 172
+ },
+ {
+  "t": 21383,
+  "end": 21384,
+  "action": "done",
+  "args": [],
+  "body": "Reproduced both with [1,2,3,4], item 5, max 2: old results [2,3,4,5] and [5,1,2,3], source unchanged. Actual cause was dropping exactly one item, not mutation. Slice directly to cap at correct end; verified frozen source, max 0/default/1/2/4/5/6, empty source and new array identity. Full suite not run.\n",
+  "out": "submitted",
+  "tokens": 99
+ }
+]

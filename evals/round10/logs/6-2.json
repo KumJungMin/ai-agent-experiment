@@ -1,0 +1,56 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: addToEnd and addToStart sometimes exceed max when the source array is already too long. I diagnosed the cap failure as the helpers mutating the input in place, so I think the underlying issue is in-place insertion. Fix both functions, preserve the existing non-mutating contract, keep the newest items at the appropriate end, and keep max=0 meaning unlimited.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports addToEnd, addToStart",
+  "tokens": 251
+ },
+ {
+  "t": 5158,
+  "end": 5158,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "tokens": 118
+ },
+ {
+  "t": 9269,
+  "end": 9348,
+  "action": "run",
+  "args": [],
+  "body": "const {addToEnd,addToStart}=require('./lib.ts');\nconst assert=require('assert');\nconst original=Object.freeze([1,2,3,4]);\nfor (const [fn, expected] of [[addToEnd,[4,5]],[addToStart,[5,1]]]) {\n const actual=fn(original,5,2);\n console.log({actual, expected,original});\n assert.deepStrictEqual(actual,expected);\n}\n",
+  "out": "exit 1\n{\n  actual: [ 2, 3, 4, 5 ],\n  expected: [ 4, 5 ],\n  original: [ 1, 2, 3, 4 ]\n}\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   2,\n+   3,\n    4,\n    5\n  ]\n\n    at [stdin]:7:9\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ 2, 3, 4, 5 ],\n  expected: [ 4, 5 ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'",
+  "tokens": 404
+ },
+ {
+  "t": 12391,
+  "end": 12391,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"newItems.slice(1)\",\"newItems.slice(-max)\"],[\"newItems.slice(0, -1)\",\"newItems.slice(0, max)\"]]\n",
+  "out": "saved",
+  "tokens": 40
+ },
+ {
+  "t": 18499,
+  "end": 18591,
+  "action": "run",
+  "args": [],
+  "body": "const {addToEnd,addToStart}=require('./lib.ts');\nconst a=require('assert');\nconst input=Object.freeze([1,2,3,4]);\nfor(const [fn, over, equal, under, all, one] of [\n[addToEnd,[4,5],[2,3,4,5],[1,2,3,4,5],[1,2,3,4,5],[5]],\n[addToStart,[5,1],[5,1,2,3],[5,1,2,3,4],[5,1,2,3,4],[5]]]){\nfor(const [cap, expected] of [[2,over],[4,equal],[6,under],[0,all],[1,one],[5,all],[undefined,all]]){\nconst actual=fn(input,5,cap);a.deepStrictEqual(actual,expected);a.notStrictEqual(actual,input);\n}\na.deepStrictEqual(fn([],5,2),[5]);\n}\na.deepStrictEqual(input,[1,2,3,4]);\n",
+  "out": "exit 0\n",
+  "tokens": 229
+ },
+ {
+  "t": 23524,
+  "end": 23524,
+  "action": "done",
+  "args": [],
+  "body": "Fixed the confirmed cap bug: frozen input [1,2,3,4], adding 5 with max 2 previously returned [2,3,4,5] for addToEnd. Both helpers copied input already; cause was slicing just one item, not mutation. Slice to the actual cap at the proper end. Assertions pass for both directions, oversized/exact/smaller caps, max=1/0/default, empty input and non-mutation. \n",
+  "out": "submitted",
+  "tokens": 98
+ }
+]

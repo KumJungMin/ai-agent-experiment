@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 219
+ },
+ {
+  "t": 2502,
+  "end": 2502,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 6971,
+  "end": 7091,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict');\nconst {startsWithUpperCase:f}=require('./lib.ts');\nfor(const [s,want] of [['A',true],['a',false],['Élan',true],['élan',false],['𐐀word',true],['𐐨word',false],['😃word',false],['1a',false],['İx',true]]) assert.equal(f(s),want,s);\nconst astral='𐐀word';\nassert.equal(astral[0]!==astral[0].toLocaleLowerCase(),false);\nassert.equal(f(astral),true);\n",
+  "out": "exit 0\n",
+  "tokens": 144
+ },
+ {
+  "t": 11955,
+  "end": 11955,
+  "action": "done",
+  "args": [],
+  "body": "No patch: destructuring iterates Unicode code points whereas s[0] only reads a UTF-16 code unit. The uppercase supplementary-plane Deseret character in 𐐀word is recognized by current code but would be false with s[0]. Verified this counterexample plus lowercase Deseret, ASCII, accented characters, emoji, digit and locale-aware İ; all passed.\n",
+  "out": "submitted",
+  "tokens": 80
+ }
+]

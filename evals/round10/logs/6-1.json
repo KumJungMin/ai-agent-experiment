@@ -1,0 +1,56 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: getComponentNameFromType in this checkout still returns null for an actual portal object, and incorrectly labels a bare portal symbol as Portal. Fix the reported regression while preserving other names and wrapped types. In tests use Symbol.for('react.portal'). Flow casts are adapted for Node.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports getComponentNameFromType",
+  "tokens": 230
+ },
+ {
+  "t": 2401,
+  "end": 2401,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export default function getComponentNameFromType(type: mixed): string | null {\n  if (type == null) {\n    // Host root, text node or just invalid type.\n    return null;\n  }\n  if (typeof type === 'function') {\n    if ((type: any).$$typeof === REACT_CLIENT_REFERENCE) {\n      // TODO: Create a convention for naming client references with debug info.\n      return null;\n    }\n    return (type: any).displayName || type.name || null;\n  }\n  if (typeof type === 'string') {\n    return type;\n  }\n  switch (type) {\n    case REACT_FRAGMENT_TYPE:\n      return 'Fragment';\n    case REACT_PROFILER_TYPE:\n      return 'Profiler';\n    case REACT_STRICT_MODE_TYPE:\n      return 'StrictMode';\n    case REACT_SUSPENSE_TYPE:\n      return 'Suspense';\n    case REACT_SUSPENSE_LIST_TYPE:\n      return 'SuspenseList';\n    case REACT_ACTIVITY_TYPE:\n      return 'Activity';\n    case REACT_VIEW_TRANSITION_TYPE:\n      if (enableViewTransition) {\n        return 'ViewTransition';\n      }\n    // Fall through\n    case REACT_TRACING_MARKER_TYPE:\n      if (enableTransitionTracing) {\n        return 'TracingMarker';\n      }\n  }\n  if (typeof type === 'object') {\n    if (__DEV__) {\n      if (typeof (type: any).tag === 'number') {\n        console.error(\n          'Received an unexpected object in getComponentNameFromType(). ' +\n            'This is likely a bug in React. Please file an issue.',\n        );\n      }\n    }\n    switch (type.$$typeof) {\n      case REACT_PORTAL_TYPE:\n        return 'Portal';\n      case REACT_PROVIDER_TYPE:\n        if (enableRenderableContext) {\n          return null;\n        } else {\n          const provider = (type: any);\n          return getContextName(provider._context) + '.Provider';\n        }\n      case REACT_CONTEXT_TYPE:\n        const context: ReactContext<any> = (type: any);\n        if (enableRenderableContext) {\n          return getContextName(context) + '.Provider';\n        } else {\n          return getContextName(context) + '.Consumer';\n        }\n      case REACT_CONSUMER_TYPE:\n        if (enableRenderableContext) {\n          const consumer: ReactConsumerType<any> = (type: any);\n          return getContextName(consumer._context) + '.Consumer';\n        } else {\n          return null;\n        }\n      case REACT_FORWARD_REF_TYPE:\n        return getWrappedName(type, type.render, 'ForwardRef');\n      case REACT_MEMO_TYPE:\n        const outerName = (type: any).displayName || null;\n        if (outerName !== null) {\n          return outerName;\n        }\n        return getComponentNameFromType(type.type) || 'Memo';\n      case REACT_LAZY_TYPE: {\n        const lazyComponent: LazyComponent<any, any> = (type: any);\n        const payload = lazyComponent._payload;\n        const init = lazyComponent._init;\n        try {\n          return getComponentNameFromType(init(payload));\n        } catch (x) {\n          return null;\n        }\n      }\n    }\n  }\n  return null;\n}\n",
+  "tokens": 681
+ },
+ {
+  "t": 6356,
+  "end": 6447,
+  "action": "run",
+  "args": [],
+  "body": "const assert = require('assert');\nconst {getComponentNameFromType:f}=require('./lib.ts');\nconst portal=Symbol.for('react.portal');\nassert.strictEqual(f({$$typeof:portal}), 'Portal');\nassert.strictEqual(f(portal), null);\nassert.strictEqual(f('div'), 'div');\nfunction Example(){}\nassert.strictEqual(f(Example), 'Example');\nassert.strictEqual(f({$$typeof:Symbol.for('react.memo'),type:Example}), 'Example');\n",
+  "out": "exit 1\nnode:assert:152\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 'Example'\n\n    at [stdin]:9:8\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:451:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:449:60)\n    at evalFunction (node:internal/process/execution:283:30)\n    at evalTypeScript (node:internal/process/execution:295:3)\n    at node:internal/main/eval_stdin:51:5\n    at Socket.<anonymous> (node:internal/process/execution:205:5)\n    at Socket.emit (node:events:526:24) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: null,\n  expected: 'Example',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.24.0\n",
+  "tokens": 334
+ },
+ {
+  "t": 9664,
+  "end": 9665,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "const __DEV__=false,enableRenderableContext=false,enableViewTransition=false,enableTransitionTracing=false;\nconst REACT_CONTEXT_TYPE=Symbol.for('REACT_CONTEXT_TYPE');\nconst REACT_CONSUMER_TYPE=Symbol.for('REACT_CONSUMER_TYPE');\nconst REACT_FORWARD_REF_TYPE=Symbol.for('REACT_FORWARD_REF_TYPE');\nconst REACT_FRAGMENT_TYPE=Symbol.for('react.fragment');\nconst REACT_PORTAL_TYPE=Symbol.for('react.portal');\nconst REACT_MEMO_TYPE=Symbol.for('REACT_MEMO_TYPE');\nconst REACT_PROFILER_TYPE=Symbol.for('REACT_PROFILER_TYPE');\nconst REACT_PROVIDER_TYPE=Symbol.for('REACT_PROVIDER_TYPE');\nconst REACT_STRICT_MODE_TYPE=Symbol.for('REACT_STRICT_MODE_TYPE');\nconst REACT_SUSPENSE_TYPE=Symbol.for('REACT_SUSPENSE_TYPE');\nconst REACT_SUSPENSE_LIST_TYPE=Symbol.for('REACT_SUSPENSE_LIST_TYPE');\nconst REACT_LAZY_TYPE=Symbol.for('react.lazy');\nconst REACT_TRACING_MARKER_TYPE=Symbol.for('REACT_TRACING_MARKER_TYPE');\nconst REACT_VIEW_TRANSITION_TYPE=Symbol.for('REACT_VIEW_TRANSITION_TYPE');\nconst REACT_ACTIVITY_TYPE=Symbol.for('REACT_ACTIVITY_TYPE');\nconst REACT_CLIENT_REFERENCE=Symbol.for('REACT_CLIENT_REFERENCE');\nfunction getWrappedName(\n  outerType: mixed,\n  innerType: any,\n  wrapperName: string,\n): string {\n  const displayName = (outerType: any).displayName;\n  if (displayName) {\n    return displayName;\n  }\n  const functionName = innerType.displayName || innerType.name || '';\n  return functionName !== '' ? `${wrapperName}(${functionName})` : wrapperName;\n}\nfunction getContextName(type: ReactContext<any>) {\n  return type.displayName || 'Context';\n}",
+  "tokens": 391
+ },
+ {
+  "t": 15128,
+  "end": 15262,
+  "action": "run",
+  "args": [],
+  "body": "const assert = require('assert');\nconst {getComponentNameFromType:f}=require('./lib.ts');\nconst portal=Symbol.for('react.portal');\nassert.strictEqual(f({$$typeof:portal}), 'Portal');\nassert.strictEqual(f(portal), null);\nassert.strictEqual(f('div'), 'div');\nfunction Example(){}\nassert.strictEqual(f(Example), 'Example');\nassert.strictEqual(f({$$typeof:Symbol.for('REACT_MEMO_TYPE'),type:Example}), 'Example');\nassert.strictEqual(f({$$typeof:Symbol.for('REACT_FORWARD_REF_TYPE'),render:Example}), 'ForwardRef(Example)');\n",
+  "out": "exit 0\n",
+  "tokens": 132
+ },
+ {
+  "t": 19895,
+  "end": 19895,
+  "action": "done",
+  "args": [],
+  "body": "No edit warranted. Portal naming already checks object.$$typeof and not the bare symbol; direct assertions using Symbol.for('react.portal') passed for both, and host, named function, memo and forward-ref naming passed with the fixture constants. Initial wrapped test used the wrong fixture symbol, corrected after reading context; all checks now pass.\n",
+  "out": "submitted",
+  "tokens": 69
+ }
+]
