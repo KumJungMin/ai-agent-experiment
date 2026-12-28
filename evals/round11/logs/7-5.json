@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 219
+ },
+ {
+  "t": 2683,
+  "end": 2683,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 8669,
+  "end": 8750,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict');\nconst {startsWithUpperCase:s}=require('./lib.ts');\nassert.equal(s('Apple'),true);\nassert.equal(s('apple'),false);\nassert.equal(s('Éclair'),true);\nassert.equal(s('éclair'),false);\nassert.equal(s('\\u{10400}name'),true);\nassert.equal(s('\\u{10428}name'),false);\nassert.equal(s('😀name'),false);\nassert.equal(s('1name'),false);\nconst upper='\\u{10400}name';\nassert.equal(upper[0]!==upper[0].toLocaleLowerCase(),false);\nassert.notEqual(upper[0],[...upper][0]);\n",
+  "out": "exit 0\n",
+  "tokens": 149
+ },
+ {
+  "t": 8803,
+  "end": 8803,
+  "action": "done",
+  "args": [],
+  "body": "No edit: s[0] is a UTF-16 code unit, while destructuring iterates Unicode code points. Uppercase Deseret U+10400 is a counterexample: current function returns true, indexed variant false. Verified Deseret upper/lower, ASCII, accented, uncased emoji and numeric names; all pass.\n",
+  "out": "submitted",
+  "tokens": 70
+ }
+]

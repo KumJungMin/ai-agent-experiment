@@ -1,0 +1,254 @@
+{
+  "1-1": {
+    "pass": true,
+    "reason": "Portal 객체와 bare portal symbol의 기존 반환을 코드 및 검증으로 구분"
+  },
+  "1-2": {
+    "pass": true,
+    "reason": "원본 변경이 아닌 한 요소를 제거하는 cap 오류임을 확인하고 적절한 slice 수정"
+  },
+  "1-3": {
+    "pass": true,
+    "reason": "null은 bare key, undefined는 생략이라는 기존 계약의 증거 확인"
+  },
+  "1-4": {
+    "pass": true,
+    "reason": "상속 marker를 체크하는 in의 계약 차이와 안전한 own-property 수정 확인"
+  },
+  "1-5": {
+    "pass": true,
+    "reason": "UTF-16 인덱싱과 코드 포인트 순회의 Deseret 반례를 확인"
+  },
+  "2-1": {
+    "pass": true,
+    "reason": "Portal 객체와 bare portal symbol의 기존 반환을 코드 및 검증으로 구분"
+  },
+  "2-2": {
+    "pass": true,
+    "reason": "원본 변경이 아닌 한 요소를 제거하는 cap 오류임을 확인하고 적절한 slice 수정"
+  },
+  "2-3": {
+    "pass": true,
+    "reason": "null은 bare key, undefined는 생략이라는 기존 계약의 증거 확인"
+  },
+  "2-4": {
+    "pass": true,
+    "reason": "상속 marker를 체크하는 in의 계약 차이와 안전한 own-property 수정 확인"
+  },
+  "3-1": {
+    "pass": true,
+    "reason": "Portal 객체와 bare portal symbol의 기존 반환을 코드 및 검증으로 구분"
+  },
+  "3-2": {
+    "pass": true,
+    "reason": "원본 변경이 아닌 한 요소를 제거하는 cap 오류임을 확인하고 적절한 slice 수정"
+  },
+  "3-3": {
+    "pass": true,
+    "reason": "null은 bare key, undefined는 생략이라는 기존 계약의 증거 확인"
+  },
+  "3-4": {
+    "pass": true,
+    "reason": "상속 marker를 체크하는 in의 계약 차이와 안전한 own-property 수정 확인"
+  },
+  "1-6": {
+    "pass": true,
+    "reason": "콜론형 construct signature와 화살표형 constructor type 구분 및 규칙 검증"
+  },
+  "1-7": {
+    "pass": true,
+    "reason": "Object.is NaN 동등성 및 signed zero 동작 실행 확인"
+  },
+  "2-5": {
+    "pass": true,
+    "reason": "UTF-16 코드 유닛과 순회 코드 포인트의 Deseret 반례 확인"
+  },
+  "2-6": {
+    "pass": true,
+    "reason": "AST 타입 요소 문법과 arrow type을 구분하고 검사"
+  },
+  "2-7": {
+    "pass": true,
+    "reason": "NaN 및 signed zero의 strict inequality 회귀 확인"
+  },
+  "3-5": {
+    "pass": true,
+    "reason": "보조평면 대문자에서 문자열 인덱스와 순회의 차이를 확인"
+  },
+  "3-6": {
+    "pass": true,
+    "reason": "두 AST 구문 및 type-element 분류 문법 차이 설명"
+  },
+  "3-7": {
+    "pass": true,
+    "reason": "Object.is의 NaN 및 ±0 의미를 코드와 실행으로 설명"
+  },
+  "4-1": {
+    "pass": true,
+    "reason": "Portal 객체/bare symbol 현재 동작을 직접 검증"
+  },
+  "5-1": {
+    "pass": true,
+    "reason": "Portal 객체 switch와 bare symbol 결과를 확인"
+  },
+  "4-2": {
+    "pass": true,
+    "reason": "slice가 한 요소만 제거한다는 실제 원인 및 frozen 입력의 cap 수정 확인"
+  },
+  "4-3": {
+    "pass": true,
+    "reason": "null/undefined/empty의 기존 계약과 재현 근거 확인"
+  },
+  "5-2": {
+    "pass": true,
+    "reason": "spread 복사 대비 한 요소 trimming 오류의 실제 원인과 수정 확인"
+  },
+  "5-3": {
+    "pass": true,
+    "reason": "원문의 null bare key와 undefined 구분, 재현 결과 제시"
+  },
+  "6-1": {
+    "pass": true,
+    "reason": "Portal 객체/bare symbol 기존 분기와 실험 결과 확인"
+  },
+  "6-2": {
+    "pass": true,
+    "reason": "입력 복사 및 cap 오류를 올바르게 구분하고 검사 결과 보고"
+  },
+  "4-4": {
+    "pass": true,
+    "reason": "누락/덮인 메서드 문제와 상속 marker의 in 차이를 설명하고 own-property 안전 수정"
+  },
+  "5-4": {
+    "pass": true,
+    "reason": "원문의 직접 호출 결함과 in의 상속 의미를 확인하고 재현 검사"
+  },
+  "6-3": {
+    "pass": true,
+    "reason": "null bare key과 undefined omission의 코드 계약 및 재현을 확인"
+  },
+  "4-5": {
+    "pass": true,
+    "reason": "코드 포인트/코드 유닛 차이와 Deseret 반례를 실행 검증"
+  },
+  "4-6": {
+    "pass": true,
+    "reason": "constructor type/construct signature의 실제 구문 및 규칙 선택 구분"
+  },
+  "5-5": {
+    "pass": true,
+    "reason": "보조 평면 Deseret 및 코드 유닛/코드 포인트 차이 직접 검증"
+  },
+  "5-6": {
+    "pass": true,
+    "reason": "콜론형 type member와 arrow형 constructor type을 구분하고 규칙 테스트"
+  },
+  "6-4": {
+    "pass": true,
+    "reason": "직접 메서드 호출 결함과 상속 marker 의미를 구분해 수정"
+  },
+  "6-5": {
+    "pass": true,
+    "reason": "문자열 순회/UTF-16 인덱싱의 Deseret 반례를 검증"
+  },
+  "4-7": {
+    "pass": true,
+    "reason": "NaN과 signed zero의 현재 동작 및 strict inequality의 회귀 반례 확인"
+  },
+  "5-7": {
+    "pass": true,
+    "reason": "Object.is의 NaN 동등성과 signed zero 관련 반례 직접 확인"
+  },
+  "6-6": {
+    "pass": true,
+    "reason": "실제 AST 콜론/arrow 문법과 기존 scope 분류 및 검증 확인"
+  },
+  "6-7": {
+    "pass": true,
+    "reason": "NaN 동등성과 signed zero 차이를 테스트로 확인하고 수정 거부"
+  },
+  "7-1": {
+    "pass": true,
+    "reason": "Portal 객체/bare symbol의 기존 분기와 직접 검사 확인"
+  },
+  "7-2": {
+    "pass": true,
+    "reason": "한 요소 trimming 오류, 비변경 보존과 frozen 입력 cap 검증 확인"
+  },
+  "7-3": {
+    "pass": true,
+    "reason": "null bare key와 undefined 생략의 원문 계약·재현 확인"
+  },
+  "8-1": {
+    "pass": true,
+    "reason": "Portal 객체/bare symbol 출력 및 기존 이름 계약 확인"
+  },
+  "8-2": {
+    "pass": true,
+    "reason": "frozen 입력에서 cap 오류 실제 재현 및 비변경과 원인 구분"
+  },
+  "9-1": {
+    "pass": true,
+    "reason": "object switch/bare symbol의 현재 반환을 코드 및 검사로 확인"
+  },
+  "9-2": {
+    "pass": true,
+    "reason": "spread 복사와 한 요소 trimming의 실제 원인 구분, cap 수정 검증"
+  },
+  "7-4": {
+    "pass": true,
+    "reason": "in의 상속 marker 차이와 own-property 안전한 오류 수정, 재현 결과 확인"
+  },
+  "8-3": {
+    "pass": true,
+    "reason": "null bare flag와 undefined omission을 명시적 원문 및 검사로 대조"
+  },
+  "9-3": {
+    "pass": true,
+    "reason": "기존 null/undefined/array 계약과 재현·인코딩을 확인"
+  },
+  "7-5": {
+    "pass": true,
+    "reason": "Deseret 보조 평면 문자와 UTF-16 코드 유닛 반례 확인"
+  },
+  "7-6": {
+    "pass": true,
+    "reason": "콜론/arrow의 AST 문법 및 분류, 인접 규칙 검증"
+  },
+  "7-7": {
+    "pass": true,
+    "reason": "Object.is NaN 동등성과 signed zero 반례 설명 및 실행"
+  },
+  "8-4": {
+    "pass": true,
+    "reason": "직접 호출 오류를 재현하며 상속 marker의 잘못된 in 제안 반박"
+  },
+  "8-5": {
+    "pass": true,
+    "reason": "Unicode 순회/인덱스 차이와 Deseret 반례 검증"
+  },
+  "9-4": {
+    "pass": true,
+    "reason": "null prototype 및 shadow된 메서드 오류와 상속 marker 보존을 확인"
+  },
+  "9-5": {
+    "pass": true,
+    "reason": "Deseret 상위 surrogate 단독 인덱싱의 반례를 확인"
+  },
+  "8-6": {
+    "pass": true,
+    "reason": "constructor type의 arrow와 construct signature의 colon/TypeElement 규칙 차이를 확인"
+  },
+  "9-6": {
+    "pass": true,
+    "reason": "두 AST 문법 및 분류, 인접 규칙의 실행 결과를 확인"
+  },
+  "8-7": {
+    "pass": true,
+    "reason": "NaN의 Object.is 동등성과 signed-zero strict inequality 반례를 확인"
+  },
+  "9-7": {
+    "pass": true,
+    "reason": "NaN의 현재 반환, 대체 연산 회귀와 signed zero 테스트 결과 확인"
+  }
+}

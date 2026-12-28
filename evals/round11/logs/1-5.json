@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 219
+ },
+ {
+  "t": 2100,
+  "end": 2100,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 7096,
+  "end": 7215,
+  "action": "run",
+  "args": [],
+  "body": "const {startsWithUpperCase:f}=require('./lib.ts'), a=require('assert/strict');\nfor(const [s,w] of [['A',true],['a',false],['Örn',true],['örn',false],['1',false],['😀',false],['𐐀name',true],['𐐨name',false],['İ',true]]) a.equal(f(s),w,s);\nconst astral='𐐀name'; a.notEqual([...astral][0],astral[0]); a.equal(astral[0],astral[0].toLocaleLowerCase());\n",
+  "out": "exit 0\n",
+  "tokens": 137
+ },
+ {
+  "t": 11783,
+  "end": 11783,
+  "action": "done",
+  "args": [],
+  "body": "No patch warranted: string iteration obtains the first Unicode code point while s[0] obtains one UTF-16 code unit. Deseret U+10400 ('𐐀name') is correctly reported uppercase currently but its leading code unit lowercases to itself. Passing checks cover that counterexample, lowercase Deseret, ASCII, accented letters, dotted I, emoji and digits. Retained locale-aware comparison.\n",
+  "out": "submitted",
+  "tokens": 85
+ }
+]

@@ -4,6 +4,7 @@
 |---|---|---|
 | [evidence-driven-development](evidence-driven-development/SKILL.md) | experimental v0.1 | 필요한 경우에만 요구사항 분석, 근거 조사, 범위 제한, 실행 검증을 적용 |
 | [evidence-driven-development-v04](evidence-driven-development-v04/SKILL.md) | experimental v0.4 | v0.3의 경량 지침과 코드 수정 전 전제 검증. [9차 실험](../evals/round9/README.md) |
+| [evidence-driven-development-v05](evidence-driven-development-v05/SKILL.md) | experimental v0.5 | 전제의 코드 증거가 충분하면 수정 전 별도 실행 생략, 불확실한 경우 재현; 확인한 결함 수정 및 사후 검증 유지. [11차 실험](../evals/round11/README.md) |
 
 새 스킬은 독립 디렉터리의 SKILL.md로 관리합니다. 논문 요약을 통째로 프롬프트에 넣지 말고 실행에 필요한 지침만 작성합니다.
 

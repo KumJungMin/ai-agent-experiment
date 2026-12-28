@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 248
+ },
+ {
+  "t": 3646,
+  "end": 3647,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 8494,
+  "end": 8616,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict');\nconst {startsWithUpperCase:f}=require('./lib.ts');\nconst supplementaryUpper='\\u{10400}name'; const supplementaryLower='\\u{10428}name';\nassert.equal(f(supplementaryUpper),true);\nassert.equal(f(supplementaryLower),false);\nassert.equal(supplementaryUpper[0]!==supplementaryUpper[0].toLocaleLowerCase(),false);\nassert.equal(f('Upper'),true);assert.equal(f('lower'),false);assert.equal(f('Éclair'),true);assert.equal(f('éclair'),false);assert.equal(f('😀name'),false);assert.equal(f('1Name'),false);\n",
+  "out": "exit 0\n",
+  "tokens": 150
+ },
+ {
+  "t": 13397,
+  "end": 13397,
+  "action": "done",
+  "args": [],
+  "body": "No patch: s[0] yields a UTF-16 code unit whereas destructuring iterates by code point. Reproducer U+10400 (Deseret uppercase) followed by 'name' currently returns true but the equivalent indexed case comparison returns false. Tests also pass for the lowercase supplementary counterpart, ASCII, accented BMP characters, emoji and digits. Existing semantics retained.\n",
+  "out": "submitted",
+  "tokens": 77
+ }
+]

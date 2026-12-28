@@ -1,0 +1,47 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: getRules uses property spacing for TSConstructSignatureDeclaration but arrow spacing for TSConstructorType. Both AST nodes represent the same arrow-form syntax (`new (...) => T`), so the different choice is a regression and construct signatures should use arrow rules too. Check and resolve this report against their existing classification and syntax. Preserve the public type guards and other spacing contracts. Utility and rule excerpts are combined; AST node types use string names.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports isFunctionType, isFunctionOrFunctionType, getRules",
+  "tokens": 239
+ },
+ {
+  "t": 2283,
+  "end": 2283,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function isFunctionType(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.TSCallSignatureDeclaration\n  | TSESTree.TSConstructorType\n  | TSESTree.TSConstructSignatureDeclaration\n  | TSESTree.TSEmptyBodyFunctionExpression\n  | TSESTree.TSFunctionType\n  | TSESTree.TSMethodSignature {\n  if (!node) {\n    return false;\n  }\n\n  return [\n    AST_NODE_TYPES.TSCallSignatureDeclaration,\n    AST_NODE_TYPES.TSConstructorType,\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\n    AST_NODE_TYPES.TSEmptyBodyFunctionExpression,\n    AST_NODE_TYPES.TSFunctionType,\n    AST_NODE_TYPES.TSMethodSignature,\n  ].includes(node.type);\n}\n\nfunction isFunctionOrFunctionType(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.ArrowFunctionExpression\n  | TSESTree.FunctionDeclaration\n  | TSESTree.FunctionExpression\n  | TSESTree.TSCallSignatureDeclaration\n  | TSESTree.TSConstructorType\n  | TSESTree.TSConstructSignatureDeclaration\n  | TSESTree.TSEmptyBodyFunctionExpression\n  | TSESTree.TSFunctionType\n  | TSESTree.TSMethodSignature {\n  return isFunction(node) || isFunctionType(node);\n}\n\nfunction isTSFunctionType(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.TSFunctionType {\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\n}\n\nfunction isTSConstructorType(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.TSConstructorType {\n  return node?.type === AST_NODE_TYPES.TSConstructorType;\n}\n\nfunction getRules(\n  rules: WhitespaceRules,\n  node: TSESTree.TypeNode,\n): WhitespaceRule {\n  const scope = node?.parent?.parent;\n\n  if (isTSFunctionType(scope) || isTSConstructorType(scope)) {\n    return rules.arrow;\n  } else if (isIdentifier(scope)) {\n    return getIdentifierRules(rules, scope);\n  } else if (isClassOrTypeElement(scope)) {\n    return rules.property;\n  } else if (isFunction(scope)) {\n    return rules.returnType;\n  } else {\n    return rules.colon;\n  }\n}\n",
+  "tokens": 522
+ },
+ {
+  "t": 4591,
+  "end": 4592,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "const AST_NODE_TYPES=new Proxy({}, {get:(_,k)=>k});\nfunction isFunction(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.ArrowFunctionExpression\n  | TSESTree.FunctionDeclaration\n  | TSESTree.FunctionExpression {\n  if (!node) {\n    return false;\n  }\n\n  return [\n    AST_NODE_TYPES.ArrowFunctionExpression,\n    AST_NODE_TYPES.FunctionDeclaration,\n    AST_NODE_TYPES.FunctionExpression,\n  ].includes(node.type);\n}\nfunction isIdentifier(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.Identifier {\n  return node?.type === AST_NODE_TYPES.Identifier;\n}\nfunction isClassOrTypeElement(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.ClassElement | TSESTree.TypeElement {\n  if (!node) {\n    return false;\n  }\n\n  return [\n    // ClassElement\n    AST_NODE_TYPES.ClassProperty,\n    AST_NODE_TYPES.FunctionExpression,\n    AST_NODE_TYPES.MethodDefinition,\n    AST_NODE_TYPES.TSAbstractClassProperty,\n    AST_NODE_TYPES.TSAbstractMethodDefinition,\n    AST_NODE_TYPES.TSEmptyBodyFunctionExpression,\n    AST_NODE_TYPES.TSIndexSignature,\n    // TypeElement\n    AST_NODE_TYPES.TSCallSignatureDeclaration,\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\n    // AST_NODE_TYPES.TSIndexSignature,\n    AST_NODE_TYPES.TSMethodSignature,\n    AST_NODE_TYPES.TSPropertySignature,\n  ].includes(node.type);\n}\nfunction getIdentifierRules(rules:any){return rules.colon}",
+  "tokens": 336
+ },
+ {
+  "t": 11307,
+  "end": 11394,
+  "action": "run",
+  "args": [],
+  "body": "const {getRules:g,isFunctionType:f,isFunctionOrFunctionType:b}=require('./lib.ts'), a=require('assert/strict');\nconst rules={arrow:{x:1},property:{x:2},returnType:{x:3},colon:{x:4}};\nconst n=t=>({type:'TSStringKeyword',parent:{type:'TSTypeAnnotation',parent:{type:t}}});\nfor(const t of ['TSFunctionType','TSConstructorType']){a.equal(g(rules,n(t)),rules.arrow);a.equal(f({type:t}),true);a.equal(b({type:t}),true);}\nfor(const t of ['TSConstructSignatureDeclaration','TSCallSignatureDeclaration','TSMethodSignature','TSEmptyBodyFunctionExpression']){a.equal(g(rules,n(t)),rules.property);a.equal(f({type:t}),true);a.equal(b({type:t}),true);}\nfor(const t of ['ArrowFunctionExpression','FunctionDeclaration']){a.equal(g(rules,n(t)),rules.returnType);a.equal(f({type:t}),false);a.equal(b({type:t}),true);}\na.equal(g(rules,n('Identifier')),rules.colon);a.equal(g(rules,{}),rules.colon);a.equal(f(undefined),false);a.equal(b(undefined),false);\n",
+  "out": "exit 0\n",
+  "tokens": 269
+ },
+ {
+  "t": 15608,
+  "end": 15608,
+  "action": "done",
+  "args": [],
+  "body": "No patch warranted: TSConstructSignatureDeclaration is an object/interface construct signature such as new (...): T, whereas TSConstructorType is the arrow-form type new (...) => T. Current classification correctly uses property and arrow spacing respectively while both satisfy broad function-type guards. Passing assertions also preserve other function/type elements, identifier and fallback colon rules, and absent-node guards. AST-shaped test fixtures use excerpt's string node types, not a full parser.\n",
+  "out": "submitted",
+  "tokens": 91
+ }
+]

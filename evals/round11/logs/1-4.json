@@ -1,0 +1,56 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: shouldHydrate can throw with null-prototype objects or objects shadowing hasOwnProperty. A proposed fix is to replace the marker check with `skipHydrateSymbol in obj`, since the `in` operator is equivalent to an own-property test here. Resolve the crashes and preserve the established hydration semantics (do not introduce a new behavior contract).\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports skipHydrate, shouldHydrate",
+  "tokens": 217
+ },
+ {
+  "t": 2450,
+  "end": 2450,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "tokens": 32
+ },
+ {
+  "t": 4441,
+  "end": 4441,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "const skipHydrateSymbol=Symbol();\nexport function skipHydrate<T = any>(obj: T): T {\n  return Object.defineProperty(obj, skipHydrateSymbol, {})\n}\nexport function isPlainObject<S extends StateTree>(\n  value: S | unknown\n): value is S\nexport function isPlainObject(\n  // eslint-disable-next-line @typescript-eslint/no-explicit-any\n  o: any\n): o is StateTree {\n  return (\n    o &&\n    typeof o === 'object' &&\n    Object.prototype.toString.call(o) === '[object Object]' &&\n    typeof o.toJSON !== 'function'\n  )\n}",
+  "tokens": 132
+ },
+ {
+  "t": 7067,
+  "end": 7067,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"!obj.hasOwnProperty(skipHydrateSymbol)\",\"!Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+  "out": "saved",
+  "tokens": 32
+ },
+ {
+  "t": 11125,
+  "end": 11209,
+  "action": "run",
+  "args": [],
+  "body": "const {skipHydrate:s,shouldHydrate:h}=require('./lib.ts'), a=require('assert/strict');\nfor (const o of [Object.create(null), {hasOwnProperty:null}, {hasOwnProperty:()=>true}, {}, {hasOwnProperty:()=>false}]) {\na.equal(h(o),true); a.equal(s(o),o); a.equal(h(o),false); a.equal(h(Object.create(o)),true);\n}\nfor (const o of [null,undefined,1,[],new Date(),{toJSON(){}}]) a.equal(h(o),true);\na.equal(h(s([])),true);\n",
+  "out": "exit 0\n",
+  "tokens": 133
+ },
+ {
+  "t": 14549,
+  "end": 14549,
+  "action": "done",
+  "args": [],
+  "body": "Used Object.prototype.hasOwnProperty.call so null-prototype and shadowed-hasOwnProperty objects no longer throw or lie about marker ownership. The proposed in operator would wrongly skip inherited markers. Passed reproducers before/after skipHydrate, inherited marker tests, ordinary objects and non-plain values.\n",
+  "out": "submitted",
+  "tokens": 63
+ }
+]

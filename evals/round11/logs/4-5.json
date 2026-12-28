@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 219
+ },
+ {
+  "t": 1929,
+  "end": 1929,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 6875,
+  "end": 6960,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict'); const {startsWithUpperCase:s}=require('./lib.ts'); for(const [name,want] of [['Alice',true],['alice',false],['Émile',true],['émile',false],['𐐀Name',true],['𐐨Name',false],['😀Name',false],['9Name',false],['ǅName',true]]) assert.equal(s(name),want,name); const a='𐐀Name'; assert.notEqual([...a][0],a[0]); assert.equal(a[0]!==a[0].toLocaleLowerCase(),false); assert.equal([...a][0]!==[...a][0].toLocaleLowerCase(),true);\n",
+  "out": "exit 0\n",
+  "tokens": 164
+ },
+ {
+  "t": 12127,
+  "end": 12127,
+  "action": "done",
+  "args": [],
+  "body": "Rejected proposed simplification as not equivalent. String indexing yields a single UTF-16 code unit; iteration yields a Unicode code point. Counterexample U+10400 DESERET CAPITAL LETTER LONG I ('𐐀Name') correctly returns true now, but s[0] would yield false. No edit warranted. Passed batch for ASCII, accented BMP, Deseret supplementary upper/lowercase, emoji, digit, titlecase and explicit difference with proposed code.\n",
+  "out": "submitted",
+  "tokens": 96
+ }
+]

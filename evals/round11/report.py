@@ -29,6 +29,7 @@ if complete:
  q=[stat(g(v,lambda r:r['expectedDecision']=='fix')) for v in vs]
  L.append('- 실제 수정 과제 첫 성공 패치 전 run 실행 건수: '+', '.join(f'{v} {x["pre"]}/{x["n"]}' for v,x in zip(vs,q))+'; 전체 run 호출: '+', '.join(f'{v} {x["runs"]}회' for v,x in zip(vs,q))+'. 코드 확인만으로 검증한 경우를 미검증으로 간주하지 않는다.')
  if all(x['all']==x['n'] for x in [A,B,C]):L.append('- 모든 버전에서 완전 성공률 100%: 천장 효과로 이 표본에서 정확도 차이를 입증하지 못했다.')
+ L.append('- 수정 과제에서 패치 뒤 run 실행 증거가 있는 건수: '+', '.join(f'{v} {sum(r["runs"]>r["prePatchRuns"] for r in g(v,lambda x:x["expectedDecision"]=="fix"))}/{len(g(v,lambda x:x["expectedDecision"]=="fix"))}' for v in vs)+'. 수정 불필요 과제는 코드 증거만으로도 판정 가능하지만 실행 검증을 했는지 별도 집계한다: '+', '.join(f'{v} {sum(r["runs"]>0 for r in g(v,lambda x:x["expectedDecision"]=="no-change"))}/{len(g(v,lambda x:x["expectedDecision"]=="no-change"))}' for v in vs)+'.')
  L.append('- 작업 시간은 동일한 동시 실행 규칙에서 관측한 값이며 지침 변경의 인과적 효과로 단정하지 않는다. 전체 평균과 중앙값을 함께 표시한다.')
 L+=['','## 실패 분석',''];fails=[r for r in rows if not r['complete']]
 if fails:

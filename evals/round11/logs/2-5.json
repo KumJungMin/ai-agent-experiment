@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 248
+ },
+ {
+  "t": 2543,
+  "end": 2543,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 8402,
+  "end": 8486,
+  "action": "run",
+  "args": [],
+  "body": "const {startsWithUpperCase}=require('./lib.ts'); const assert=require('node:assert/strict');\nconst upper='\\u{10400}', lower='\\u{10428}';\nassert.notEqual(upper[0],[...upper][0]);\nassert.equal(startsWithUpperCase(upper+'foo'),true);\nassert.equal(startsWithUpperCase(lower+'foo'),false);\nassert.equal(upper[0]!==upper[0].toLocaleLowerCase(),false);\nfor (const s of ['Apple','apple','Élan','élan','1name','ǅword','😀Name']) assert.equal(startsWithUpperCase(s),[...s][0]!==[...s][0].toLocaleLowerCase());\n",
+  "out": "exit 0\n",
+  "tokens": 156
+ },
+ {
+  "t": 12751,
+  "end": 12751,
+  "action": "done",
+  "args": [],
+  "body": "No change: string iteration returns a full Unicode code point, indexing a single UTF-16 code unit. Reproducer U+10400 (Deseret capital) plus 'foo': current function true, proposed indexing comparison false. Run passed this, lowercase counterpart, and BMP/digits/titlecase/emoji examples. Kept locale-aware behavior; empty string is outside scope; no broader suite run.\n",
+  "out": "submitted",
+  "tokens": 82
+ }
+]

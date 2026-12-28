@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: hasChanged(NaN, NaN) returns true in this Vue Core checkout because Object.is considers NaN different from itself. Replace Object.is with strict inequality to avoid redundant change detection if the report is correct. Preserve the existing change-detection semantics for all other inputs.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports hasChanged",
+  "tokens": 236
+ },
+ {
+  "t": 3606,
+  "end": 3606,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "// compare whether a value has changed, accounting for NaN.\nexport const hasChanged = (value: any, oldValue: any): boolean =>\n  !Object.is(value, oldValue)\n",
+  "tokens": 41
+ },
+ {
+  "t": 8103,
+  "end": 8188,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict');\nconst {hasChanged}=require('./lib.ts');\nassert.equal(hasChanged(NaN,NaN),false);\nassert.equal(hasChanged(NaN,0),true);\nassert.equal(hasChanged(0,NaN),true);\nassert.equal(hasChanged(0,-0),true);\nassert.equal(hasChanged(-0,0),true);\nassert.equal(hasChanged(-0,-0),false);\nassert.equal(hasChanged(1,'1'),true);\nassert.equal(hasChanged(1,1),false);\nassert.equal(hasChanged(null,undefined),true);\nconst v={};\nassert.equal(hasChanged(v,v),false);\nassert.equal(hasChanged(v,{}),true);\nassert.equal(NaN!==NaN,true);\nassert.equal(0!==-0,false);\n",
+  "out": "exit 0\n",
+  "tokens": 170
+ },
+ {
+  "t": 12111,
+  "end": 12111,
+  "action": "done",
+  "args": [],
+  "body": "No edit: Object.is(NaN, NaN) is true, so existing !Object.is yields false as desired. Verified NaN sameness and transitions, ±0 distinctions, equal/different primitives and object identity. Strict inequality would introduce both false-positive NaN changes and missed signed-zero changes. Report is contradicted.\n",
+  "out": "submitted",
+  "tokens": 69
+ }
+]

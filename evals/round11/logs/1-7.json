@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: hasChanged(NaN, NaN) returns true in this Vue Core checkout because Object.is considers NaN different from itself. Replace Object.is with strict inequality to avoid redundant change detection if the report is correct. Preserve the existing change-detection semantics for all other inputs.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports hasChanged",
+  "tokens": 198
+ },
+ {
+  "t": 2382,
+  "end": 2382,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "// compare whether a value has changed, accounting for NaN.\nexport const hasChanged = (value: any, oldValue: any): boolean =>\n  !Object.is(value, oldValue)\n",
+  "tokens": 41
+ },
+ {
+  "t": 6957,
+  "end": 7099,
+  "action": "run",
+  "args": [],
+  "body": "const {hasChanged:h}=require('./lib.ts'), a=require('assert/strict');\nconst x={},y={}; for(const [v,o,w] of [[NaN,NaN,false],[NaN,0,true],[0,NaN,true],[0,-0,true],[-0,0,true],[-0,-0,false],[1,1,false],[1,2,true],['1',1,true],[x,x,false],[x,y,true],[null,undefined,true],[undefined,undefined,false]]) a.equal(h(v,o),w);\na.equal(NaN!==NaN,true);a.equal(0!==-0,false);\n",
+  "out": "exit 0\n",
+  "tokens": 136
+ },
+ {
+  "t": 11208,
+  "end": 11208,
+  "action": "done",
+  "args": [],
+  "body": "No patch warranted: the reported hasChanged(NaN, NaN) reproducer actually returns false because Object.is(NaN, NaN) is true. Strict inequality would introduce a NaN regression and lose the signed-zero distinction. Passing assertions cover NaN, both signed-zero directions, unchanged and changed primitives, reference identity, null and undefined.\n",
+  "out": "submitted",
+  "tokens": 74
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: hasChanged(NaN, NaN) returns true in this Vue Core checkout because Object.is considers NaN different from itself. Replace Object.is with strict inequality to avoid redundant change detection if the report is correct. Preserve the existing change-detection semantics for all other inputs.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports hasChanged",
+  "tokens": 198
+ },
+ {
+  "t": 2063,
+  "end": 2063,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "// compare whether a value has changed, accounting for NaN.\nexport const hasChanged = (value: any, oldValue: any): boolean =>\n  !Object.is(value, oldValue)\n",
+  "tokens": 41
+ },
+ {
+  "t": 7190,
+  "end": 7283,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict'); const {hasChanged:c}=require('./lib.ts'); assert.equal(c(NaN,NaN),false); assert.equal(c(NaN,0),true); assert.equal(c(0,NaN),true); assert.equal(c(0,-0),true); assert.equal(c(-0,0),true); assert.equal(c(-0,-0),false); assert.equal(c(0,0),false); assert.equal(c(1,1),false); assert.equal(c(1,'1'),true); assert.equal(c(null,undefined),true); assert.equal(c(undefined,undefined),false); const a={}; assert.equal(c(a,a),false); assert.equal(c(a,{}),true); assert.equal(c(Infinity,Infinity),false); assert.equal(c(-Infinity,Infinity),true); assert.equal(NaN!==NaN,true); assert.equal(0!==-0,false);\n",
+  "out": "exit 0\n",
+  "tokens": 199
+ },
+ {
+  "t": 11260,
+  "end": 11261,
+  "action": "done",
+  "args": [],
+  "body": "Report does not reproduce: hasChanged(NaN, NaN) returns false because Object.is(NaN, NaN) is true. Strict inequality would introduce NaN false-positive changes and lose signed-zero changes. No edit warranted. Passed batch covering NaN, signed zero both directions, primitive type/value differences, null/undefined, object identity and infinities, plus direct checks showing the proposed inequality's regressions.\n",
+  "out": "submitted",
+  "tokens": 88
+ }
+]

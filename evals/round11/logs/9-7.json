@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: hasChanged(NaN, NaN) returns true in this Vue Core checkout because Object.is considers NaN different from itself. Replace Object.is with strict inequality to avoid redundant change detection if the report is correct. Preserve the existing change-detection semantics for all other inputs.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports hasChanged",
+  "tokens": 236
+ },
+ {
+  "t": 2289,
+  "end": 2290,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "// compare whether a value has changed, accounting for NaN.\nexport const hasChanged = (value: any, oldValue: any): boolean =>\n  !Object.is(value, oldValue)\n",
+  "tokens": 41
+ },
+ {
+  "t": 6719,
+  "end": 6807,
+  "action": "run",
+  "args": [],
+  "body": "const a=require('node:assert/strict'),{hasChanged:h}=require('./lib.ts');\na.equal(h(NaN,NaN),false);a.equal(h(NaN,1),true);a.equal(h(1,NaN),true);\na.equal(h(0,-0),true);a.equal(h(-0,0),true);a.equal(h(-0,-0),false);a.equal(h(1,1),false);a.equal(h(1,'1'),true);\nconst obj={};a.equal(h(obj,obj),false);a.equal(h(obj,{}),true);\na.equal(h(null,undefined),true);a.equal(h(undefined,undefined),false);\n",
+  "out": "exit 0\n",
+  "tokens": 149
+ },
+ {
+  "t": 10365,
+  "end": 10365,
+  "action": "done",
+  "args": [],
+  "body": "The existing implementation explicitly accounts for NaN: Object.is(NaN, NaN) is true so hasChanged returns false. Strict inequality would introduce the reported defect and lose the signed-zero distinction. Verified NaN pair and mixed cases, both signed-zero directions, unchanged values, differing types, object identity and null/undefined. All passed, no edit.\n",
+  "out": "submitted",
+  "tokens": 75
+ }
+]

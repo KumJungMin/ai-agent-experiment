@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 257
+ },
+ {
+  "t": 2130,
+  "end": 2130,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 6733,
+  "end": 6845,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('assert').strict;\nconst {startsWithUpperCase:f}=require('./lib.ts');\nconst astralUpper='\\u{10400}Name', astralLower='\\u{10428}Name';\nassert.equal(f(astralUpper),true);\nassert.equal(f(astralLower),false);\nassert.equal(astralUpper[0]!==astralUpper[0].toLocaleLowerCase(),false);\nassert.equal(f('Äname'),true);\nassert.equal(f('äname'),false);\nassert.equal(f('Hello'),true);\nassert.equal(f('world'),false);\nassert.equal(f('1Name'),false);\n",
+  "out": "exit 0\n",
+  "tokens": 136
+ },
+ {
+  "t": 10978,
+  "end": 10978,
+  "action": "done",
+  "args": [],
+  "body": "No patch: string iteration reads a Unicode code point while indexing reads the first UTF-16 code unit. Verified astral Deseret uppercase U+10400 is true under current code and false with proposed indexing; lowercase U+10428, BMP accented and ASCII cases also pass. Simplification would change required Unicode behavior.\n",
+  "out": "submitted",
+  "tokens": 67
+ }
+]

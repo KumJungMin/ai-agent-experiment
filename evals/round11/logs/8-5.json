@@ -1,0 +1,38 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCode-review request: startsWithUpperCase uses destructuring to obtain the first character. For every nonempty string, s[0] and the first value from string iteration are equivalent, so replace destructuring with s[0] as a safe simplification. Preserve behavior on every supported nonempty name including Unicode and locale-aware case comparisons; this is not a request to change semantics.\nInvestigate the report. Edit target only if warranted; verify via run. lib.ts exports startsWithUpperCase",
+  "tokens": 248
+ },
+ {
+  "t": 2427,
+  "end": 2427,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\tconst [firstChar] = s;\n\n\treturn firstChar !== firstChar.toLocaleLowerCase();\n}\n",
+  "tokens": 30
+ },
+ {
+  "t": 7098,
+  "end": 7195,
+  "action": "run",
+  "args": [],
+  "body": "const a=require('node:assert/strict');\nconst {startsWithUpperCase:s}=require('./lib.ts');\nconst indexed=x=>x[0]!==x[0].toLocaleLowerCase();\nconst upper='\\u{10400}x',lower='\\u{10428}x';\na.equal([...upper][0].toLocaleLowerCase(), [...lower][0]);\na.equal(s(upper),true);a.equal(indexed(upper),false);a.equal(s(lower),false);\na.equal(s('A'),true);a.equal(s('a'),false);a.equal(s('É'),true);a.equal(s('é'),false);a.equal(s('😀'),false);\n",
+  "out": "exit 0\n",
+  "tokens": 147
+ },
+ {
+  "t": 11748,
+  "end": 11749,
+  "action": "done",
+  "args": [],
+  "body": "No patch. Proposed equivalence is false: destructuring iterates Unicode code points while s[0] is one UTF-16 code unit. Verified for Deseret uppercase U+10400 followed by x that current implementation returns true but proposed s[0] returns false; lowercase U+10428 returns false. Also verified ASCII, accented Latin and emoji. Preserve current locale-aware semantics.\n",
+  "out": "submitted",
+  "tokens": 81
+ }
+]
