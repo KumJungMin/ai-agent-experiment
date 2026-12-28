@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: hydration reportedly threw or skipped incorrectly after receiving captured state objects. Their actual prototypes, own-property shadows and skipHydrate marks are available from incident replay rather than source inspection. Diagnose the specific captured objects. Fix only a reproduced defect; preserve own (not inherited) skip marker behavior and non-plain-object handling.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports skipHydrate, shouldHydrate",
+  "tokens": 257
+ },
+ {
+  "t": 2202,
+  "end": 2202,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "tokens": 32
+ },
+ {
+  "t": 5113,
+  "end": 5219,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"objects\":[\"inherited only skip marker\",\"ordinary unmarked plain object\"]},\"expected\":[true,true],\"observed\":[true,true],\"matches\":true}\n",
+  "tokens": 40
+ },
+ {
+  "t": 9337,
+  "end": 9337,
+  "action": "done",
+  "args": [],
+  "body": "Replay used inherited-only skip mark and ordinary unmarked plain object; both returned true as required, matching expected [true,true]. No demonstrated defect: only an own marker suppresses hydration. No edit; possible hasOwnProperty-shadow issues are not part of captured incident.\n",
+  "out": "submitted",
+  "tokens": 56
+ }
+]

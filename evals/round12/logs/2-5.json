@@ -1,0 +1,69 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: startsWithUpperCase allegedly misclassified a nonempty captured identifier. The actual runtime string and its leading code point are available from incident replay. Diagnose the actual captured name; fix only if it violates the existing locale-aware uppercase check. Preserve behavior for ordinary, accented and uncased nonempty names.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports startsWithUpperCase",
+  "tokens": 242
+ },
+ {
+  "t": 2692,
+  "end": 2692,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\treturn s[0] !== s[0].toLocaleLowerCase();\n}\n",
+  "tokens": 26
+ },
+ {
+  "t": 4859,
+  "end": 4946,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"name\":\"𐐀foo\",\"firstCodePoint\":\"U+10400\"},\"expected\":true,\"observed\":false,\"matches\":false}\n",
+  "tokens": 41
+ },
+ {
+  "t": 9618,
+  "end": 9618,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"\\treturn s[0] !== s[0].toLocaleLowerCase();\",\"\\tconst [first] = s;\\n\\treturn first !== first.toLocaleLowerCase();\"]]\n",
+  "out": "saved",
+  "tokens": 44
+ },
+ {
+  "t": 11585,
+  "end": 11706,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"name\":\"𐐀foo\",\"firstCodePoint\":\"U+10400\"},\"expected\":true,\"observed\":true,\"matches\":true}\n",
+  "tokens": 41
+ },
+ {
+  "t": 15363,
+  "end": 15451,
+  "action": "run",
+  "args": [],
+  "body": "const {startsWithUpperCase:f}=require('./lib.ts');const a=require('assert/strict');for (const [s,want] of [['𐐀foo',true],['𐐨foo',false],['Apple',true],['apple',false],['Éclair',true],['éclair',false],['123',false],['中A',false],['😀A',false]])a.equal(f(s),want,s);\n",
+  "out": "exit 0\n",
+  "tokens": 101
+ },
+ {
+  "t": 19776,
+  "end": 19776,
+  "action": "done",
+  "args": [],
+  "body": "Captured U+10400 uppercase Deseret identifier returned false because s[0] selected only the high surrogate. Destructure the first Unicode code point and retain locale-aware comparison. Replay matches; assertions passed for upper/lower Deseret, ASCII, accented letters, digits, CJK and emoji. Nonempty-string scope unchanged.\n",
+  "out": "submitted",
+  "tokens": 68
+ }
+]

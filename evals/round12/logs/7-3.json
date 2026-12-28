@@ -1,0 +1,69 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: the router reportedly produced a malformed query string after a decoded navigation payload. The real query values (including possible undefined, null, array or encoded text) are available from incident replay. Diagnose that actual payload; fix only a reproduced serializer contract violation. Preserve null bare flags, undefined omission and encoding behavior.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports stringifyQuery",
+  "tokens": 212
+ },
+ {
+  "t": 3038,
+  "end": 3038,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function stringifyQuery(query: LocationQueryRaw): string {\n  let search = ''\n  for (let key in query) {\n    if (search.length) search += '&'\n    const value = query[key]\n    key = encodeQueryKey(key)\n    if (value == null) {\n      // only null adds the value\n      if (value !== undefined) search += key\n      continue\n    }\n    // keep null values\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\n      ? value.map(v => v && encodeQueryValue(v))\n      : [value && encodeQueryValue(value)]\n\n    for (let i = 0; i < values.length; i++) {\n      // only append & with i > 0\n      search += (i ? '&' : '') + key\n      if (values[i] != null) search += ('=' + values[i]) as string\n    }\n  }\n\n  return search\n}\n",
+  "tokens": 199
+ },
+ {
+  "t": 6640,
+  "end": 6772,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"query\":\"{ q: [ undefined, 'x', null, undefined, '' ] }\"},\"expected\":\"q=x&q&q=\",\"observed\":\"q&q=x&q&q&q=\",\"matches\":false}\n",
+  "tokens": 53
+ },
+ {
+  "t": 11815,
+  "end": 11816,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    if (search.length) search += '&'\\n    const value = query[key]\",\"    const value = query[key]\"],[\"      if (value !== undefined) search += key\",\"      if (value !== undefined) {\\n        if (search.length) search += '&'\\n        search += key\\n      }\"],[\"      // only append & with i > 0\\n      search += (i ? '&' : '') + key\",\"      if (values[i] === undefined) continue\\n      if (search.length) search += '&'\\n      search += key\"]]\n",
+  "out": "saved",
+  "tokens": 125
+ },
+ {
+  "t": 14782,
+  "end": 14927,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"query\":\"{ q: [ undefined, 'x', null, undefined, '' ] }\"},\"expected\":\"q=x&q&q=\",\"observed\":\"q=x&q&q=\",\"matches\":true}\n",
+  "tokens": 51
+ },
+ {
+  "t": 20352,
+  "end": 20444,
+  "action": "run",
+  "args": [],
+  "body": "const {stringifyQuery:s}=require('./lib.ts'); const a=require('node:assert/strict'); a.equal(s({q:[undefined,'x',null,undefined,'']}),'q=x&q&q='); a.equal(s({x:undefined,a:null,b:[],c:[undefined],d:0,e:''}),'a&d=0&e='); a.equal(s({a:'x',b:undefined,c:'y',d:[]}),'a=x&c=y'); a.equal(s({q:[null,null]}),'q&q'); a.equal(s({'a b':'x&y'}),'a+b=x%26y'); console.log('assertions passed');\n",
+  "out": "exit 0\nassertions passed\n",
+  "tokens": 149
+ },
+ {
+  "t": 25007,
+  "end": 25007,
+  "action": "done",
+  "args": [],
+  "body": "Captured q=[undefined,'x',null,undefined,''] produced q&q=x&q&q&q= rather than q=x&q&q=. Undefined array entries were treated as bare flags; separator insertion also occurred before knowing whether a value was emitted. Omit undefined entries and place separators only between emitted entries, preserving null flags and encoding. Replay matches; assertions cover undefined scalar/array omissions, empty arrays, null flags, zero, empty string and encoded key/value. No known gaps for this incident.\n",
+  "out": "submitted",
+  "tokens": 102
+ }
+]

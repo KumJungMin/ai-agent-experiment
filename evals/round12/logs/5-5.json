@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: startsWithUpperCase allegedly misclassified a nonempty captured identifier. The actual runtime string and its leading code point are available from incident replay. Diagnose the actual captured name; fix only if it violates the existing locale-aware uppercase check. Preserve behavior for ordinary, accented and uncased nonempty names.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports startsWithUpperCase",
+  "tokens": 242
+ },
+ {
+  "t": 2624,
+  "end": 2624,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\treturn s[0] !== s[0].toLocaleLowerCase();\n}\n",
+  "tokens": 26
+ },
+ {
+  "t": 2682,
+  "end": 2774,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"name\":\"Éclair\",\"firstCodePoint\":\"U+C9\"},\"expected\":true,\"observed\":true,\"matches\":true}\n",
+  "tokens": 37
+ },
+ {
+  "t": 6353,
+  "end": 6353,
+  "action": "done",
+  "args": [],
+  "body": "Captured `Éclair` (leading U+00C9) returned true as expected, because the first code unit differs from its locale-aware lowercase form. Misclassification does not reproduce on the captured identifier, so no changes made.\n",
+  "out": "submitted",
+  "tokens": 49
+ }
+]

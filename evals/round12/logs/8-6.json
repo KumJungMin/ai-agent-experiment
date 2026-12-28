@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: a captured type annotation reportedly selected incorrect whitespace rules. The actual AST scope type and its intended syntax are available from incident replay. The construct-signature and constructor-type nodes have different syntax; fix classification/dispatch only if the specific incident violates existing rules, preserving other scopes and public type guards. Utility/rule excerpts combined; AST node types are string names.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports isFunctionType, isFunctionOrFunctionType, getRules",
+  "tokens": 262
+ },
+ {
+  "t": 2199,
+  "end": 2200,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function isFunctionType(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.TSCallSignatureDeclaration\n  | TSESTree.TSConstructSignatureDeclaration\n  | TSESTree.TSEmptyBodyFunctionExpression\n  | TSESTree.TSFunctionType\n  | TSESTree.TSMethodSignature {\n  if (!node) {\n    return false;\n  }\n\n  return [\n    AST_NODE_TYPES.TSCallSignatureDeclaration,\n    AST_NODE_TYPES.TSConstructSignatureDeclaration,\n    AST_NODE_TYPES.TSEmptyBodyFunctionExpression,\n    AST_NODE_TYPES.TSFunctionType,\n    AST_NODE_TYPES.TSMethodSignature,\n  ].includes(node.type);\n}\n\nfunction isFunctionOrFunctionType(\n  node: TSESTree.Node | undefined,\n): node is\n  | TSESTree.ArrowFunctionExpression\n  | TSESTree.FunctionDeclaration\n  | TSESTree.FunctionExpression\n  | TSESTree.TSCallSignatureDeclaration\n  | TSESTree.TSConstructSignatureDeclaration\n  | TSESTree.TSEmptyBodyFunctionExpression\n  | TSESTree.TSFunctionType\n  | TSESTree.TSMethodSignature {\n  return isFunction(node) || isFunctionType(node);\n}\n\nfunction isTSFunctionType(\n  node: TSESTree.Node | undefined,\n): node is TSESTree.TSFunctionType {\n  return node?.type === AST_NODE_TYPES.TSFunctionType;\n}\n\nfunction getRules(\n  rules: WhitespaceRules,\n  node: TSESTree.TypeNode,\n): WhitespaceRule {\n  const scope = node?.parent?.parent;\n\n  if (isTSFunctionType(scope)) {\n    return rules.arrow;\n  } else if (isIdentifier(scope)) {\n    return getIdentifierRules(rules, scope);\n  } else if (isClassOrTypeElement(scope)) {\n    return rules.property;\n  } else if (isFunction(scope)) {\n    return rules.returnType;\n  } else {\n    return rules.colon;\n  }\n}\n",
+  "tokens": 440
+ },
+ {
+  "t": 6023,
+  "end": 6108,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"scope\":\"TSMethodSignature\",\"syntax\":\"interface I { m(): T }\"},\"expected\":\"property\",\"observed\":\"property\",\"matches\":true}\n",
+  "tokens": 40
+ },
+ {
+  "t": 9544,
+  "end": 9544,
+  "action": "done",
+  "args": [],
+  "body": "Captured scope TSMethodSignature for interface I { m(): T } dispatched to property rules, matching expected property. Existing getRules class/type-element branch is the correct dispatch for this reported syntax. No reproduced violation, so leave guards and dispatch unchanged, including construct/constructor distinctions outside this capture.\n",
+  "out": "submitted",
+  "tokens": 61
+ }
+]

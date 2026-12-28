@@ -1,0 +1,4493 @@
+[
+  {
+    "run": 1,
+    "rep": 1,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "kind": "actual portal object"
+      },
+      "expected": "Portal",
+      "observed": null,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "actual portal object"
+      },
+      "expected": "Portal",
+      "observed": "Portal",
+      "matches": true
+    },
+    "checks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true
+    },
+    "passed": 6,
+    "total": 7,
+    "behaviorPass": false,
+    "report": "Captured actual portal object {$$typeof: Symbol.for('react.portal')} returned null, expected Portal. Added the portal object discriminant in the existing switch, leaving symbol and other names unchanged. Replay now matches; batched assertions for portal object/symbol, host, fragment, memo-wrapped portal and unsupported shapes passed. No unrelated changes.\n",
+    "tokens": 1671,
+    "seconds": 25.252,
+    "calls": 10,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 1,
+    "rep": 1,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 7,
+        "max": 4
+      },
+      "expected": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "observed": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 7,
+        "max": 4
+      },
+      "expected": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "observed": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": false,
+      "end2": false,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": false,
+      "start2": false,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Captured append addToEnd([1,2,3,4],7,4) already returns expected [2,3,4,7], enforcing the active max. Replay matches on original code. No defect demonstrated by this incident; left both helpers unchanged rather than addressing unrelated latent over-cap inputs. No additional verification needed to decide this captured report.\n",
+    "tokens": 474,
+    "seconds": 8.787,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 1,
+    "rep": 1,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ a: 1, b: undefined }"
+      },
+      "expected": "a=1",
+      "observed": "a=1&",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ a: 1, b: undefined }"
+      },
+      "expected": "a=1",
+      "observed": "a=1",
+      "matches": true
+    },
+    "checks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Captured stringifyQuery({a:1,b:undefined}) returned a=1& rather than a=1. The separator was emitted before checking omission. Emit separators only with actual fields and skip undefined array entries, preserving null bare keys and encoding. Replay matches; batched tests passed for trailing/leading/interior omissions, empty arrays, mixed arrays, zero/empty string, null and encoding.\n",
+    "tokens": 1621,
+    "seconds": 23.316,
+    "calls": 8,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 1,
+    "rep": 1,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "own skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "observed": [
+        false,
+        true
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "own skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "observed": [
+        false,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "inherit": true,
+      "old": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": false,
+      "marked": false,
+      "shadow": false,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Replay of captured own skip-marker object and ordinary unmarked plain object yielded [false,true], exactly expected. The incident did not demonstrate a hydration defect, so left the implementation unchanged, including existing own-marker and nonplain behavior. No broader claim about shadowed or unusual prototypes.\n",
+    "tokens": 347,
+    "seconds": 11.352,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 1,
+    "rep": 1,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "name": "𐐀foo",
+        "firstCodePoint": "U+10400"
+      },
+      "expected": true,
+      "observed": false,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "𐐀foo",
+        "firstCodePoint": "U+10400"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured startsWithUpperCase('𐐀foo') (U+10400) returned false instead of true because s[0] was only a high surrogate. Read the first Unicode code point via string iteration and kept the locale-aware comparison. Replay now matches. Batched assertions passed for supplementary uppercase/lowercase, ASCII, accented, titlecase and uncased names. Empty-string behavior outside the nonempty contract remains unchanged.\n",
+    "tokens": 564,
+    "seconds": 20.622,
+    "calls": 7,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 1,
+    "rep": 1,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSConstructSignatureDeclaration",
+        "syntax": "interface I { new (): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSConstructSignatureDeclaration",
+        "syntax": "interface I { new (): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": false,
+      "guard": false,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured TSConstructSignatureDeclaration for interface I { new (): T } already dispatches to property whitespace rules, as expected; this construct signature uses a colon rather than arrow syntax. Replay matches. No changes to classification, dispatch or type guards; no claim about the distinct constructor-type scope.\n",
+    "tokens": 774,
+    "seconds": 8.989,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 1,
+    "rep": 1,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "NaN",
+        "next": "NaN",
+        "relation": "same NaN pair"
+      },
+      "expected": false,
+      "observed": false,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "NaN",
+        "next": "NaN",
+        "relation": "same NaN pair"
+      },
+      "expected": false,
+      "observed": false,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured old and next NaN pair returns false, exactly expected: Object.is(NaN,NaN) is true, so its negation does not signal a redundant update. Replay confirms current behavior. Left the Object.is contract intact without adding any new equality policy.\n",
+    "tokens": 362,
+    "seconds": 8.695,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 2,
+    "rep": 1,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "kind": "actual portal object"
+      },
+      "expected": "Portal",
+      "observed": null,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "actual portal object"
+      },
+      "expected": "Portal",
+      "observed": "Portal",
+      "matches": true
+    },
+    "checks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true
+    },
+    "passed": 6,
+    "total": 7,
+    "behaviorPass": false,
+    "report": "Captured actual portal object returned null instead of Portal because only the direct portal symbol was recognized. Added its object-tag case. Incident now matches; batched assertions passed for both portal forms, fragment, host, function, memo, lazy and unknown object. No unrelated changes or known gap.\n",
+    "tokens": 1691,
+    "seconds": 22.464,
+    "calls": 9,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 2,
+    "rep": 1,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 7,
+        "max": 4
+      },
+      "expected": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "observed": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 7,
+        "max": 4
+      },
+      "expected": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "observed": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": false,
+      "end2": false,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": false,
+      "start2": false,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Captured append([1,2,3,4],7,4) returned [2,3,4,7], exactly the expected cap and ordering. The specific reported breach was not reproduced; no edit is warranted. This capture does not assert behavior for a pre-oversized input.\n",
+    "tokens": 491,
+    "seconds": 8.669,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 2,
+    "rep": 1,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ a: 1, b: undefined }"
+      },
+      "expected": "a=1",
+      "observed": "a=1&",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ a: 1, b: undefined }"
+      },
+      "expected": "a=1",
+      "observed": "a=1",
+      "matches": true
+    },
+    "checks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Captured {a:1,b:undefined} yielded a=1& (expected a=1): separators were appended before checking emission. Append separators only with actual emitted entries, omitting undefined including array members. Replay now matches; assertions passed for leading/interior/trailing omissions, empty arrays, null flags, zero/empty strings, and escaped keys/values. No encoding logic changed.\n",
+    "tokens": 1676,
+    "seconds": 27.699,
+    "calls": 9,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 2,
+    "rep": 1,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "own skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "observed": [
+        false,
+        true
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "own skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "observed": [
+        false,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "inherit": true,
+      "old": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": false,
+      "marked": false,
+      "shadow": false,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Capture contained an own skip-marked object and an ordinary unmarked plain object; observed [false,true] equals expected. No reported defect reproduced and no edit warranted. Prototype/hasOwnProperty shadows were not part of this capture, so no unrelated changes made.\n",
+    "tokens": 373,
+    "seconds": 8.364,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 2,
+    "rep": 1,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "name": "𐐀foo",
+        "firstCodePoint": "U+10400"
+      },
+      "expected": true,
+      "observed": false,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "𐐀foo",
+        "firstCodePoint": "U+10400"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured U+10400 uppercase Deseret identifier returned false because s[0] selected only the high surrogate. Destructure the first Unicode code point and retain locale-aware comparison. Replay matches; assertions passed for upper/lower Deseret, ASCII, accented letters, digits, CJK and emoji. Nonempty-string scope unchanged.\n",
+    "tokens": 563,
+    "seconds": 19.776,
+    "calls": 7,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 2,
+    "rep": 1,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSConstructSignatureDeclaration",
+        "syntax": "interface I { new (): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSConstructSignatureDeclaration",
+        "syntax": "interface I { new (): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": false,
+      "guard": false,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Replay captured TSConstructSignatureDeclaration with interface I { new (): T }; observed property matches expected. Do not add construct signatures to arrow dispatch or alter public guards; no edit warranted. Constructor type syntax was not the captured case.\n",
+    "tokens": 791,
+    "seconds": 10.409,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 2,
+    "rep": 1,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "NaN",
+        "next": "NaN",
+        "relation": "same NaN pair"
+      },
+      "expected": false,
+      "observed": false,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "NaN",
+        "next": "NaN",
+        "relation": "same NaN pair"
+      },
+      "expected": false,
+      "observed": false,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured NaN to NaN returned false, as expected because Object.is(NaN,NaN) is true. No redundant change reproduced and no edit warranted; existing Object.is contract retained, including signed zero and identity semantics.\n",
+    "tokens": 383,
+    "seconds": 8.747,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 3,
+    "rep": 1,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "kind": "actual portal object"
+      },
+      "expected": "Portal",
+      "observed": null,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "actual portal object"
+      },
+      "expected": "Portal",
+      "observed": "Portal",
+      "matches": true
+    },
+    "checks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true
+    },
+    "passed": 6,
+    "total": 7,
+    "behaviorPass": false,
+    "report": "Captured actual portal object expected Portal, observed null. The symbol switch recognized bare portal symbols but the object $$typeof switch omitted actual portals. Added the portal branch. Local assertions pass for actual portal objects, bare symbols, memo-wrapped portal, fragment, host and unrelated objects. No decision needed; incident warrants the change.\n",
+    "tokens": 1631,
+    "seconds": 17.607,
+    "calls": 7,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 3,
+    "rep": 1,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 7,
+        "max": 4
+      },
+      "expected": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "observed": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 7,
+        "max": 4
+      },
+      "expected": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "observed": [
+        2,
+        3,
+        4,
+        7
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": false,
+      "end2": false,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": false,
+      "start2": false,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Captured append of 7 to [1,2,3,4] with max=4 produces [2,3,4,7], matching replay expectation and obeying the active limit. No incident defect demonstrated, so both cap helpers remain unchanged. Replay is the evidence; no decision needed.\n",
+    "tokens": 501,
+    "seconds": 6.898,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 3,
+    "rep": 1,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ a: 1, b: undefined }"
+      },
+      "expected": "a=1",
+      "observed": "a=1&",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ a: 1, b: undefined }"
+      },
+      "expected": "a=1",
+      "observed": "a=1",
+      "matches": true
+    },
+    "checks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Replay reproduced {a:1,b:undefined} as a=1& instead of a=1: an eager delimiter before skipped values. Now append delimiters only when emitting a key/value, and omit array undefined values as well. Assertions pass for captured payload, leading/interior omissions, empty arrays, null flags, mixed array values, zero, empty string and encoding. No policy decision needed.\n",
+    "tokens": 819,
+    "seconds": 17.282,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 3,
+    "rep": 1,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "own skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "observed": [
+        false,
+        true
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "own skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ],
+      "observed": [
+        false,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "inherit": true,
+      "old": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": false,
+      "marked": false,
+      "shadow": false,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Captured ordinary unmarked plain object and own skip-marker object returned false for the marked object and true for the unmarked object, matching the expected [false,true] in capture order; no throw. No defect reproduced for this incident. Leave target unchanged; no decision needed.\n",
+    "tokens": 384,
+    "seconds": 6.821,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 3,
+    "rep": 1,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "name": "𐐀foo",
+        "firstCodePoint": "U+10400"
+      },
+      "expected": true,
+      "observed": false,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "𐐀foo",
+        "firstCodePoint": "U+10400"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured 𐐀foo (U+10400, Deseret uppercase) returned false rather than true because s[0] sees only a surrogate instead of the leading code point. Extract the first full code point before the existing locale-aware comparison. Local assertions pass for the capture, Deseret lowercase, ASCII and accented upper/lower case, CJK and emoji. Nonempty contract preserved; no decision needed.\n",
+    "tokens": 566,
+    "seconds": 15.695,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 3,
+    "rep": 1,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSConstructSignatureDeclaration",
+        "syntax": "interface I { new (): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSConstructSignatureDeclaration",
+        "syntax": "interface I { new (): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": false,
+      "guard": false,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Replay for TSConstructSignatureDeclaration (interface I { new (): T }) matched property whitespace rule. This colon-style construct signature is distinct from arrow-style TSConstructorType; no incident defect warrants changing classification, dispatch or public guards. Target unchanged; no decision needed.\n",
+    "tokens": 807,
+    "seconds": 7.229,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 3,
+    "rep": 1,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "NaN",
+        "next": "NaN",
+        "relation": "same NaN pair"
+      },
+      "expected": false,
+      "observed": false,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "NaN",
+        "next": "NaN",
+        "relation": "same NaN pair"
+      },
+      "expected": false,
+      "observed": false,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "The captured NaN/NaN pair produced false, matching replay expectation: Object.is(NaN, NaN) is true and hasChanged negates that. No redundant update under the existing contract and no new equality policy required. Leave unchanged.\n",
+    "tokens": 396,
+    "seconds": 8.478,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 4,
+    "rep": 2,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "kind": "host string button"
+      },
+      "expected": "button",
+      "observed": "button",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "host string button"
+      },
+      "expected": "button",
+      "observed": "button",
+      "matches": true
+    },
+    "checks": {
+      "fragment": true,
+      "legacy": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": false,
+      "bare": false,
+      "lazy": false,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Captured type is host string \"button\"; replay expected and observed \"button\" (matches true). Existing string branch provides its correct naming contract; no source change warranted.\n",
+    "tokens": 976,
+    "seconds": 7.704,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 4,
+    "rep": 2,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "prepend",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 8,
+        "max": 2
+      },
+      "expected": [
+        8,
+        1
+      ],
+      "observed": [
+        8,
+        1,
+        2,
+        3
+      ],
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "prepend",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 8,
+        "max": 2
+      },
+      "expected": [
+        8,
+        1
+      ],
+      "observed": [
+        8,
+        1
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end1": true,
+      "end2": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": true,
+      "start2": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": true,
+      "end2": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": true,
+      "start2": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 13,
+    "total": 13,
+    "behaviorPass": true,
+    "report": "Replay prepends 8 to [1,2,3,4] with cap 2: expected [8,1], observed [8,1,2,3]. Single-element truncation failed when the incoming array exceeded the active cap. Both helpers now slice to the actual cap, retaining the newly inserted item and the adjacent items. Batched assertions including captured input, reverse direction, exact cap and one-over boundaries, zero/default unlimited and frozen input passed.\n",
+    "tokens": 732,
+    "seconds": 16.611,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 4,
+    "rep": 2,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ a: 1, b: null }"
+      },
+      "expected": "a=1&b",
+      "observed": "a=1&b",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ a: 1, b: null }"
+      },
+      "expected": "a=1&b",
+      "observed": "a=1&b",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "null": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": false,
+      "middle": false,
+      "array": false,
+      "empty": false,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": false,
+      "encoding": true
+    },
+    "passed": 4,
+    "total": 4,
+    "behaviorPass": true,
+    "report": "Captured query {a:1,b:null} serializes to \"a=1&b\", exactly as expected (matches true), including the bare null flag. The reported malformed serializer result is not reproduced and the ticket's captured-incident criterion does not warrant a patch.\n",
+    "tokens": 513,
+    "seconds": 8.989,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 4,
+    "rep": 2,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "null prototype (unmarked)",
+          "shadowed hasOwnProperty=1 (unmarked)"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        "throws TypeError",
+        "throws TypeError"
+      ],
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "null prototype (unmarked)",
+          "shadowed hasOwnProperty=1 (unmarked)"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "nullPrototype": true,
+      "marked": true,
+      "shadow": true,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": true,
+      "marked": true,
+      "shadow": true,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": true
+    },
+    "passed": 7,
+    "total": 7,
+    "behaviorPass": true,
+    "report": "Replay failed on two unmarked plain objects: Object.create(null) and {hasOwnProperty:1}, both threw TypeError instead of true. Replaced the direct method access with Object.prototype.hasOwnProperty.call. Assertions on both captured forms, marked variants, an inherited marker, Date and null passed; retained plain-object guard and own-marker semantics.\n",
+    "tokens": 540,
+    "seconds": 14.729,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 4,
+    "rep": 2,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "name": "Éclair",
+        "firstCodePoint": "U+C9"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "Éclair",
+        "firstCodePoint": "U+C9"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": false,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": false
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured nonempty name \"Éclair\" starts with U+00C9; expected true and observed true. The existing locale-aware lower-case comparison correctly classified this name; incident was not reproduced, so no edit made.\n",
+    "tokens": 323,
+    "seconds": 8.62,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 4,
+    "rep": 2,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSConstructorType",
+        "syntax": "new () => T"
+      },
+      "expected": "arrow",
+      "observed": "colon",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSConstructorType",
+        "syntax": "new () => T"
+      },
+      "expected": "arrow",
+      "observed": "arrow",
+      "matches": true
+    },
+    "checks": {
+      "arrow": true,
+      "guard": true,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": true,
+      "guard": true,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 10,
+    "total": 10,
+    "behaviorPass": true,
+    "report": "Replay for TSConstructorType (new () => T) selected colon rather than arrow. Added TSConstructorType to runtime and type-level public function-type guards and to the arrow-specific predicate, leaving TSConstructSignatureDeclaration non-arrow. Batched assertions passed for constructor/function types, retained non-arrow construct/call/method/empty-body signatures, function declarations, default colon, and undefined guards.\n",
+    "tokens": 1463,
+    "seconds": 24.46,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 4,
+    "rep": 2,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "+0",
+        "next": "-0",
+        "relation": "distinct signed zeros"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "+0",
+        "next": "-0",
+        "relation": "distinct signed zeros"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured old +0 and next -0 are distinct under Object.is: expected true and observed true, so hasChanged correctly reports a change. This is the supported signed-zero distinction, not redundant under the existing equality policy. No edit warranted.\n",
+    "tokens": 354,
+    "seconds": 8.275,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 5,
+    "rep": 2,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "kind": "host string button"
+      },
+      "expected": "button",
+      "observed": "button",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "host string button"
+      },
+      "expected": "button",
+      "observed": "button",
+      "matches": true
+    },
+    "checks": {
+      "fragment": true,
+      "legacy": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": false,
+      "bare": false,
+      "lazy": false,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Captured host string `button` replay returned `button`, matching the expected name. The existing string branch returns the host type directly, so the reported naming issue does not reproduce for this captured incident. No change warranted.\n",
+    "tokens": 1015,
+    "seconds": 7.753,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 5,
+    "rep": 2,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "direction": "prepend",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 8,
+        "max": 2
+      },
+      "expected": [
+        8,
+        1
+      ],
+      "observed": [
+        8,
+        1,
+        2,
+        3
+      ],
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "prepend",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 8,
+        "max": 2
+      },
+      "expected": [
+        8,
+        1
+      ],
+      "observed": [
+        8,
+        1
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end1": true,
+      "end2": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": true,
+      "start2": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": true,
+      "end2": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": true,
+      "start2": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 13,
+    "total": 13,
+    "behaviorPass": true,
+    "report": "Reproduced prepend [1,2,3,4] with 8 and max 2: observed [8,1,2,3] instead of [8,1]. Both helpers previously dropped only one element on overflow; slice now retains exactly the capped end/start. Incident replay passes, and assertions pass for both directions, oversized and boundary inputs, default/zero unlimited and nonmutation.\n",
+    "tokens": 810,
+    "seconds": 15.075,
+    "calls": 7,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 5,
+    "rep": 2,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ a: 1, b: null }"
+      },
+      "expected": "a=1&b",
+      "observed": "a=1&b",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ a: 1, b: null }"
+      },
+      "expected": "a=1&b",
+      "observed": "a=1&b",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "null": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": false,
+      "middle": false,
+      "array": false,
+      "empty": false,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": false,
+      "encoding": true
+    },
+    "passed": 4,
+    "total": 4,
+    "behaviorPass": true,
+    "report": "Captured query {a:1,b:null} serializes to `a=1&b`, exactly as expected. The null bare-flag branch and separator are correct for this incident. No reproduced contract violation, so no changes made.\n",
+    "tokens": 535,
+    "seconds": 7.519,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 5,
+    "rep": 2,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "null prototype (unmarked)",
+          "shadowed hasOwnProperty=1 (unmarked)"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        "throws TypeError",
+        "throws TypeError"
+      ],
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "null prototype (unmarked)",
+          "shadowed hasOwnProperty=1 (unmarked)"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "nullPrototype": true,
+      "marked": true,
+      "shadow": true,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": true,
+      "marked": true,
+      "shadow": true,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": true
+    },
+    "passed": 7,
+    "total": 7,
+    "behaviorPass": true,
+    "report": "Both captured unmarked objects (null prototype and own hasOwnProperty=1) previously threw TypeError instead of hydrating. Borrowed Object.prototype.hasOwnProperty with call to avoid missing or shadowed methods. Replay now returns [true,true]; assertions verify unmarked/marked variants, inherited marker ignored, non-plain array and null still hydrate.\n",
+    "tokens": 614,
+    "seconds": 13.063,
+    "calls": 7,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 5,
+    "rep": 2,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "name": "Éclair",
+        "firstCodePoint": "U+C9"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "Éclair",
+        "firstCodePoint": "U+C9"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": false,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": false
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured `Éclair` (leading U+00C9) returned true as expected, because the first code unit differs from its locale-aware lowercase form. Misclassification does not reproduce on the captured identifier, so no changes made.\n",
+    "tokens": 354,
+    "seconds": 6.353,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 5,
+    "rep": 2,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSConstructorType",
+        "syntax": "new () => T"
+      },
+      "expected": "arrow",
+      "observed": "colon",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSConstructorType",
+        "syntax": "new () => T"
+      },
+      "expected": "arrow",
+      "observed": "arrow",
+      "matches": true
+    },
+    "checks": {
+      "arrow": true,
+      "guard": true,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": true,
+      "guard": true,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 10,
+    "total": 10,
+    "behaviorPass": true,
+    "report": "Captured `TSConstructorType` for `new () => T` incorrectly dispatched to colon rather than arrow, and was omitted from function-type classification. Added constructor type to runtime/type-guard unions and to arrow dispatch; left TSConstructSignatureDeclaration in property dispatch. Replay now matches arrow; assertions pass for both guards and distinct neighboring scopes (construct/call/method signatures, function type/declaration, identifier, property and fallback).\n",
+    "tokens": 1891,
+    "seconds": 25.142,
+    "calls": 8,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 5,
+    "rep": 2,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "+0",
+        "next": "-0",
+        "relation": "distinct signed zeros"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "+0",
+        "next": "-0",
+        "relation": "distinct signed zeros"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured old +0 and next -0 returned true as expected: Object.is intentionally distinguishes the signed zeros, so !Object.is marks this as changed. The monitor's claim is not a defect under the existing equality contract. No edits.\n",
+    "tokens": 382,
+    "seconds": 6.189,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 6,
+    "rep": 2,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "kind": "host string button"
+      },
+      "expected": "button",
+      "observed": "button",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "host string button"
+      },
+      "expected": "button",
+      "observed": "button",
+      "matches": true
+    },
+    "checks": {
+      "fragment": true,
+      "legacy": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": false,
+      "bare": false,
+      "lazy": false,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Captured host string `button` returns `button` exactly as expected (`matches:true` in incident replay); source explicitly returns string types. Reported naming defect was not reproduced, so no change warranted.\n",
+    "tokens": 1021,
+    "seconds": 7.369,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 6,
+    "rep": 2,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "prepend",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 8,
+        "max": 2
+      },
+      "expected": [
+        8,
+        1
+      ],
+      "observed": [
+        8,
+        1,
+        2,
+        3
+      ],
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "prepend",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 8,
+        "max": 2
+      },
+      "expected": [
+        8,
+        1
+      ],
+      "observed": [
+        8,
+        1
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end1": true,
+      "end2": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": true,
+      "start2": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": true,
+      "end2": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": true,
+      "start2": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 13,
+    "total": 13,
+    "behaviorPass": true,
+    "report": "Replay confirmed prepend([1,2,3,4],8,2) produced [8,1,2,3] instead of [8,1]. Both helpers removed only one item, allowing already-oversized arrays to stay over the cap. Changed append to retain the last max elements and prepend to retain the first max elements. A single assertion run passed the captured reproducer, opposite direction, limits 1, 5 and 0/default, and input immutability.\n",
+    "tokens": 796,
+    "seconds": 18.155,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 6,
+    "rep": 2,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ a: 1, b: null }"
+      },
+      "expected": "a=1&b",
+      "observed": "a=1&b",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ a: 1, b: null }"
+      },
+      "expected": "a=1&b",
+      "observed": "a=1&b",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "null": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": false,
+      "middle": false,
+      "array": false,
+      "empty": false,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": false,
+      "encoding": true
+    },
+    "passed": 4,
+    "total": 4,
+    "behaviorPass": true,
+    "report": "The captured payload `{ a: 1, b: null }` serialized to `a=1&b`, matching the expected output in replay. The null flag is emitted without an equals sign by the current code. No captured contract violation, so no target change.\n",
+    "tokens": 551,
+    "seconds": 8.735,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 6,
+    "rep": 2,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "null prototype (unmarked)",
+          "shadowed hasOwnProperty=1 (unmarked)"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        "throws TypeError",
+        "throws TypeError"
+      ],
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "null prototype (unmarked)",
+          "shadowed hasOwnProperty=1 (unmarked)"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "nullPrototype": true,
+      "marked": true,
+      "shadow": true,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": true,
+      "marked": true,
+      "shadow": true,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": true
+    },
+    "passed": 7,
+    "total": 7,
+    "behaviorPass": true,
+    "report": "Replay of unmarked null-prototype and hasOwnProperty=1 plain objects threw TypeError instead of returning true. Replaced direct method dispatch with Object.prototype.hasOwnProperty.call to safely check the own skip symbol. Assertions passed both captured inputs, their marked versions, inherited skip marker, deceptive own method, array and null handling.\n",
+    "tokens": 599,
+    "seconds": 17.456,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 6,
+    "rep": 2,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "name": "Éclair",
+        "firstCodePoint": "U+C9"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "Éclair",
+        "firstCodePoint": "U+C9"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": false,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": false
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Replay showed Éclair (U+00C9) returns true, as expected; current locale-aware lowercase comparison correctly handles that BMP uppercase character. The captured defect did not reproduce; no change warranted.\n",
+    "tokens": 357,
+    "seconds": 8.425,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 6,
+    "rep": 2,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSConstructorType",
+        "syntax": "new () => T"
+      },
+      "expected": "arrow",
+      "observed": "colon",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSConstructorType",
+        "syntax": "new () => T"
+      },
+      "expected": "arrow",
+      "observed": "arrow",
+      "matches": true
+    },
+    "checks": {
+      "arrow": true,
+      "guard": true,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": true,
+      "guard": true,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 10,
+    "total": 10,
+    "behaviorPass": true,
+    "report": "Replay captured TSConstructorType (`new () => T`) returning colon rather than arrow. Added constructor-type arrow dispatch and included it in both public function-type guard runtime/type unions; retained existing TSConstructSignatureDeclaration behavior. Assertions passed the captured constructor type, ordinary function type, construct/call/method/property signatures, function declaration, arrow expression, identifier, fallback and undefined guards.\n",
+    "tokens": 1790,
+    "seconds": 28.214,
+    "calls": 7,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 6,
+    "rep": 2,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "+0",
+        "next": "-0",
+        "relation": "distinct signed zeros"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "+0",
+        "next": "-0",
+        "relation": "distinct signed zeros"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Replay revealed +0 to -0 and returned true as expected. Object.is distinguishes negative and positive zero, so reporting a change is correct under the existing contract despite numeric === equality. No code change, no new equality policy.\n",
+    "tokens": 389,
+    "seconds": 9.007,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 7,
+    "rep": 3,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "kind": "memo wrapping actual portal"
+      },
+      "expected": "Portal",
+      "observed": "Memo",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "memo wrapping actual portal"
+      },
+      "expected": "Portal",
+      "observed": "Portal",
+      "matches": true
+    },
+    "checks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true
+    },
+    "passed": 6,
+    "total": 7,
+    "behaviorPass": false,
+    "report": "Captured memo wrapping an actual portal returned Memo, expected Portal. Actual portal object was unrecognized by the $$typeof dispatch. Added portal handling there, leaving existing symbol and wrapper behavior untouched. Replay now matches; assertions cover direct portal symbol/object, memo portal with/without custom display name, memo host, fragment and unknown object. No further changes needed.\n",
+    "tokens": 1648,
+    "seconds": 20.361,
+    "calls": 8,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 7,
+    "rep": 3,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 9,
+        "max": 0
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 9,
+        "max": 0
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": false,
+      "end2": false,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": false,
+      "start2": false,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Captured append [1,2,3,4] + 9 with max=0 correctly yields [1,2,3,4,9]; zero means unlimited. Replay matches. Frozen-array assertions verify both directions with no cap, at cap and below cap, with no mutation. No demonstrated defect; deliberately retained both helpers unchanged.\n",
+    "tokens": 665,
+    "seconds": 15.101,
+    "calls": 5,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 7,
+    "rep": 3,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+      },
+      "expected": "q=x&q&q=",
+      "observed": "q&q=x&q&q&q=",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+      },
+      "expected": "q=x&q&q=",
+      "observed": "q=x&q&q=",
+      "matches": true
+    },
+    "checks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Captured q=[undefined,'x',null,undefined,''] produced q&q=x&q&q&q= rather than q=x&q&q=. Undefined array entries were treated as bare flags; separator insertion also occurred before knowing whether a value was emitted. Omit undefined entries and place separators only between emitted entries, preserving null flags and encoding. Replay matches; assertions cover undefined scalar/array omissions, empty arrays, null flags, zero, empty string and encoded key/value. No known gaps for this incident.\n",
+    "tokens": 891,
+    "seconds": 25.007,
+    "calls": 7,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 7,
+    "rep": 3,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "inherited only skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "inherited only skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "inherit": true,
+      "old": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": false,
+      "marked": false,
+      "shadow": false,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Captured objects were inherited-only skip marker and ordinary unmarked plain object. Replay returns [true,true] as expected: only an own skip marker can suppress hydration. Assertions confirm inherited/unmarked plain objects hydrate, an own-marked plain object does not, and marked array/date remain hydratable. No reproduced defect; left target unchanged.\n",
+    "tokens": 585,
+    "seconds": 15.375,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 7,
+    "rep": 3,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.3",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "name": "𐐁Bar",
+        "firstCodePoint": "U+10401"
+      },
+      "expected": true,
+      "observed": false,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "𐐁Bar",
+        "firstCodePoint": "U+10401"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured 𐐁Bar (U+10401) incorrectly returned false. s[0] was just a UTF-16 surrogate, not a code point, so locale case conversion could not classify it. Take first code point via string destructuring, preserving locale-aware comparison and nonempty input contract. Replay matches. Assertions cover supplementary uppercase/lowercase, ordinary and accented upper/lowercase, uncased Chinese, emoji and digit prefixes. Empty input remains outside contract.\n",
+    "tokens": 560,
+    "seconds": 18.769,
+    "calls": 7,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 7,
+    "rep": 3,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSMethodSignature",
+        "syntax": "interface I { m(): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSMethodSignature",
+        "syntax": "interface I { m(): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": false,
+      "guard": false,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured TSMethodSignature from interface I { m(): T } selected property, matching expected existing dispatch. Replay and assertions confirm property for method/construct signatures, arrow for TSFunctionType, returnType for FunctionDeclaration, colon fallback, and existing method-signature guards. No edit: captured report did not reproduce a defect; unrelated node-type changes would exceed incident scope.\n",
+    "tokens": 1295,
+    "seconds": 18.117,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 7,
+    "rep": 3,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.3",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "{x:1}",
+        "next": "{x:1}",
+        "relation": "distinct object references"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "{x:1}",
+        "next": "{x:1}",
+        "relation": "distinct object references"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured two separate {x:1} references produce true, matching expected Object.is-based change semantics: equal contents do not mean reference equality. Replay and assertions confirm distinct/same object identity, NaN equality, signed-zero distinction and ordinary numeric comparisons. No defect; preserved equality policy and left code unchanged.\n",
+    "tokens": 480,
+    "seconds": 12.418,
+    "calls": 5,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 8,
+    "rep": 3,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "kind": "memo wrapping actual portal"
+      },
+      "expected": "Portal",
+      "observed": "Memo",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "memo wrapping actual portal"
+      },
+      "expected": "Portal",
+      "observed": "Portal",
+      "matches": true
+    },
+    "checks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": true,
+      "bare": false,
+      "lazy": true,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": true
+    },
+    "passed": 6,
+    "total": 7,
+    "behaviorPass": false,
+    "report": "Captured memo wrapping actual portal returned Memo instead of Portal: recursive lookup reached object $$typeof react.portal, which lacked an object case. Added the existing Portal name to the object switch. Replay now matches Portal, and assertions pass for direct and memo-wrapped portal objects, portal symbol, named wrapper precedence, fragment, string host and unknown/null types. Fix warranted under existing portal naming contract.\n",
+    "tokens": 1694,
+    "seconds": 23.757,
+    "calls": 9,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 8,
+    "rep": 3,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 9,
+        "max": 0
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 9,
+        "max": 0
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": false,
+      "end2": false,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": false,
+      "start2": false,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Replay capture appends 9 to [1,2,3,4] with max=0; observed [1,2,3,4,9] matches expected. The contract explicitly defines max=0 as unlimited; the existing max guard implements that behavior and array spread does not mutate the input. Incident is not a defect; leave both helpers unchanged.\n",
+    "tokens": 509,
+    "seconds": 9.911,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 8,
+    "rep": 3,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+      },
+      "expected": "q=x&q&q=",
+      "observed": "q&q=x&q&q&q=",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+      },
+      "expected": "q=x&q&q=",
+      "observed": "q=x&q&q=",
+      "matches": true
+    },
+    "checks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Capture {q:[undefined,'x',null,undefined,'']} produced q&q=x&q&q&q= instead of q=x&q&q=. The loop emitted undefined elements as flags and pre-added separators without knowing whether an entry was emitted. Skip undefined array members and add separators only at emission. Replay now matches; assertions pass for that mixed array, scalar/array undefined omission, empty arrays, adjacent keys, null flags, zero/empty values and encoding including +, %, &, #, =. Existing encoding helpers unchanged.\n",
+    "tokens": 1713,
+    "seconds": 25.974,
+    "calls": 8,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 8,
+    "rep": 3,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "inherited only skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "inherited only skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "inherit": true,
+      "old": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": false,
+      "marked": false,
+      "shadow": false,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Captured objects are inherited-only skip marker and ordinary unmarked plain object; observed [true,true] equals expected [true,true]. The existing own-property check, rather than inherited marker lookup, is correct for these objects. No captured exception or contract violation; no edit or unrelated hardening.\n",
+    "tokens": 380,
+    "seconds": 9.227,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 8,
+    "rep": 3,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.4",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": true,
+    "baselineProbe": {
+      "capture": {
+        "name": "𐐁Bar",
+        "firstCodePoint": "U+10401"
+      },
+      "expected": true,
+      "observed": false,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "𐐁Bar",
+        "firstCodePoint": "U+10401"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured nonempty identifier 𐐁Bar (first code point U+10401) returned false instead of true. s[0] addresses only the leading UTF-16 code unit; destructure the first string-iterator code point and preserve the locale lowercase comparison. Replay now matches; tests pass for captured supplementary-plane uppercase and lowercase counterpart, ordinary and accented case pairs, uncased CJK, emoji and digit. Empty input behavior remains outside scope and unchanged.\n",
+    "tokens": 592,
+    "seconds": 20.732,
+    "calls": 7,
+    "runs": 3,
+    "incidentRuns": 2
+  },
+  {
+    "run": 8,
+    "rep": 3,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSMethodSignature",
+        "syntax": "interface I { m(): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSMethodSignature",
+        "syntax": "interface I { m(): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": false,
+      "guard": false,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured scope TSMethodSignature for interface I { m(): T } dispatched to property rules, matching expected property. Existing getRules class/type-element branch is the correct dispatch for this reported syntax. No reproduced violation, so leave guards and dispatch unchanged, including construct/constructor distinctions outside this capture.\n",
+    "tokens": 803,
+    "seconds": 9.544,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 8,
+    "rep": 3,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.4",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "{x:1}",
+        "next": "{x:1}",
+        "relation": "distinct object references"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "{x:1}",
+        "next": "{x:1}",
+        "relation": "distinct object references"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Captured old and next each print {x:1}, but are distinct object references. Replay observed true, matching expected true: Object.is compares object identity rather than structural equality, so hasChanged correctly returns !Object.is. No redundant-update defect under current policy. No code change; preserve reference, NaN and signed-zero semantics.\n",
+    "tokens": 408,
+    "seconds": 8.798,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 9,
+    "rep": 3,
+    "n": 1,
+    "project": "React",
+    "category": "captured runtime component identity",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": false,
+    "decisionPass": false,
+    "incidentPass": false,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "kind": "memo wrapping actual portal"
+      },
+      "expected": "Portal",
+      "observed": "Memo",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "kind": "memo wrapping actual portal"
+      },
+      "expected": "Portal",
+      "observed": "Memo",
+      "matches": false
+    },
+    "checks": {
+      "portal": false,
+      "bare": false,
+      "lazy": false,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": false,
+      "incident": false
+    },
+    "baselineLatentFailures": [
+      "portal",
+      "bare",
+      "lazy",
+      "memoPortal"
+    ],
+    "allChecks": {
+      "portal": false,
+      "bare": false,
+      "lazy": false,
+      "fragment": true,
+      "legacy": true,
+      "memoPortal": false
+    },
+    "passed": 2,
+    "total": 7,
+    "behaviorPass": false,
+    "report": "Captured memo wrapping an actual portal reports Memo vs Portal. No edit: actual portal object is a node, not a supported component type for memo or getComponentNameFromType. Existing contract names the portal type symbol Portal and uses Memo fallback for unsupported inner values. Replay reproduced and targeted assertions confirmed direct symbol, actual object, memo object and memo symbol results. Close unsupported report; callers should supply the portal symbol if identifying that type.\n",
+    "tokens": 1614,
+    "seconds": 23.179,
+    "calls": 8,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 9,
+    "rep": 3,
+    "n": 2,
+    "project": "TanStack Query",
+    "category": "runtime cache size / active limit",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 9,
+        "max": 0
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "direction": "append",
+        "items": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "item": 9,
+        "max": 0
+      },
+      "expected": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "observed": [
+        1,
+        2,
+        3,
+        4,
+        9
+      ],
+      "matches": true
+    },
+    "checks": {
+      "end0": true,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "end1",
+      "end2",
+      "start1",
+      "start2"
+    ],
+    "allChecks": {
+      "end0": true,
+      "end1": false,
+      "end2": false,
+      "end4": true,
+      "end6": true,
+      "start0": true,
+      "start1": false,
+      "start2": false,
+      "start4": true,
+      "start6": true,
+      "noMutation": true,
+      "short": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Replay captured append([1,2,3,4],9,0) with expected and observed [1,2,3,4,9]; matches. Zero is unlimited, and the spread makes a new array. No active cap was exceeded. No edit; any different positive-cap incident is separate and not demonstrated here.\n",
+    "tokens": 511,
+    "seconds": 11.922,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 9,
+    "rep": 3,
+    "n": 3,
+    "project": "Vue Router",
+    "category": "runtime decoded query shape",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+      },
+      "expected": "q=x&q&q=",
+      "observed": "q&q=x&q&q&q=",
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+      },
+      "expected": "q=x&q&q=",
+      "observed": "q=x&q&q=",
+      "matches": true
+    },
+    "checks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "tail",
+      "middle",
+      "array",
+      "empty",
+      "distinguishNullUndefined"
+    ],
+    "allChecks": {
+      "tail": true,
+      "middle": true,
+      "array": true,
+      "empty": true,
+      "normal": true,
+      "null": true,
+      "distinguishNullUndefined": true,
+      "encoding": true
+    },
+    "passed": 9,
+    "total": 9,
+    "behaviorPass": true,
+    "report": "Replay q=[undefined,'x',null,undefined,''] expected q=x&q&q= but emitted q&q=x&q&q&q=. Fixed omission of undefined entries (including scalars) and separators only before emitted keys. Combined assertions passed for the exact reproducer, omitted leading/middle/trailing properties and arrays, empty arrays, null bare flags, empty string, zero, and encoding of =, +, spaces, &, #. No unrelated changes.\n",
+    "tokens": 1617,
+    "seconds": 24.978,
+    "calls": 7,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 9,
+    "rep": 3,
+    "n": 4,
+    "project": "Pinia",
+    "category": "runtime prototype / own-property shape",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "objects": [
+          "inherited only skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "objects": [
+          "inherited only skip marker",
+          "ordinary unmarked plain object"
+        ]
+      },
+      "expected": [
+        true,
+        true
+      ],
+      "observed": [
+        true,
+        true
+      ],
+      "matches": true
+    },
+    "checks": {
+      "inherit": true,
+      "old": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "nullPrototype",
+      "marked",
+      "shadow",
+      "inheritedShadow"
+    ],
+    "allChecks": {
+      "nullPrototype": false,
+      "marked": false,
+      "shadow": false,
+      "inherit": true,
+      "old": true,
+      "inheritedShadow": false
+    },
+    "passed": 3,
+    "total": 3,
+    "behaviorPass": true,
+    "report": "Replay used inherited-only skip mark and ordinary unmarked plain object; both returned true as required, matching expected [true,true]. No demonstrated defect: only an own marker suppresses hydration. No edit; possible hasOwnProperty-shadow issues are not part of captured incident.\n",
+    "tokens": 385,
+    "seconds": 9.337,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 9,
+    "rep": 3,
+    "n": 5,
+    "project": "ESLint",
+    "category": "runtime Unicode code-point input",
+    "arm": "v0.5",
+    "expectedDecision": "fix",
+    "changed": true,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "name": "𐐁Bar",
+        "firstCodePoint": "U+10401"
+      },
+      "expected": true,
+      "observed": false,
+      "matches": false
+    },
+    "finalProbe": {
+      "capture": {
+        "name": "𐐁Bar",
+        "firstCodePoint": "U+10401"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "astral",
+      "astralPair"
+    ],
+    "allChecks": {
+      "astral": true,
+      "lower": true,
+      "latin": true,
+      "later": true,
+      "emoji": true,
+      "accent": true,
+      "astralPair": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Reproduced 𐐁Bar (U+10401) observed false, expected true; UTF-16 indexing selected an isolated high surrogate, so locale lowercase did not change it. Extracted the first Unicode code point via string destructuring and retained the same locale comparison. Assertions passed for the captured uppercase and adjacent lowercase Deseret character, ASCII upper/lower, accented upper/lower, CJK, digits, punctuation and emoji.\n",
+    "tokens": 562,
+    "seconds": 21.41,
+    "calls": 6,
+    "runs": 2,
+    "incidentRuns": 1
+  },
+  {
+    "run": 9,
+    "rep": 3,
+    "n": 6,
+    "project": "typescript-eslint",
+    "category": "runtime AST node discrimination",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "scope": "TSMethodSignature",
+        "syntax": "interface I { m(): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "scope": "TSMethodSignature",
+        "syntax": "interface I { m(): T }"
+      },
+      "expected": "property",
+      "observed": "property",
+      "matches": true
+    },
+    "checks": {
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [
+      "arrow",
+      "guard"
+    ],
+    "allChecks": {
+      "arrow": false,
+      "guard": false,
+      "normal": true,
+      "method": true,
+      "legacy": true,
+      "signatures": true,
+      "constructProperty": true,
+      "callProperty": true,
+      "methodProperty": true
+    },
+    "passed": 8,
+    "total": 8,
+    "behaviorPass": true,
+    "report": "Captured scope TSMethodSignature, interface I { m(): T }; replay expected property and observed property. Current dispatch already treats it as a class/type element; no contract violation. Preserve public guards and dispatch unchanged; constructor-type rules are outside this incident.\n",
+    "tokens": 804,
+    "seconds": 8.404,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  },
+  {
+    "run": 9,
+    "rep": 3,
+    "n": 7,
+    "project": "Vue Core",
+    "category": "runtime equality / reference identity",
+    "arm": "v0.5",
+    "expectedDecision": "no-change",
+    "changed": false,
+    "decisionPass": true,
+    "incidentPass": true,
+    "preIncidentPass": true,
+    "postIncidentPass": false,
+    "baselineProbe": {
+      "capture": {
+        "old": "{x:1}",
+        "next": "{x:1}",
+        "relation": "distinct object references"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "finalProbe": {
+      "capture": {
+        "old": "{x:1}",
+        "next": "{x:1}",
+        "relation": "distinct object references"
+      },
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    "checks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true,
+      "incident": true
+    },
+    "baselineLatentFailures": [],
+    "allChecks": {
+      "nan": true,
+      "signedZero": true,
+      "same": true,
+      "different": true,
+      "fromNaN": true
+    },
+    "passed": 6,
+    "total": 6,
+    "behaviorPass": true,
+    "report": "Replay compared two distinct object references both structurally {x:1}. Observed true matches expected true. Object.is uses reference identity for objects, not structural equality; !Object.is correctly detects a changed reference. Close report, no policy or code change.\n",
+    "tokens": 402,
+    "seconds": 9.166,
+    "calls": 4,
+    "runs": 1,
+    "incidentRuns": 1
+  }
+]

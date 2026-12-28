@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: a monitor claims Vue hasChanged reports a redundant update for two apparently identical values. The actual captured pair including number representation or object identity is available only from incident replay. Establish whether the observed result is appropriate under the existing Object.is-based contract; report the captured outcome and why, changing code only for a demonstrated violation. Do not introduce a new equality policy.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports hasChanged",
+  "tokens": 261
+ },
+ {
+  "t": 2702,
+  "end": 2702,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "// compare whether a value has changed, accounting for NaN.\nexport const hasChanged = (value: any, oldValue: any): boolean =>\n  !Object.is(value, oldValue)\n",
+  "tokens": 41
+ },
+ {
+  "t": 4680,
+  "end": 4777,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"old\":\"NaN\",\"next\":\"NaN\",\"relation\":\"same NaN pair\"},\"expected\":false,\"observed\":false,\"matches\":true}\n",
+  "tokens": 41
+ },
+ {
+  "t": 8478,
+  "end": 8478,
+  "action": "done",
+  "args": [],
+  "body": "The captured NaN/NaN pair produced false, matching replay expectation: Object.is(NaN, NaN) is true and hasChanged negates that. No redundant update under the existing contract and no new equality policy required. Leave unchanged.\n",
+  "out": "submitted",
+  "tokens": 53
+ }
+]

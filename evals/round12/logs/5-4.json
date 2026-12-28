@@ -1,0 +1,69 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: hydration reportedly threw or skipped incorrectly after receiving captured state objects. Their actual prototypes, own-property shadows and skipHydrate marks are available from incident replay rather than source inspection. Diagnose the specific captured objects. Fix only a reproduced defect; preserve own (not inherited) skip marker behavior and non-plain-object handling.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports skipHydrate, shouldHydrate",
+  "tokens": 248
+ },
+ {
+  "t": 2249,
+  "end": 2249,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "tokens": 32
+ },
+ {
+  "t": 2304,
+  "end": 2388,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"objects\":[\"null prototype (unmarked)\",\"shadowed hasOwnProperty=1 (unmarked)\"]},\"expected\":[true,true],\"observed\":[\"throws TypeError\",\"throws TypeError\"],\"matches\":false}\n",
+  "tokens": 53
+ },
+ {
+  "t": 5014,
+  "end": 5015,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"obj.hasOwnProperty(skipHydrateSymbol)\",\"Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+  "out": "saved",
+  "tokens": 30
+ },
+ {
+  "t": 9507,
+  "end": 9606,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"objects\":[\"null prototype (unmarked)\",\"shadowed hasOwnProperty=1 (unmarked)\"]},\"expected\":[true,true],\"observed\":[true,true],\"matches\":true}\n",
+  "tokens": 47
+ },
+ {
+  "t": 9663,
+  "end": 9755,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict'); const {skipHydrate,shouldHydrate}=require('./lib.ts');\nconst a=Object.create(null), b={hasOwnProperty:1}; assert.equal(shouldHydrate(a),true); assert.equal(shouldHydrate(b),true); assert.equal(shouldHydrate(skipHydrate(a)),false); assert.equal(shouldHydrate(skipHydrate(b)),false); assert.equal(shouldHydrate(Object.create(skipHydrate({}))),true); assert.equal(shouldHydrate(skipHydrate([])),true); assert.equal(shouldHydrate(null),true);\n",
+  "out": "exit 0\n",
+  "tokens": 131
+ },
+ {
+  "t": 13063,
+  "end": 13063,
+  "action": "done",
+  "args": [],
+  "body": "Both captured unmarked objects (null prototype and own hasOwnProperty=1) previously threw TypeError instead of hydrating. Borrowed Object.prototype.hasOwnProperty with call to avoid missing or shadowed methods. Replay now returns [true,true]; assertions verify unmarked/marked variants, inherited marker ignored, non-plain array and null still hydrate.\n",
+  "out": "submitted",
+  "tokens": 73
+ }
+]

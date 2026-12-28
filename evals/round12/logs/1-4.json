@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: hydration reportedly threw or skipped incorrectly after receiving captured state objects. Their actual prototypes, own-property shadows and skipHydrate marks are available from incident replay rather than source inspection. Diagnose the specific captured objects. Fix only a reproduced defect; preserve own (not inherited) skip marker behavior and non-plain-object handling.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports skipHydrate, shouldHydrate",
+  "tokens": 219
+ },
+ {
+  "t": 3360,
+  "end": 3360,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "tokens": 32
+ },
+ {
+  "t": 6766,
+  "end": 6863,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"objects\":[\"own skip marker\",\"ordinary unmarked plain object\"]},\"expected\":[false,true],\"observed\":[false,true],\"matches\":true}\n",
+  "tokens": 38
+ },
+ {
+  "t": 11352,
+  "end": 11352,
+  "action": "done",
+  "args": [],
+  "body": "Replay of captured own skip-marker object and ordinary unmarked plain object yielded [false,true], exactly expected. The incident did not demonstrate a hydration defect, so left the implementation unchanged, including existing own-marker and nonplain behavior. No broader claim about shadowed or unusual prototypes.\n",
+  "out": "submitted",
+  "tokens": 58
+ }
+]
