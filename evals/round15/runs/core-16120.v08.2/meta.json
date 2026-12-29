@@ -1,0 +1,20 @@
+{
+ "id": "core-16120",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 261,
+ "turns": 14,
+ "stop": "success",
+ "cost": 1.0352592999999999,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 76582,
+  "cache_read_input_tokens": 204102,
+  "output_tokens": 19069
+ },
+ "denials": 0,
+ "report": "**Cause:** a component can re-render before its queued post-render hooks run, for example when a child emits during setup. `beforeUpdate` then ran first, and the late `mounted` restored the old binding.\n\n**Change** (mainly `runtime-core/src/renderer.ts`):\n- Pending mounted hooks now run before an element's `beforeUpdate` or `beforeUnmount`, including vnode hooks.\n- Inside a pending `<Suspense>`, `mounted` must still wait for insertion. Directives with `beforeUpdate` then get the latest binding in `mounted`. Hydration does the same.\n\n**Verified:** the full unit suite, type check and lint pass. The new tests fail on the old source, except one guard test (state mutated in `mounted`).\n\n**Not verified:** the playground link, real browsers and production builds.\n\n**Remaining gaps:**\n- In pending Suspense, `beforeUpdate` still precedes `mounted`; only the stale value is fixed.\n- A `mounted` hook that runs early may see unset template refs.\n- Component-level `onBeforeUpdate` can still precede `onMounted`; I left that alone.",
+ "newTokens": 95663
+}

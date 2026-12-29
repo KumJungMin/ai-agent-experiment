@@ -1,0 +1,20 @@
+{
+ "id": "core-16428",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 141,
+ "turns": 13,
+ "stop": "success",
+ "cost": 0.422936,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 31863,
+  "cache_read_input_tokens": 170020,
+  "output_tokens": 6683
+ },
+ "denials": 1,
+ "report": "**Cause:** Your suspicion was right. In production, `hydrateElement` skips `CACHED` vnodes, and that skipped block also unwraps the SSR `<template>` and runs the appear hooks. Dev never skips it, so the bug only shows in production.\n\n**Change:** In `packages/runtime-core/src/hydration.ts`, a cached vnode is no longer skipped if it has a `transition` and its DOM node is a `<template>`. Static native `<template>` elements outside a transition are still skipped.\n\n**Verified:**\n- A new test in `hydration.spec.ts` server-renders and hydrates the issue's pattern with `__DEV__ = false`. It fails without the fix and passes with it, checking the unwrap, enter classes and `enter` hook.\n- A second new test fails if the `transition` check is dropped, because native templates get unwrapped.\n- Unit tests for runtime-core, runtime-dom and server-renderer pass, as do type-check, ESLint and Prettier.\n\n**Not verified:** the Nuxt reproduction, a real browser, a production bundle, or whether #12046 and #13335 are the same bug.",
+ "newTokens": 38562
+}

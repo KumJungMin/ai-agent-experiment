@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5598",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 38,
+ "turns": 5,
+ "stop": "success",
+ "cost": 0.19239869999999998,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 17025,
+  "cache_read_input_tokens": 37390,
+  "output_tokens": 2423
+ },
+ "denials": 0,
+ "report": "Those Prettier warnings come from Prettier not picking up the repo's style config here, so they predate my change.\n\n**Cause:** `fetchBaseQuery` appended the serialized params to the end of the whole URL and looked for `?` anywhere in it, including inside the fragment.\n\n**Change:** In `packages/toolkit/src/query/fetchBaseQuery.ts`, the URL is now split at the first `#`. The delimiter is chosen from the part before it, params are added there, and the fragment is put back unchanged. URLs without fragments build exactly as before.\n\n**Tests:** I added seven regression cases covering relative and absolute URLs, existing queries, `?` and a second `#` inside fragments, an empty fragment, and `paramsSerializer`.\n\n**Verified:** `fetchBaseQuery.test.tsx` passes (104 tests), and `tsc --noEmit` reports no errors.\n\n**Not verified:**\n- I confirmed the bug by reading the code and didn't run the new tests against the old version.\n- I didn't run the full test suite or a build.\n- A fragment in `baseUrl` itself is still not handled; the issue doesn't cover it.",
+ "newTokens": 19456
+}

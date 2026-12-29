@@ -1,0 +1,20 @@
+{
+ "id": "react-37262",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 39,
+ "turns": 5,
+ "stop": "success",
+ "cost": 0.169896,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 13935,
+  "cache_read_input_tokens": 32570,
+  "output_tokens": 2581
+ },
+ "denials": 0,
+ "report": "**Cause:** As the issue says, `toggle` and `beforetoggle` need listeners on each element. For `<dialog>`, `setInitialProperties` attached them but `hydrateProperties` only attached `cancel` and `close`.\n\n**Change:**\n- `ReactDOMComponent.js`: the `dialog` case in `hydrateProperties` now also registers `beforetoggle` and `toggle`. Registration is de-duplicated, so a dialog with `popover` won't fire twice.\n- `ReactDOMEventListener-test.js`: a new test hydrates a server-rendered dialog and checks that the DOM node is reused. It expects all four events to fire exactly once, with the toggle events not reaching a parent's handlers.\n\n**Verified:** The new test failed before the fix, with only `cancel` and `close` received, and passes after it. All 116 tests in the EventListener and EventPropagation suites pass, and ESLint and Prettier are clean on both files.\n\n**Not verified:** I didn't test `showModal()` in a real browser; the test dispatches synthetic events. I also didn't run Flow, the full test suite, or other release channels. Nothing is committed.",
+ "newTokens": 16524
+}

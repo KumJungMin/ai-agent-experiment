@@ -1,0 +1,243 @@
+diff --git a/packages/runtime-core/__tests__/directives.spec.ts b/packages/runtime-core/__tests__/directives.spec.ts
+index 8d99825..8badc51 100644
+--- a/packages/runtime-core/__tests__/directives.spec.ts
++++ b/packages/runtime-core/__tests__/directives.spec.ts
+@@ -441,4 +441,52 @@ describe('directives', () => {
+     render(h(App), root)
+     expect(d1.mounted).toHaveBeenCalled()
+   })
++
++  test('should call mounted before beforeUpdate when patched before mounted hooks are flushed', async () => {
++    const calls: unknown[] = []
++    const track =
++      (name: string): DirectiveHook =>
++      (_, { value, oldValue }) => {
++        calls.push([name, value, oldValue])
++      }
++    const dir = {
++      mounted: track('mounted'),
++      beforeUpdate: track('beforeUpdate'),
++      updated: track('updated'),
++    }
++    const show = ref(false)
++    const count = ref(0)
++    const Child = {
++      setup() {
++        // queues an update of the parent in the flush that mounts it
++        count.value++
++        return () => null
++      },
++    }
++    const Parent = {
++      render: () => [
++        withDirectives(h('div', count.value), [[dir, count.value]]),
++        h(Child),
++      ],
++    }
++    const root = nodeOps.createElement('div')
++    render(h({ render: () => (show.value ? h(Parent) : null) }), root)
++
++    show.value = true
++    await nextTick()
++    expect(calls).toEqual([
++      ['mounted', 0, undefined],
++      ['beforeUpdate', 1, 0],
++      ['updated', 1, 0],
++    ])
++
++    // later updates are not deferred
++    calls.length = 0
++    count.value++
++    await nextTick()
++    expect(calls).toEqual([
++      ['beforeUpdate', 2, 1],
++      ['updated', 2, 1],
++    ])
++  })
+ })
+diff --git a/packages/runtime-core/__tests__/hydration.spec.ts b/packages/runtime-core/__tests__/hydration.spec.ts
+index 51b2a8f..bf05da9 100644
+--- a/packages/runtime-core/__tests__/hydration.spec.ts
++++ b/packages/runtime-core/__tests__/hydration.spec.ts
+@@ -4534,4 +4534,40 @@ describe('SSR hydration', () => {
+     expect(errorHandler).toHaveBeenCalledTimes(1)
+     expect(container.innerHTML).toBe('<div><!----></div>')
+   })
++
++  test('Suspense: calls directive mounted before beforeUpdate when patched while hydrating', async () => {
++    const calls: unknown[] = []
++    const dir: ObjectDirective = {
++      mounted: (_, { value }) => calls.push(['mounted', value]),
++      beforeUpdate: (_, { value }) => calls.push(['beforeUpdate', value]),
++      updated: (_, { value }) => calls.push(['updated', value]),
++    }
++    const count = ref(0)
++    let resolve!: () => void
++    const Async = {
++      async setup() {
++        await new Promise<void>(r => (resolve = r))
++        return () => h('span')
++      },
++    }
++    const View = {
++      render: () =>
++        h('div', [withDirectives(h('p'), [[dir, count.value]]), h(Async)]),
++    }
++    const container = document.createElement('div')
++    container.innerHTML = '<div><p></p><span></span></div>'
++    createSSRApp({ render: () => h(Suspense, () => h(View)) }).mount(container)
++
++    count.value++
++    await nextTick()
++    expect(calls).toEqual([])
++
++    resolve()
++    await new Promise(r => setTimeout(r))
++    expect(calls).toEqual([
++      ['mounted', 0],
++      ['beforeUpdate', 1],
++      ['updated', 1],
++    ])
++  })
+ })
+diff --git a/packages/runtime-core/src/directives.ts b/packages/runtime-core/src/directives.ts
+index 36ff26f..0225828 100644
+--- a/packages/runtime-core/src/directives.ts
++++ b/packages/runtime-core/src/directives.ts
+@@ -19,6 +19,7 @@ import {
+   type Data,
+   getComponentPublicInstance,
+ } from './component'
++import type { RendererElement } from './renderer'
+ import { currentRenderingInstance } from './componentRenderContext'
+ import { ErrorCodes, callWithAsyncErrorHandling } from './errorHandling'
+ import type { ComponentPublicInstance } from './componentPublicInstance'
+@@ -167,6 +168,14 @@ export function withDirectives<T extends VNode>(
+   return vnode
+ }
+ 
++/**
++ * Elements whose directives' `mounted` hooks are queued but not yet invoked.
++ * If such an element is patched, its `beforeUpdate` hooks have to wait for
++ * `mounted`.
++ */
++export const pendingMountedEls: WeakSet<RendererElement> =
++  /*@__PURE__*/ new WeakSet()
++
+ export function invokeDirectiveHook(
+   vnode: VNode,
+   prevVNode: VNode | null,
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 0a88f63..cb992a0 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -12,7 +12,7 @@ import {
+ } from './vnode'
+ import { flushPostFlushCbs } from './scheduler'
+ import type { ComponentInternalInstance } from './component'
+-import { invokeDirectiveHook } from './directives'
++import { invokeDirectiveHook, pendingMountedEls } from './directives'
+ import { warn } from './warning'
+ import {
+   PatchFlags,
+@@ -577,7 +577,9 @@ export function createHydrationFunctions(
+         dirs ||
+         needCallTransitionHooks
+       ) {
++        dirs && pendingMountedEls.add(el)
+         queueEffectWithSuspense(() => {
++          dirs && pendingMountedEls.delete(el)
+           vnodeHooks && invokeVNodeHook(vnodeHooks, parentComponent, vnode)
+           needCallTransitionHooks && transition!.enter(el)
+           dirs && invokeDirectiveHook(vnode, null, parentComponent, 'mounted')
+diff --git a/packages/runtime-core/src/renderer.ts b/packages/runtime-core/src/renderer.ts
+index 44c7ea5..ceeb674 100644
+--- a/packages/runtime-core/src/renderer.ts
++++ b/packages/runtime-core/src/renderer.ts
+@@ -79,7 +79,7 @@ import {
+   unregisterHMR,
+ } from './hmr'
+ import { type RootHydrateFunction, createHydrationFunctions } from './hydration'
+-import { invokeDirectiveHook } from './directives'
++import { invokeDirectiveHook, pendingMountedEls } from './directives'
+ import { endMeasure, startMeasure } from './profiling'
+ import {
+   devtoolsComponentAdded,
+@@ -757,7 +757,9 @@ function baseCreateRenderer(
+       dirs
+     ) {
+       const isHmr = __DEV__ && isHmrUpdating
++      dirs && pendingMountedEls.add(el)
+       queuePostRenderEffect(() => {
++        dirs && pendingMountedEls.delete(el)
+         let prev
+         if (__DEV__) prev = setHmrUpdating(isHmr)
+         try {
+@@ -862,13 +864,16 @@ function baseCreateRenderer(
+     const oldProps = n1.props || EMPTY_OBJ
+     const newProps = n2.props || EMPTY_OBJ
+     let vnodeHook: VNodeHook | undefined | null
++    // the element may be patched before its queued mounted hooks are flushed.
++    // In that case defer beforeUpdate so that it's still called after mounted.
++    const deferBeforeUpdate = dirs && pendingMountedEls.has(el)
+ 
+     // disable recurse in beforeUpdate hooks
+     parentComponent && toggleRecurse(parentComponent, false)
+     if ((vnodeHook = newProps.onVnodeBeforeUpdate)) {
+       invokeVNodeHook(vnodeHook, parentComponent, n2, n1)
+     }
+-    if (dirs) {
++    if (dirs && !deferBeforeUpdate) {
+       invokeDirectiveHook(n2, n1, parentComponent, 'beforeUpdate')
+     }
+     parentComponent && toggleRecurse(parentComponent, true)
+@@ -983,6 +988,8 @@ function baseCreateRenderer(
+ 
+     if ((vnodeHook = newProps.onVnodeUpdated) || dirs) {
+       queuePostRenderEffect(() => {
++        deferBeforeUpdate &&
++          invokeDirectiveHook(n2, n1, parentComponent, 'beforeUpdate')
+         vnodeHook && invokeVNodeHook(vnodeHook, parentComponent, n2, n1)
+         dirs && invokeDirectiveHook(n2, n1, parentComponent, 'updated')
+       }, parentSuspense)
+diff --git a/packages/runtime-dom/__tests__/directives/vModel.spec.ts b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+index 867d4b6..3d3616c 100644
+--- a/packages/runtime-dom/__tests__/directives/vModel.spec.ts
++++ b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+@@ -2011,4 +2011,36 @@ describe('vModel', () => {
+     expect(number.selected).toBe(false)
+     expect(string.selected).toBe(true)
+   })
++
++  it.each([
++    ['text', 'old', 'new'],
++    ['checkbox', false, true],
++  ])(
++    'should use the latest value if %s input is patched before mounted',
++    async (type, initial, updated) => {
++      const show = ref(false)
++      const value = ref<unknown>(initial)
++      const Child = {
++        setup() {
++          value.value = updated
++          return () => null
++        },
++      }
++      const Parent = {
++        render: () => [
++          withVModel(
++            h('input', { type, 'onUpdate:modelValue': () => {} }),
++            value.value,
++          ),
++          h(Child),
++        ],
++      }
++      render(h({ render: () => (show.value ? h(Parent) : null) }), root)
++
++      show.value = true
++      await nextTick()
++      const input = root.querySelector('input')
++      expect(type === 'text' ? input.value : input.checked).toBe(updated)
++    },
++  )
+ })

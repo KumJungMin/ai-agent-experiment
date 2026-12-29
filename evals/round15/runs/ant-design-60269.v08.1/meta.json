@@ -1,0 +1,20 @@
+{
+ "id": "ant-design-60269",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 459,
+ "turns": 15,
+ "stop": "success",
+ "cost": 0.5499834,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 45275,
+  "cache_read_input_tokens": 129774,
+  "output_tokens": 8077
+ },
+ "denials": 0,
+ "report": "**Cause:** `@rc-component/form` appends each newly registered field to `fieldEntities`, and `errorFields` follows that order. A field inserted mid-form is therefore reported last, so `scrollToFirstError` picks the wrong one.\n\n**Change:** antd now sorts `errorFields` by DOM position, and `message` follows the new first error. This covers:\n- `onFinishFailed` and `scrollToFirstError` (`Form.tsx`)\n- `form.validateFields()` rejections, which had the same cause (`hooks/useForm.ts`)\n\n**Verified:** The four new tests fail on the old code and pass now. The form, config-provider and modal suites pass, as do type checking and lint. I had to generate the git-ignored `version.ts` to run them.\n\n**Not verified or changed:**\n- I didn't run the full test suite, a real browser or the CodeSandbox.\n- Fields with no locatable DOM node (`Form.List` errors, custom controls ignoring both `ref` and `id`) keep their original index.\n- `fieldEntities` itself is unchanged, so `getFieldsError()` and `onFieldsChange` still use registration order. That needs an upstream fix.",
+ "newTokens": 53364
+}

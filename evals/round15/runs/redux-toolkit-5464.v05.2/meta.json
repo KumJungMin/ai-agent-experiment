@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5464",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 121,
+ "turns": 12,
+ "stop": "success",
+ "cost": 0.5894733,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 51948,
+  "cache_read_input_tokens": 186335,
+  "output_tokens": 6816
+ },
+ "denials": 0,
+ "report": "**Cause:** Mounting a skipped `useInfiniteQuery` sends no request. The leak was in `fetchNextPage`/`fetchPreviousPage`: while skipped, they passed `skipToken` to the endpoint as a real arg. An on-scroll or effect-driven call would explain the report, but the issue doesn't show one.\n\n**Change** (`packages/toolkit/src/query/react/buildHooks.ts`): While skipped, these calls send no request and leave the cache untouched. They still return the usual promise object, which resolves to the uninitialized state (`unwrap()` gives `undefined`). I chose this over throwing, as `refetch` does, so scroll handlers don't crash. Types are unchanged; I updated the JSDoc.\n\n**Verified:** New tests cover `skipToken` and `skip: true`, before and after loading data, plus un-skipping. They fail without the fix. `buildHooks.test.tsx` and `infiniteQueries.test.ts` pass (125 tests), and `tsc` is clean.\n\n**Not verified:** the full test suite, the production build, the reporter's Next.js app and formatting (Prettier didn't pick up the repo style).",
+ "newTokens": 58778
+}

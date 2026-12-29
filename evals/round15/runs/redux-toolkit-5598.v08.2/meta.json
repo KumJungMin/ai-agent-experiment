@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5598",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 62,
+ "turns": 12,
+ "stop": "success",
+ "cost": 0.3290174,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 25335,
+  "cache_read_input_tokens": 126648,
+  "output_tokens": 5036
+ },
+ "denials": 0,
+ "report": "The issue is fixed: `fetchBaseQuery` now puts params in the query string, before any fragment.\n\n**Cause:** it checked for `?` and appended params on the whole URL, including the fragment.\n\n**Change:** in `fetchBaseQuery.ts`, the URL is split at the first `#`, params are merged into the first part, and the fragment is re-attached unchanged. URLs without a fragment build as before.\n\n**Verified:**\n- I added 10 tests: relative and absolute URLs, existing queries, and `?` or a second `#` inside fragments, each with the default and a custom serializer. All 10 fail on the old code.\n- The `fetchBaseQuery`, timeout and query utils test files pass, and type checking is clean.\n\n**Not verified:** the full test suite, lint, or a real server; tests check the request URL.\n\n**Left alone:** a `baseUrl` that itself contains a query or fragment is still joined incorrectly by `joinUrls`, with or without params. That is a separate cause.\n\nNothing is committed.",
+ "newTokens": 30385
+}

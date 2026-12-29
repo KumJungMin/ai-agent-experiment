@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5598",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 54,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.26731170000000004,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 24431,
+  "cache_read_input_tokens": 47813,
+  "output_tokens": 3102
+ },
+ "denials": 0,
+ "report": "The bug is fixed: `params` now go before the first `#`, and the fragment is preserved unchanged.\n\n**Cause:** `fetchBaseQuery` appended the serialized params to the end of the whole URL. It also searched the whole URL for `?`, including the fragment, when choosing between `?` and `&`.\n\n**Change:** `packages/toolkit/src/query/fetchBaseQuery.ts` splits off the fragment, picks the delimiter from what's left, adds the params, then reattaches the fragment. URLs without a fragment or without `params` behave as before.\n\n**Verified:**\n- Seven new cases cover relative, absolute, existing-query, `?`-in-fragment, multiple-`#`, empty-fragment and fragment-only URLs. Each runs with default and custom serialization; all fail without the fix and pass with it.\n- Another new test covers a fragment without params.\n- The `fetchBaseQuery` and query utils test files pass (144 tests), and `tsc --noEmit` is clean.\n\n**Not verified:** the full test suite, lint, build, or real network requests. A fragment in `baseUrl` itself is still not handled. Nothing is committed.",
+ "newTokens": 27541
+}

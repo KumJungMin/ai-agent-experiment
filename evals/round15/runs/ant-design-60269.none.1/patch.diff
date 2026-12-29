@@ -1,0 +1,154 @@
+diff --git a/components/form/Form.tsx b/components/form/Form.tsx
+index c002379..110be10 100644
+--- a/components/form/Form.tsx
++++ b/components/form/Form.tsx
+@@ -23,7 +23,7 @@ import type { FormContextProps } from './context';
+ import { FormContext, FormProvider, NoFormStyle, VariantContext } from './context';
+ import type { FeedbackIcons } from './FormItem';
+ import type { FormTooltipProps } from './FormItemLabel';
+-import useForm from './hooks/useForm';
++import useForm, { sortErrorInfo } from './hooks/useForm';
+ import type { FormInstance } from './hooks/useForm';
+ import useFormWarning from './hooks/useFormWarning';
+ import type { FormLabelAlign, ScrollFocusOptions } from './interface';
+@@ -241,7 +241,8 @@ const InternalForm: React.ForwardRefRenderFunction<FormRef, FormProps> = (props,
+     }
+   };
+ 
+-  const onInternalFinishFailed = (errorInfo: ValidateErrorEntity) => {
++  const onInternalFinishFailed = (originErrorInfo: ValidateErrorEntity) => {
++    const errorInfo = sortErrorInfo(originErrorInfo, wrapForm);
+     onFinishFailed?.(errorInfo);
+     if (errorInfo.errorFields.length) {
+       const fieldName = errorInfo.errorFields[0].name;
+diff --git a/components/form/__tests__/index.test.tsx b/components/form/__tests__/index.test.tsx
+index ab7434e..677100a 100644
+--- a/components/form/__tests__/index.test.tsx
++++ b/components/form/__tests__/index.test.tsx
+@@ -754,6 +754,78 @@ describe('Form', () => {
+       expect(inputNode).toHaveFocus();
+     });
+ 
++    it('should follow the DOM order when fields change dynamically', async () => {
++      const onFinishFailed = jest.fn();
++
++      const Demo = ({ list }: { list: string[] }) => (
++        <Form scrollToFirstError onFinishFailed={onFinishFailed}>
++          {list.map((name) => (
++            <Form.Item key={name} name={name} rules={[{ required: true, message: name }]}>
++              <Input />
++            </Form.Item>
++          ))}
++        </Form>
++      );
++
++      const { container, rerender } = render(<Demo list={['a', 'b', 'c']} />);
++
++      const submit = async () => {
++        fireEvent.submit(container.querySelector('form')!);
++        await waitFakeTimer();
++      };
++      const getErrorNames = () =>
++        onFinishFailed.mock.lastCall![0].errorFields.map(({ name }: any) => name[0]);
++
++      // Insert `d` & remove `b`
++      rerender(<Demo list={['d', 'a', 'c']} />);
++      await submit();
++      expect(getErrorNames()).toEqual(['d', 'a', 'c']);
++      expect(onFinishFailed.mock.lastCall![0].message).toBe('d');
++      expect(scrollIntoView).toHaveBeenLastCalledWith(
++        container.querySelector('#d'),
++        expect.any(Object),
++      );
++
++      // Reorder
++      rerender(<Demo list={['c', 'd', 'a']} />);
++      await submit();
++      expect(getErrorNames()).toEqual(['c', 'd', 'a']);
++      expect(scrollIntoView).toHaveBeenLastCalledWith(
++        container.querySelector('#c'),
++        expect.any(Object),
++      );
++    });
++
++    it('should put fields without DOM node after the others', async () => {
++      const onFinishFailed = jest.fn();
++      const Empty = () => null;
++
++      const { container } = render(
++        <Form scrollToFirstError onFinishFailed={onFinishFailed}>
++          {['empty1', 'empty2'].map((name) => (
++            <Form.Item key={name} name={name} rules={[{ required: true }]}>
++              <Empty />
++            </Form.Item>
++          ))}
++          <Form.Item name="input" rules={[{ required: true }]}>
++            <Input />
++          </Form.Item>
++        </Form>,
++      );
++      fireEvent.submit(container.querySelector('form')!);
++      await waitFakeTimer();
++
++      expect(onFinishFailed.mock.calls[0][0].errorFields.map(({ name }: any) => name[0])).toEqual([
++        'input',
++        'empty1',
++        'empty2',
++      ]);
++      expect(scrollIntoView).toHaveBeenCalledWith(
++        container.querySelector('#input'),
++        expect.any(Object),
++      );
++    });
++
+     // https://github.com/ant-design/ant-design/issues/28869
+     it('should work with Upload', async () => {
+       const uploadRef = React.createRef<any>();
+diff --git a/components/form/hooks/useForm.ts b/components/form/hooks/useForm.ts
+index 97ee8b6..66f2f12 100644
+--- a/components/form/hooks/useForm.ts
++++ b/components/form/hooks/useForm.ts
+@@ -1,5 +1,5 @@
+ import * as React from 'react';
+-import type { FormInstance as RcFormInstance } from '@rc-component/form';
++import type { FormInstance as RcFormInstance, ValidateErrorEntity } from '@rc-component/form';
+ import { useForm as useRcForm } from '@rc-component/form';
+ import { getDOM } from '@rc-component/util';
+ import scrollIntoView from 'scroll-into-view-if-needed';
+@@ -40,6 +40,36 @@ function getFieldDOMNode(name: NamePath, wrapForm: FormInstance) {
+   }
+ }
+ 
++/**
++ * Fields are registered in mount order, which differs from the page order once fields are
++ * inserted or moved dynamically. Sort `errorFields` by DOM position instead.
++ * Fields without a DOM node are placed at the end with their relative order kept.
++ */
++export function sortErrorInfo<Values>(
++  errorInfo: ValidateErrorEntity<Values>,
++  wrapForm: FormInstance<Values>,
++): ValidateErrorEntity<Values> {
++  if (errorInfo.errorFields.length < 2) {
++    return errorInfo;
++  }
++
++  const errorFields = errorInfo.errorFields
++    .map((field) => ({ field, node: getFieldDOMNode(field.name, wrapForm) }))
++    .sort((a, b) => {
++      if (!a.node || !b.node) {
++        return Number(!a.node) - Number(!b.node);
++      }
++      if (a.node === b.node) {
++        return 0;
++      }
++      return a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
++    })
++    .map(({ field }) => field);
++
++  // `message` is always the first error
++  return { ...errorInfo, message: errorFields[0].errors[0], errorFields };
++}
++
+ export default function useForm<Values = any>(form?: FormInstance<Values>): [FormInstance<Values>] {
+   const [rcForm] = useRcForm();
+   const itemsRef = React.useRef<Record<string, React.ReactElement>>({});

@@ -1,0 +1,20 @@
+{
+ "id": "react-38319",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 226,
+ "turns": 20,
+ "stop": "success",
+ "cost": 0.7542336999999999,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 55074,
+  "cache_read_input_tokens": 341126,
+  "output_tokens": 12254
+ },
+ "denials": 0,
+ "report": "The false key warning is fixed.\n\n**Cause:** as the issue says, for a fulfilled lazy node `validateChildKeys` only marked an element value. If the value was another lazy node, nothing was marked.\n\n**Change:** `validateChildKeys` (`packages/react/src/jsx/ReactJSXElement.js`) now recurses into the fulfilled value, covering any nesting depth.\n\n**Verified:**\n- New tests in `ReactFlightDOMBrowser-test.js` cover the inner lazy node blocked and already fulfilled. Both fail on the old code and pass now.\n- A control test confirms arrays still warn.\n- That file passes in dev and prod; ESLint and Prettier are clean.\n- The `react`, `react-client`, webpack Flight and `ReactDOMFizzServer` suites have 5 failures, in `ReactFlightDOMNode` and `ReactClassEquivalence`. Those two files also have 5 failures without my change.\n\n**Not verified:**\n- Flow can't run here (glibc too old).\n- The zip wasn't available, so I rebuilt its scenario from the description.\n- The Next.js app and #38289/#38284 are untested.\n\n**Not changed:** from reading only, `ReactFlightServer` doesn't mark lazy nodes returned by Server Components, a separate possible cause.",
+ "newTokens": 67348
+}

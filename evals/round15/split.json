@@ -1,0 +1,61 @@
+{
+ "dev": [
+  "ant-design-60269",
+  "core-16428",
+  "material-ui-50171",
+  "query-12540",
+  "react-37262",
+  "redux-toolkit-5464",
+  "core-16629",
+  "material-ui-49683",
+  "material-ui-49896",
+  "react-38319",
+  "redux-toolkit-5598",
+  "core-16120"
+ ],
+ "pilot": [
+  "ant-design-60261",
+  "core-16121",
+  "material-ui-49469",
+  "query-12906",
+  "react-38128",
+  "redux-toolkit-5660"
+ ],
+ "replaced": {
+  "query-12499": {
+   "by": "material-ui-49896",
+   "why": "all three upstream tests compare exact inline CSS"
+  }
+ },
+ "draw_order": [
+  "ant-design-60269",
+  "core-16428",
+  "material-ui-50171",
+  "query-12540",
+  "react-37262",
+  "redux-toolkit-5464",
+  "core-16629",
+  "material-ui-49683",
+  "query-12499",
+  "react-38319",
+  "redux-toolkit-5598",
+  "core-16120",
+  "material-ui-49896",
+  "redux-toolkit-5541",
+  "material-ui-49073",
+  "redux-toolkit-5595",
+  "material-ui-49479",
+  "redux-toolkit-5719",
+  "redux-toolkit-5593",
+  "redux-toolkit-5661"
+ ],
+ "unused_valid": [
+  "redux-toolkit-5541",
+  "material-ui-49073",
+  "redux-toolkit-5595",
+  "material-ui-49479",
+  "redux-toolkit-5719",
+  "redux-toolkit-5593",
+  "redux-toolkit-5661"
+ ]
+}

@@ -1,0 +1,10 @@
+---
+name: evidence-driven-development-v08
+description: Use when fixing a reported bug or issue, or changing a shared function or API. Checks the ticket's premise, then fixes the same cause on related paths, not only the reported case. Experimental v0.8.
+metadata:
+  version: "0.8"
+---
+Confirm the ticket's premise against code; reproduce when timing, environment or dependencies decide it. If contradicted, report evidence and skip unsupported changes.
+State the broken invariant in one line. Search the surrounding module for other paths that break it: parallel branches, async and error paths, cleanup, updates while work is pending. Fix those sharing the cause; only list the rest.
+Preserve old calls, wrappers and types. A new optional parameter must ignore callback arguments such as index, key or collection.
+Test the reported case and each path you fixed; each test must fail on the old code. Report evidence and gaps briefly.

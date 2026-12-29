@@ -1,0 +1,68 @@
+{
+ "old": {
+  "passed": 6,
+  "failed": [
+   "should scroll to the first invalid field in DOM order after replacing a field",
+   "should skip invalid fields without a DOM node",
+   "should skip visibility: hidden and hidden items without checkVisibility",
+   "should skip visibility: collapse and hidden items without checkVisibility",
+   "should fall back to DOM order when all invalid fields are hidden",
+   "should scroll to the local field when the first error is in a detached container"
+  ]
+ },
+ "upstream": {
+  "passed": 12,
+  "failed": []
+ },
+ "ant-design-60269.none.1": {
+  "passed": 9,
+  "failed": [
+   "should skip visibility: hidden and hidden items without checkVisibility",
+   "should skip visibility: collapse and hidden items without checkVisibility",
+   "should scroll to the portal field when the first error is in another document"
+  ]
+ },
+ "ant-design-60269.none.2": {
+  "passed": 9,
+  "failed": [
+   "should skip visibility: hidden and hidden items without checkVisibility",
+   "should skip visibility: collapse and hidden items without checkVisibility",
+   "should scroll to the portal field when the first error is in another document"
+  ]
+ },
+ "ant-design-60269.v05.1": {
+  "passed": 9,
+  "failed": [
+   "should skip visibility: hidden and hidden items without checkVisibility",
+   "should skip visibility: collapse and hidden items without checkVisibility",
+   "should scroll to the portal field when the first error is in another document"
+  ]
+ },
+ "ant-design-60269.v05.2": {
+  "passed": 9,
+  "failed": [
+   "should skip visibility: hidden and hidden items without checkVisibility",
+   "should skip visibility: collapse and hidden items without checkVisibility",
+   "should scroll to the portal field when the first error is in another document"
+  ]
+ },
+ "ant-design-60269.v08.1": {
+  "passed": 7,
+  "failed": [
+   "should skip invalid fields without a DOM node",
+   "should skip visibility: hidden and hidden items without checkVisibility",
+   "should skip visibility: collapse and hidden items without checkVisibility",
+   "should scroll to the local field when the first error is in a detached container",
+   "should scroll to the portal field when the first error is in another document"
+  ]
+ },
+ "ant-design-60269.v08.2": {
+  "passed": 8,
+  "failed": [
+   "should skip invalid fields without a DOM node",
+   "should skip visibility: hidden and hidden items without checkVisibility",
+   "should skip visibility: collapse and hidden items without checkVisibility",
+   "should scroll to the portal field when the first error is in another document"
+  ]
+ }
+}

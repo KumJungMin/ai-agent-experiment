@@ -1,0 +1,20 @@
+{
+ "id": "query-12540",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 221,
+ "turns": 11,
+ "stop": "success",
+ "cost": 0.6382236,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 49215,
+  "cache_read_input_tokens": 140711,
+  "output_tokens": 10804
+ },
+ "denials": 0,
+ "report": "The render loop from the issue is fixed: a component whose `select` throws now renders twice and settles in the error state.\n\n**Cause:** after a `select` error, every result recomputation set `errorUpdatedAt` to `Date.now()`. Since 5.105.2 (per the changelog), React applies observer options before subscribing. That recomputation therefore changed the snapshot and forced another render. Placeholder data also looped, because `select` was re-run each time.\n\n**Change (`queryObserver.ts`):** the timestamp is now recorded once, when `select` throws. `select` is memoized on its actual input, including placeholder data. I added core and React tests and a changeset.\n\n**Verified:** the loop tests fail without the fix. Full suites pass for query-core and the React, Preact, Vue, Solid and Svelte adapters.\n\n**Not verified:** the StackBlitz reproduction, ESLint, Prettier, and the other adapters.\n\n**Still loops, as before this fix:**\n- `useQueries` with an inline throwing `select`\n- a `placeholderData` function returning a new object each call, with a throwing `select`",
+ "newTokens": 60031
+}

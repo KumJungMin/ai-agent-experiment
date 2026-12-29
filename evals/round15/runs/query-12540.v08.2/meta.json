@@ -1,0 +1,20 @@
+{
+ "id": "query-12540",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 271,
+ "turns": 17,
+ "stop": "success",
+ "cost": 0.7781527999999999,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 57577,
+  "cache_read_input_tokens": 255035,
+  "output_tokens": 13310
+ },
+ "denials": 0,
+ "report": "**Cause:** An unchanged `select` error got `errorUpdatedAt = Date.now()` on every recompute. Each effect therefore produced a new snapshot, and React rendered again. This also looped with a stable `select`. The v5.105.2 trigger is probably #12230 (options now update before subscribing), inferred from the changelog.\n\n**Change (`query-core`, plus changeset):**\n- `QueryObserver` records the timestamp when `select` throws.\n- A `select` that throws on placeholder data is now memoized; it looped too.\n- `QueriesObserver` adopts the error from the current render. `useQueries` looped because inline selectors create a new error each time.\n\n**Verified:** I reproduced the loop on the old code for all three paths, and every new test fails there. The core, React, Preact, Solid, Vue, Svelte, Lit and Angular suites pass, as do lint and core/React type checks. Ad hoc StrictMode runs settled.\n\n**Not verified:** the StackBlitz, older releases, or Suspense-specific loops. With `structuralSharing: false`, a placeholder function returning new objects may still loop.",
+ "newTokens": 70903
+}

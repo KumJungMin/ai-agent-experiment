@@ -1,0 +1,70 @@
+diff --git a/packages/toolkit/src/query/fetchBaseQuery.ts b/packages/toolkit/src/query/fetchBaseQuery.ts
+index e226c20..aad56d9 100644
+--- a/packages/toolkit/src/query/fetchBaseQuery.ts
++++ b/packages/toolkit/src/query/fetchBaseQuery.ts
+@@ -316,11 +316,14 @@ export function fetchBaseQuery({
+       }
+ 
+       if (params) {
+-        const divider = ~url.indexOf('?') ? '&' : '?'
++        // Params belong to the query string, which ends at the first `#`
++        const [urlWithoutFragment] = url.split('#', 1)
++        const fragment = url.slice(urlWithoutFragment.length)
++        const divider = ~urlWithoutFragment.indexOf('?') ? '&' : '?'
+         const query = paramsSerializer
+           ? paramsSerializer(params)
+           : new URLSearchParams(stripUndefined(params))
+-        url += divider + query
++        url = urlWithoutFragment + divider + query + fragment
+       }
+ 
+       url = joinUrls(baseUrl, url)
+diff --git a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+index ade47e5..276e8b0 100644
+--- a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
++++ b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+@@ -631,6 +631,44 @@ describe('fetchBaseQuery', () => {
+       expect(request.url).toEqual(`${baseUrl}/echo?apple=fruit&randy=null`)
+     })
+ 
++    it.each([
++      ['/echo#section', '/echo?a=1#section'],
++      ['/echo?old=value#section', '/echo?old=value&a=1#section'],
++      ['/echo#section?tab=2', '/echo?a=1#section?tab=2'],
++      ['/echo?old=value#one?x#two', '/echo?old=value&a=1#one?x#two'],
++      ['/echo#', '/echo?a=1#'],
++      [`${baseUrl}/echo#section`, '/echo?a=1#section'],
++    ])(
++      'should insert params before the url fragment in %s',
++      async (url, expected) => {
++        const { meta } = await baseQuery(
++          { url, params: { a: 1 } },
++          commonBaseQueryApi,
++          {},
++        )
++
++        expect(meta?.request.url).toEqual(`${baseUrl}${expected}`)
++      },
++    )
++
++    it('should insert paramsSerializer output before the url fragment', async () => {
++      const baseQuery = fetchBaseQuery({
++        baseUrl,
++        paramsSerializer: (params: Record<string, unknown>) =>
++          queryString.stringify(params, { arrayFormat: 'bracket' }),
++      })
++
++      const { meta } = await baseQuery(
++        { url: '/echo?old=value#section', params: { a: [1, 2] } },
++        commonBaseQueryApi,
++        {},
++      )
++
++      expect(meta?.request.url).toEqual(
++        `${baseUrl}/echo?old=value&a[]=1&a[]=2#section`,
++      )
++    })
++
+     it('should support a paramsSerializer', async () => {
+       const baseQuery = fetchBaseQuery({
+         baseUrl,

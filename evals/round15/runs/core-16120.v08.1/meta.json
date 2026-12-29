@@ -1,0 +1,20 @@
+{
+ "id": "core-16120",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 173,
+ "turns": 14,
+ "stop": "success",
+ "cost": 0.7584998999999999,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 58600,
+  "cache_read_input_tokens": 120126,
+  "output_tokens": 13264
+ },
+ "denials": 0,
+ "report": "The bug is confirmed and fixed. \n\n**Cause:** when a child changes its parent's state during a flush-time mount, the parent re-renders before queued `mounted` hooks run. A directive's `beforeUpdate` therefore ran first, and the stale `mounted` overwrote its value.\n\n**Change:** elements with queued `mounted` directive hooks are now tracked, and `beforeUpdate` is queued behind them (`renderer.ts`, `directives.ts`). Pending Suspense branches and hydration (`hydration.ts`) had the same cause and are fixed too.\n\n**Trade-off:** in this case only, `beforeUpdate` runs after the DOM patch.\n\n**Verified:** five new tests fail on the old source and pass now: hook order, pending Suspense, hydration, and `v-model` text and checkbox. The full unit suite and `tsc` pass.\n\n**Not verified or changed:**\n- I didn't run the playground in a browser, or the e2e tests.\n- `onVnodeBeforeUpdate` and component `beforeUpdate` can still precede `mounted`.\n- From reading the code, a resolved Suspense nested in a pending one may still misorder hooks.",
+ "newTokens": 71874
+}

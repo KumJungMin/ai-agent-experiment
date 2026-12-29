@@ -1,0 +1,20 @@
+{
+ "id": "ant-design-60269",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 289,
+ "turns": 13,
+ "stop": "success",
+ "cost": 0.5287564,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 45546,
+  "cache_read_input_tokens": 186023,
+  "output_tokens": 6346
+ },
+ "denials": 0,
+ "report": "**Cause:** `@rc-component/form` appends fields in mount order. After inserting or moving a `Form.Item`, `errorFields[0]` may not be the first error on the page, so `scrollToFirstError` goes to the wrong field.\n\n**Change:** On a failed submit, `Form` now sorts `errorFields` by DOM position before calling `onFinishFailed` and scrolling. This is `sortErrorInfo` in `components/form/hooks/useForm.ts`. `message` still matches the first error, and fields with no DOM node go last.\n\n**Verified:** Two new tests (insert/remove/reorder, and fields without DOM nodes) fail without the fix and pass with it. All form tests, the ConfigProvider form tests, ESLint on the changed files and `tsc` pass. I had to generate the gitignored `version.ts` to run the tests.\n\n**Not covered:**\n- Errors from calling `form.validateFields()` directly keep mount order; that needs a change in `@rc-component/form`.\n- I didn't test in a real browser or run the full test suite.",
+ "newTokens": 51906
+}

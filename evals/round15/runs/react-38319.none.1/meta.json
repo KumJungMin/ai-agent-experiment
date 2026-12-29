@@ -1,0 +1,20 @@
+{
+ "id": "react-38319",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 190,
+ "turns": 15,
+ "stop": "success",
+ "cost": 0.5870338999999999,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 49131,
+  "cache_read_input_tokens": 180127,
+  "output_tokens": 7884
+ },
+ "denials": 0,
+ "report": "The false key warning is fixed.\n\n**Cause:** for a fulfilled lazy node, `validateChildKeys` only marked the value if it was an element. If the value was another lazy node, nothing was marked, so the reconciler warned.\n\n**Change:** `validateChildKeys` (`ReactJSXElement.js`) now recurses into the fulfilled value. I added two tests to `ReactFlightDOMBrowser-test.js`: the issue's scenario, and the same element in an array, which must still warn.\n\n**Verified:**\n- The scenario test fails without the fix with the reported warning, and passes with it.\n- That test file passes in the default, stable and production runs; ESLint and Prettier pass.\n- In the wider React, Flight and Fizz run, five other tests fail (`ReactClassEquivalence`, `ReactFlightDOMNode` Buffer pool). They also fail without the fix.\n\n**Not verified:**\n- Flow can't run here (glibc too old).\n- I didn't have the zip, so I rebuilt the repro from the issue text.\n- I didn't test the Next.js app, #38284, #38289 or the full test suite.\n\nNothing is committed.",
+ "newTokens": 57029
+}

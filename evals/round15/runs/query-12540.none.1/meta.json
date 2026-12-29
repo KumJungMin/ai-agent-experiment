@@ -1,0 +1,20 @@
+{
+ "id": "query-12540",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 199,
+ "turns": 12,
+ "stop": "success",
+ "cost": 0.5437824,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 38687,
+  "cache_read_input_tokens": 203844,
+  "output_tokens": 9661
+ },
+ "denials": 0,
+ "report": "**Cause:** when `select` threw, `createResult` set `errorUpdatedAt` to `Date.now()` on every call, even when it reused the stored error. If a millisecond passed between render and effects, the snapshot changed. React re-rendered, the inline `select` threw again, and it looped. `placeholderData` that made `select` throw also looped, because that error was never memoized.\n\n**Change** (`packages/query-core/src/queryObserver.ts`): the timestamp is now recorded once, when `select` throws. Select errors from `placeholderData` are memoized. I added a changeset and tests in `query-core` and `react-query`.\n\n**Verified:**\n- The new tests fail without the fix (React reports \"Maximum update depth exceeded\") and pass with it.\n- The query-core, preact, solid, vue and svelte suites pass.\n- In react-query, only my two new tests failed, on timing. I corrected them and `useQuery.test.tsx` now passes; I didn't rerun the full suite.\n- Type checks pass for query-core and react-query.\n\n**Not verified:** the StackBlitz reproduction, why the loop first appeared in 5.105.2, Angular and Lit, and ESLint/Prettier (config or binary missing).",
+ "newTokens": 48364
+}

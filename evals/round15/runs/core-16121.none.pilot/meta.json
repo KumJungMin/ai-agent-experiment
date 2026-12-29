@@ -1,0 +1,20 @@
+{
+ "id": "core-16121",
+ "arm": "none",
+ "rep": "pilot",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 419,
+ "turns": 13,
+ "stop": "success",
+ "cost": 0.8396744999999999,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 58971,
+  "cache_read_input_tokens": 261966,
+  "output_tokens": 15757
+ },
+ "denials": 0,
+ "report": "`<Transition appear>` nested in another node now runs its enter transition inside `<Suspense>`.\n\n**Cause:** `mountElement` skips enter hooks while Suspense is pending, expecting the move on resolve to call them. That move only reaches the branch's root nodes.\n\n**Change**\n- `renderer.ts`: nested elements call `beforeEnter` on mount. `enter` waits for resolve and is skipped if the element has since left.\n- `BaseTransition.ts`: `enter` is skipped if the transition is unmounting.\n- `Suspense.ts`: a nested boundary in a still-visible branch no longer defers its effects to its pending parent. This also affects `mounted` hooks; otherwise elements could stick in their enter-from state.\n\n**Verified:** the full unit suite, type check, lint and formatting pass. New tests in `Suspense.spec.ts` cover sync, async, removal while pending and nested boundaries; the main ones fail without the fix.\n\n**Not verified:** actual CSS animation or the e2e suite, as I found no browser here. Unchanged: elements newly mounted while Suspense is hydrating, or in a visible branch while another is pending, still skip enter.",
+ "newTokens": 74744
+}

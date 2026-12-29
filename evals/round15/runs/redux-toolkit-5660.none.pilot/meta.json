@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5660",
+ "arm": "none",
+ "rep": "pilot",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 255,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.35387850000000004,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 24711,
+  "cache_read_input_tokens": 82568,
+  "output_tokens": 6970
+ },
+ "denials": 2,
+ "report": "**Cause:** `autoBatchEnhancer` kept raw callbacks in a `Set`, so duplicate registrations shared one entry, and removing one removed both. It also iterated that live set, so subscription changes made during a flush took effect immediately.\n\n**Change:** In `packages/toolkit/src/autoBatchEnhancer.ts`, listeners are now stored in a `Map` keyed by each subscription's own wrapper. Flushes iterate over a snapshot. I added three tests, each run against all six queue configurations:\n- duplicate callbacks\n- subscribing during a flush\n- unsubscribing during a flush\n\n**Verified:** All 18 new test cases failed before the fix and pass now. The full toolkit suite passes (1658 tests), and `tsc --noEmit` reports no errors.\n\n**Not verified:**\n- I didn't run the issue's script itself; the duplicate-callback test covers the same sequence.\n- I didn't test a built package or other Redux versions.\n- Prettier's check fails on both files because it found no config in the container and used its defaults. The unmodified source fails too.\n\nNothing is committed.",
+ "newTokens": 31693
+}

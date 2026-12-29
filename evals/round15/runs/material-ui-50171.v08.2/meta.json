@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-50171",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 174,
+ "turns": 13,
+ "stop": "success",
+ "cost": 0.4971032,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 42941,
+  "cache_read_input_tokens": 184636,
+  "output_tokens": 5815
+ },
+ "denials": 0,
+ "report": "**Cause:** `FocusTrap` called plain `element.focus()` when restoring focus, so the browser scrolled the page to the trigger. Opening the trap and pulling escaped focus back did the same.\n\n**Change:** In `FocusTrap.tsx`, these moves now use `focus({ preventScroll: true })`: open, close/unmount, returning escaped focus, and effect re-runs (Strict Mode/`<Activity>`). Tab navigation still scrolls, so tabbed elements stay visible.\n\n**Verified:** I added six tests. Five fail on the old code; the sixth guards Tab scrolling. The FocusTrap, Modal, Dialog, Popover, Menu, Select and Drawer suites pass in jsdom, as do lint and type checks.\n\n**Not verified:** Real scrolling. The container has no browser, so tests check the `focus()` options, and I didn't run the StackBlitz demo.\n\n**Left unchanged:** `Menu` focuses its own items on open through `MenuList`/`MenuItem`, which still allows scrolling. Long menus need that to reveal the selected item, but a menu with `disablePortal` could still scroll its container on open.",
+ "newTokens": 48770
+}

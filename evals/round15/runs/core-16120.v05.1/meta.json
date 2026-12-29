@@ -1,0 +1,20 @@
+{
+ "id": "core-16120",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 153,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.6781111999999999,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 53883,
+  "cache_read_input_tokens": 93612,
+  "output_tokens": 11397
+ },
+ "denials": 0,
+ "report": "**Cause:** When a child changes parent state during setup, the parent re-renders before queued post-render hooks run. An element's directive `mounted` hook therefore fired after `beforeUpdate`, with its original binding, so `vModelText` restored the stale value.\n\n**Change (`runtime-core`):**\n- Patching an element with a pending directive mount now runs its queued mounted hooks first, untracked.\n- Inside a pending Suspense, `mounted` stays deferred but receives the latest binding, so `beforeUpdate` still precedes it there.\n- Hydration uses the same logic.\n\n**Verified:** I added five tests: ordering, resolved Suspense, pending Suspense, dependency tracking and `v-model`. Four fail without the fix; the tracking test is only a guard. The full unit suite (4005 tests), `tsc` and ESLint on changed files pass.\n\n**Not verified:** the exact playground in a browser, e2e tests, and the hydration path with a dedicated test.\n\n**Side effect:** in this case, `mounted` can run before template refs are set and before descendants' mounted hooks.",
+ "newTokens": 65288
+}

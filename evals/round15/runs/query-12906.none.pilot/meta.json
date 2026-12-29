@@ -1,0 +1,20 @@
+{
+ "id": "query-12906",
+ "arm": "none",
+ "rep": "pilot",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 364,
+ "turns": 26,
+ "stop": "success",
+ "cost": 1.3907479999999997,
+ "usage": {
+  "input_tokens": 30,
+  "cache_creation_input_tokens": 77595,
+  "cache_read_input_tokens": 746396,
+  "output_tokens": 31015
+ },
+ "denials": 6,
+ "report": "Both issues are fixed in `createPersister.ts`.\n\n**Cause:** Both deferred timers used the live query without checking that it still held their result.\n\n**Change:**\n- **Restore:** the timestamp update and refetch are skipped if the query was removed or cancelled, or its data was replaced. Storage is left alone.\n- **Save:** the fetched result is persisted as soon as the query applies it, not in a later task. Later `setQueryData` calls stay in memory, and an explicit `persistQueryByKey` isn't overwritten.\n- A fetch cancelled before its result is applied no longer writes to storage.\n\nI added 10 tests and a changeset.\n\n**Verified:**\n- All 113 package tests pass; seven of the new ones fail on the old code.\n- The React and Preact fine-grained persister tests pass.\n- Lint, formatting and type checks (current TypeScript and 5.7) are clean.\n\n**Not verified:** other TypeScript versions, the package build, the full monorepo suite, and real browser or React Native storage.",
+ "newTokens": 108640
+}

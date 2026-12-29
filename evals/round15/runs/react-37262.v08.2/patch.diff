@@ -1,0 +1,87 @@
+diff --git a/packages/react-dom-bindings/src/client/ReactDOMComponent.js b/packages/react-dom-bindings/src/client/ReactDOMComponent.js
+index 670f7b7..fb786a1 100644
+--- a/packages/react-dom-bindings/src/client/ReactDOMComponent.js
++++ b/packages/react-dom-bindings/src/client/ReactDOMComponent.js
+@@ -3146,12 +3146,13 @@ export function hydrateProperties(
+   // TODO: Make sure that we check isMounted before firing any of these events.
+   switch (tag) {
+     case 'dialog':
++      listenToNonDelegatedEvent('beforetoggle', domElement);
++      listenToNonDelegatedEvent('toggle', domElement);
+       listenToNonDelegatedEvent('cancel', domElement);
+       listenToNonDelegatedEvent('close', domElement);
+       break;
+     case 'iframe':
+     case 'object':
+-    case 'embed':
+       // We listen to this event in case to ensure emulated bubble
+       // listeners still fire for the load event.
+       listenToNonDelegatedEvent('load', domElement);
+@@ -3164,13 +3165,10 @@ export function hydrateProperties(
+         listenToNonDelegatedEvent(mediaEventTypes[i], domElement);
+       }
+       break;
+-    case 'source':
+-      // We listen to this event in case to ensure emulated bubble
+-      // listeners still fire for the error event.
+-      listenToNonDelegatedEvent('error', domElement);
+-      break;
+     case 'img':
+     case 'image':
++    case 'embed':
++    case 'source':
+     case 'link':
+       // We listen to these events in case to ensure emulated bubble
+       // listeners still fire for error and load events.
+diff --git a/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js b/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
+index 8361b6f..4ed6afc 100644
+--- a/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
++++ b/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
+@@ -604,6 +604,47 @@ describe('ReactDOMEventListener', () => {
+     }
+   });
+ 
++  // These events are attached per element, so hydration has to attach the same
++  // ones as a client render.
++  [
++    ['dialog', 'beforetoggle', 'onBeforeToggle'],
++    ['dialog', 'toggle', 'onToggle'],
++    ['dialog', 'cancel', 'onCancel'],
++    ['dialog', 'close', 'onClose'],
++    ['embed', 'error', 'onError'],
++    ['embed', 'load', 'onLoad'],
++    ['source', 'error', 'onError'],
++    ['source', 'load', 'onLoad'],
++  ].forEach(([Tag, eventName, propName]) => {
++    it(`should dispatch ${eventName} for hydrated ${Tag} elements`, async () => {
++      const container = document.createElement('div');
++      document.body.appendChild(container);
++
++      try {
++        const ref = React.createRef();
++        const handler = jest.fn();
++        const tree = (
++          <div>
++            <Tag ref={ref} {...{[propName]: handler}} />
++          </div>
++        );
++        container.innerHTML = ReactDOMServer.renderToString(tree);
++        const serverNode = container.querySelector(Tag);
++        await act(() => {
++          ReactDOMClient.hydrateRoot(container, tree);
++        });
++        expect(ref.current).toBe(serverNode);
++
++        await act(() => {
++          serverNode.dispatchEvent(new Event(eventName, {bubbles: false}));
++        });
++        expect(handler).toHaveBeenCalledTimes(1);
++      } finally {
++        document.body.removeChild(container);
++      }
++    });
++  });
++
+   it('should dispatch load for embed elements', async () => {
+     const container = document.createElement('div');
+     document.body.appendChild(container);

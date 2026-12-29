@@ -1,0 +1,204 @@
+diff --git a/components/form/Form.tsx b/components/form/Form.tsx
+index c002379..110be10 100644
+--- a/components/form/Form.tsx
++++ b/components/form/Form.tsx
+@@ -23,7 +23,7 @@ import type { FormContextProps } from './context';
+ import { FormContext, FormProvider, NoFormStyle, VariantContext } from './context';
+ import type { FeedbackIcons } from './FormItem';
+ import type { FormTooltipProps } from './FormItemLabel';
+-import useForm from './hooks/useForm';
++import useForm, { sortErrorInfo } from './hooks/useForm';
+ import type { FormInstance } from './hooks/useForm';
+ import useFormWarning from './hooks/useFormWarning';
+ import type { FormLabelAlign, ScrollFocusOptions } from './interface';
+@@ -241,7 +241,8 @@ const InternalForm: React.ForwardRefRenderFunction<FormRef, FormProps> = (props,
+     }
+   };
+ 
+-  const onInternalFinishFailed = (errorInfo: ValidateErrorEntity) => {
++  const onInternalFinishFailed = (originErrorInfo: ValidateErrorEntity) => {
++    const errorInfo = sortErrorInfo(originErrorInfo, wrapForm);
+     onFinishFailed?.(errorInfo);
+     if (errorInfo.errorFields.length) {
+       const fieldName = errorInfo.errorFields[0].name;
+diff --git a/components/form/__tests__/index.test.tsx b/components/form/__tests__/index.test.tsx
+index ab7434e..907af02 100644
+--- a/components/form/__tests__/index.test.tsx
++++ b/components/form/__tests__/index.test.tsx
+@@ -1,7 +1,7 @@
+ import type { ChangeEventHandler } from 'react';
+ import React, { version as ReactVersion, useEffect, useRef, useState } from 'react';
+-import { AlertFilled } from '@ant-design/icons';
+ import { createCache, extractStyle, StyleProvider } from '@ant-design/cssinjs';
++import { AlertFilled } from '@ant-design/icons';
+ import { clsx } from 'clsx';
+ import scrollIntoView from 'scroll-into-view-if-needed';
+ 
+@@ -754,6 +754,93 @@ describe('Form', () => {
+       expect(inputNode).toHaveFocus();
+     });
+ 
++    describe('dynamic fields', () => {
++      const IdInput = ({ id }: { id?: string }) => <input id={id} />;
++
++      let form: FormInstance;
++
++      const Demo: React.FC<{
++        names: string[];
++        children?: React.ReactNode;
++        onFinishFailed?: (info: any) => void;
++      }> = ({ names, children = <Input />, onFinishFailed }) => {
++        [form] = Form.useForm();
++        return (
++          <Form form={form} name="dynamic" scrollToFirstError onFinishFailed={onFinishFailed}>
++            {names.map((name) => (
++              <Form.Item key={name} name={name} rules={[{ required: true }]}>
++                {children}
++              </Form.Item>
++            ))}
++          </Form>
++        );
++      };
++
++      const getNames = (info: any) => info.errorFields.map((field: any) => field.name[0]);
++
++      it.each([
++        ['ref', <Input key="ref" />],
++        ['id', <IdInput key="id" />],
++      ])('should follow page order on submit, located by %s', async (_, children) => {
++        const onFinishFailed = jest.fn();
++        const { container, rerender } = render(<Demo names={['a', 'b', 'c']}>{children}</Demo>);
++
++        // Insert one and remove one
++        rerender(
++          <Demo names={['new', 'a', 'c']} onFinishFailed={onFinishFailed}>
++            {children}
++          </Demo>,
++        );
++        fireEvent.submit(container.querySelector('form')!);
++        await waitFakeTimer();
++
++        expect(getNames(onFinishFailed.mock.calls[0][0])).toEqual(['new', 'a', 'c']);
++        expect((scrollIntoView as any).mock.calls[0][0]).toBe(
++          document.getElementById('dynamic_new'),
++        );
++      });
++
++      it('should follow page order when validateFields rejects', async () => {
++        const { rerender } = render(<Demo names={['a', 'b', 'c']} />);
++        rerender(<Demo names={['c', 'new', 'a']} />);
++
++        const onAll = jest.fn();
++        const onPartial = jest.fn();
++        form.validateFields().catch(onAll);
++        form.validateFields(['a', 'new'], { validateOnly: true }).catch(onPartial);
++        await waitFakeTimer();
++
++        expect(getNames(onAll.mock.calls[0][0])).toEqual(['c', 'new', 'a']);
++        expect(onAll.mock.calls[0][0]).toEqual(
++          expect.objectContaining({ values: expect.any(Object), outOfDate: expect.any(Boolean) }),
++        );
++        expect(onAll.mock.calls[0][0].message).toBe("'c' is required");
++        expect(getNames(onPartial.mock.calls[0][0])).toEqual(['new', 'a']);
++      });
++
++      it('should keep the index of fields without DOM node', async () => {
++        const NoIdInput = () => <input />;
++        const onFinishFailed = jest.fn();
++
++        const getForm = (names: string[]) => (
++          <Form onFinishFailed={onFinishFailed}>
++            {names.map((name) => (
++              <Form.Item key={name} name={name} rules={[{ required: true }]}>
++                {name === 'unknown' ? <NoIdInput /> : <Input />}
++              </Form.Item>
++            ))}
++          </Form>
++        );
++
++        const { container, rerender } = render(getForm(['a', 'unknown', 'b']));
++        rerender(getForm(['new', 'a', 'unknown', 'b']));
++        fireEvent.submit(container.querySelector('form')!);
++        await waitFakeTimer();
++
++        expect(getNames(onFinishFailed.mock.calls[0][0])).toEqual(['new', 'unknown', 'a', 'b']);
++      });
++    });
++
+     // https://github.com/ant-design/ant-design/issues/28869
+     it('should work with Upload', async () => {
+       const uploadRef = React.createRef<any>();
+diff --git a/components/form/hooks/useForm.ts b/components/form/hooks/useForm.ts
+index 97ee8b6..7ddaf98 100644
+--- a/components/form/hooks/useForm.ts
++++ b/components/form/hooks/useForm.ts
+@@ -1,5 +1,5 @@
+ import * as React from 'react';
+-import type { FormInstance as RcFormInstance } from '@rc-component/form';
++import type { FormInstance as RcFormInstance, ValidateErrorEntity } from '@rc-component/form';
+ import { useForm as useRcForm } from '@rc-component/form';
+ import { getDOM } from '@rc-component/util';
+ import scrollIntoView from 'scroll-into-view-if-needed';
+@@ -40,6 +40,43 @@ function getFieldDOMNode(name: NamePath, wrapForm: FormInstance) {
+   }
+ }
+ 
++/**
++ * Fields are validated in register order, which differs from the page order once a field is
++ * inserted dynamically. Sort `errorFields` by DOM position instead.
++ * Fields without a DOM node (e.g. `Form.List`) keep their original index.
++ */
++export function sortErrorInfo<Values>(
++  errorInfo: ValidateErrorEntity<Values>,
++  wrapForm: FormInstance<Values>,
++): ValidateErrorEntity<Values> {
++  const nodes = errorInfo.errorFields.map(({ name }) => {
++    const node = getFieldDOMNode(name, wrapForm);
++    return node?.isConnected ? node : null;
++  });
++
++  const sortedFields = errorInfo.errorFields
++    .map((field, index) => ({ field, node: nodes[index]! }))
++    .filter(({ node }) => node)
++    .sort((a, b) => {
++      if (a.node === b.node) {
++        return 0;
++      }
++      return a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
++    })
++    .map(({ field }) => field);
++
++  const errorFields = errorInfo.errorFields.map((field, index) =>
++    nodes[index] ? sortedFields.shift()! : field,
++  );
++
++  return {
++    ...errorInfo,
++    // `message` is always the first error
++    message: errorFields[0]?.errors[0] ?? errorInfo.message,
++    errorFields,
++  };
++}
++
+ export default function useForm<Values = any>(form?: FormInstance<Values>): [FormInstance<Values>] {
+   const [rcForm] = useRcForm();
+   const itemsRef = React.useRef<Record<string, React.ReactElement>>({});
+@@ -58,6 +95,18 @@ export default function useForm<Values = any>(form?: FormInstance<Values>): [For
+             }
+           },
+         },
++        validateFields: (...args: any[]) => {
++          const promise = (rcForm.validateFields as (...params: any[]) => Promise<any>)(
++            ...args,
++          ).catch((errorInfo: ValidateErrorEntity<Values>) =>
++            Promise.reject(sortErrorInfo(errorInfo, wrapForm)),
++          );
++
++          // Same as `@rc-component/form`: do not throw in console when user ignores the rejection
++          promise.catch(() => {});
++
++          return promise;
++        },
+         scrollToField: (name: NamePath, options: ScrollOptions = {}) => {
+           const { focus, ...restOpt } = options;
+           const node = getFieldDOMNode(name, wrapForm);

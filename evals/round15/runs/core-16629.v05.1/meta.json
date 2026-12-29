@@ -1,0 +1,20 @@
+{
+ "id": "core-16629",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 107,
+ "turns": 9,
+ "stop": "success",
+ "cost": 0.3953962,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 30367,
+  "cache_read_input_tokens": 110320,
+  "output_tokens": 6499
+ },
+ "denials": 1,
+ "report": "**Cause:** In compat mode without mixins or extends, `resolveMergedOptions` stored the first instance's `parent` proxy and `propsData` in the app-wide options cache.\n\n**Change:**\n- The cache no longer holds per-instance data.\n- `$options.parent` and `$options.propsData` remain as per-instance getters, now in a shared `resolveCompatOptions` helper.\n- Prop defaults reading `this.$options` use it too. Previously they saw the first instance's values, or none with a mixin.\n\n**Behaviour change:** without a mixin, these two keys are now non-enumerable on `$options`, so spreading it skips them. This already happened with a mixin.\n\n**Verified:** All 1,444 `runtime-core` and `vue-compat` unit tests passed. I then fixed a type error in a new test; that file, type-check, lint and formatting pass. New tests cover the cache after unmount, with and without a mixin, and per-instance values. The no-mixin and per-instance tests fail on the old source.\n\n**Not verified:** the playground link, production builds, e2e tests or heap snapshots.",
+ "newTokens": 36878
+}

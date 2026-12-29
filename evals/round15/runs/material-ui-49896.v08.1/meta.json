@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49896",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 92,
+ "turns": 5,
+ "stop": "success",
+ "cost": 0.3285555,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 29841,
+  "cache_read_input_tokens": 52748,
+  "output_tokens": 3950
+ },
+ "denials": 0,
+ "report": "**Cause:** `maxWidth` handled a missing `breakpoints.unit` as a non-`px` unit, then read it without optional chaining.\n\n**Change:**\n- `sizing.ts`: a missing unit now defaults to `px`, so your two examples return `600` and `900`.\n- `createContainer.tsx`: beyond the issue, I fixed the same `undefined` suffix in the `fixed` and `maxWidth` styles.\n\n**Verified:** I added four tests, including responsive values without a theme. All four fail on the old source and pass now. The `mui-system` node tests, its type check, and ESLint on both folders pass.\n\n**Not verified:** browser tests and other packages' tests.\n\n**Left unchanged:**\n- Material UI's `Dialog.js` appends `theme.breakpoints.unit` the same way. `createTheme` always sets a unit, so only hand-built themes are affected.\n- `maxWidth: 'xs'` still returns `'xs'` because its breakpoint value is `0`.\n- A default breakpoint used with a non-`px` theme still takes the theme's unit, e.g. `600rem`.",
+ "newTokens": 33799
+}

@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49896",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 41,
+ "turns": 5,
+ "stop": "success",
+ "cost": 0.2197349,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 19628,
+  "cache_read_input_tokens": 36069,
+  "output_tokens": 2761
+ },
+ "denials": 0,
+ "report": "**Cause:** The report is correct. In `maxWidth`, a missing `unit` passed the `!== 'px'` check, and the code then read `props.theme.breakpoints.unit`. That threw without a theme and produced `900undefined` with a partial one.\n\n**Change:** `sizing.ts` now defaults the unit to `'px'` and uses that value in both places. Custom units still work.\n\n**Verified:**\n- I added three tests: no or empty theme, theme without a unit, and responsive arrays/objects without a theme. All three fail on the old code and pass now.\n- The sizing, breakpoints, `styleFunctionSx` and Box tests pass, as do Prettier, ESLint and the `mui-system` type check.\n\n**Not verified:** the full test suite and browser tests.\n\n**Left unchanged:**\n- If a theme uses `rem` but lacks the requested key, the default pixel value still gets the theme's unit (`600rem`).\n- `maxWidth: 'xs'` with a value of 0 still outputs `'xs'`.\n- `Container` and `Dialog` also read `unit` directly, but they need a full theme, and `createTheme` always sets it.",
+ "newTokens": 22397
+}

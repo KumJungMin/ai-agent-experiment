@@ -1,0 +1,56 @@
+diff --git a/components/input/__tests__/style.test.tsx b/components/input/__tests__/style.test.tsx
+new file mode 100644
+index 0000000..881a059
+--- /dev/null
++++ b/components/input/__tests__/style.test.tsx
+@@ -0,0 +1,23 @@
++import React from 'react';
++
++import Input from '..';
++import { render } from '../../../tests/utils';
++import DatePicker from '../../date-picker';
++import InputNumber from '../../input-number';
++import Mentions from '../../mentions';
++
++// The initial border is `medium currentcolor`, which would flash when transitioning to other variants
++const borderReset = 'border: 0 none transparent';
++
++const cases: [selector: string, node: React.ReactElement][] = [
++  ['.ant-input-borderless', <Input key="input" variant="borderless" />],
++  ['.ant-input-number-borderless', <InputNumber key="number" variant="borderless" />],
++  ['.ant-picker-borderless', <DatePicker key="picker" variant="borderless" />],
++  ['.ant-mentions-borderless', <Mentions key="mentions" variant="borderless" />],
++  ['.ant-input-group-addon', <Input key="addon" variant="borderless" addonBefore="addon" />],
++];
++
++it.each(cases)('borderless %s should reset border width and color', (selector, node) => {
++  const { container } = render(node);
++  expect(container.querySelector(selector)).toHaveStyle(borderReset);
++});
+diff --git a/components/input/style/index.ts b/components/input/style/index.ts
+index 938953f..f1f9cba 100644
+--- a/components/input/style/index.ts
++++ b/components/input/style/index.ts
+@@ -159,6 +159,8 @@ export const genInputGroupStyle: GenerateStyle<InputToken, CSSObject> = (token)
+         fontWeight: 400,
+         fontSize: token.inputFontSize,
+         textAlign: 'center',
++        // Avoid transitioning from the initial `medium currentcolor` border when variant changes
++        border: '0 none transparent',
+         borderRadius: token.borderRadius,
+         transition: `all ${token.motionDurationSlow}`,
+         lineHeight: 1,
+diff --git a/components/input/style/variants.ts b/components/input/style/variants.ts
+index b7b239e..d3dad26 100644
+--- a/components/input/style/variants.ts
++++ b/components/input/style/variants.ts
+@@ -203,7 +203,8 @@ export const genBorderlessStyle = (token: InputToken, extraStyles?: CSSObject):
+   return {
+     '&-borderless': {
+       background: 'transparent',
+-      border: 'none',
++      // `border: none` resets to `medium currentcolor`, which flashes when transitioning to other variants
++      border: '0 none transparent',
+       // Compensate for the removed border to maintain consistent height with other components
+       // (e.g. Select borderless) that keep a transparent border.
+       paddingBlock: token.calc(token.paddingBlock).add(token.lineWidth).equal(),

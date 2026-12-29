@@ -1,0 +1,113 @@
+diff --git a/docs/rtk-query/usage/infinite-queries.mdx b/docs/rtk-query/usage/infinite-queries.mdx
+index f85e895..e31b015 100644
+--- a/docs/rtk-query/usage/infinite-queries.mdx
++++ b/docs/rtk-query/usage/infinite-queries.mdx
+@@ -172,6 +172,8 @@ The query hooks expect two parameters: `(queryArg?, queryOptions?)`.
+ 
+ The `queryOptions` object accepts [all the same parameters as `useQuery`](./queries.mdx#query-hook-options), including `skip`, `selectFromResult`, and refetching/polling options.
+ 
++While the query is skipped (via `skip: true` or `skipToken`), there is no query arg to fetch pages for, so calling `fetchNextPage`, `fetchPreviousPage`, or `refetch` will throw an error. If these may be called automatically, such as from an effect or an `IntersectionObserver`, check that the query is not skipped first.
++
+ Unlike normal query hooks, your `query` or `queryFn` callbacks will receive a "page param" value to generate the URL or make the request, instead of the "query arg" that was passed to the hook. By default, the `initialPageParam` value specified in the endpoint will be used to make the first request, and then your `getNext/PreviousPageParam` callbacks will be used to calculate further page params as you fetch forwards or backwards.
+ 
+ If you want to start from a different page param, you may override the `initialPageParam` by passing it as part of the hook options:
+diff --git a/packages/toolkit/src/query/react/buildHooks.ts b/packages/toolkit/src/query/react/buildHooks.ts
+index 5febf18..2086421 100644
+--- a/packages/toolkit/src/query/react/buildHooks.ts
++++ b/packages/toolkit/src/query/react/buildHooks.ts
+@@ -2171,6 +2171,13 @@ If you replace the store passed to <Provider>, also give the Provider a \`key\`
+ 
+       const trigger: LazyInfiniteQueryTrigger<any> = useCallback(
+         function (arg: unknown, direction: 'forward' | 'backward') {
++          // `fetchNextPage` and `fetchPreviousPage` pass `skipToken` while the
++          // hook is skipped. It must never reach the endpoint as a query arg.
++          if (arg === skipToken)
++            throw new Error(
++              'Cannot fetch a page of a query that has not been started yet.',
++            )
++
+           let promise: InfiniteQueryActionCreatorResult<any>
+ 
+           batch(() => {
+diff --git a/packages/toolkit/src/query/tests/buildHooks.test.tsx b/packages/toolkit/src/query/tests/buildHooks.test.tsx
+index d42b157..ba8adba 100644
+--- a/packages/toolkit/src/query/tests/buildHooks.test.tsx
++++ b/packages/toolkit/src/query/tests/buildHooks.test.tsx
+@@ -2843,6 +2843,77 @@ describe('hooks tests', () => {
+       },
+     )
+ 
++    test.each([
++      ['skip token', true],
++      ['skip option', false],
++    ])(
++      'useInfiniteQuery page fetching methods throw without sending a request when skipped via %s',
++      async (_, useSkipToken) => {
++        const query = vi.fn(
++          ({ queryArg, pageParam }: { queryArg: string; pageParam: number }) =>
++            `https://example.com/listItems?page=${pageParam}`,
++        )
++        const api = createApi({
++          baseQuery: fetchBaseQuery({ baseUrl: 'https://example.com' }),
++          endpoints: (builder) => ({
++            getItems: builder.infiniteQuery<Pokemon, string, number>({
++              infiniteQueryOptions: {
++                initialPageParam: 1,
++                getNextPageParam: (_lastPage, _allPages, lastPageParam) =>
++                  lastPageParam + 1,
++                getPreviousPageParam: (_firstPage, _allPages, firstPageParam) =>
++                  firstPageParam - 1,
++              },
++              query,
++            }),
++          }),
++        })
++        const storeRef = setupApiStore(api, undefined, {
++          withoutTestLifecycles: true,
++        })
++
++        const { result, rerender } = renderHook(
++          ({ skip }: { skip: boolean }) =>
++            api.endpoints.getItems.useInfiniteQuery(
++              skip && useSkipToken ? skipToken : 'fire',
++              { skip: skip && !useSkipToken },
++            ),
++          { wrapper: storeRef.wrapper, initialProps: { skip: true } },
++        )
++
++        const expectPageFetchesToThrow = () => {
++          const message =
++            'Cannot fetch a page of a query that has not been started yet.'
++          act(() => {
++            expect(() => result.current.fetchNextPage()).toThrow(message)
++            expect(() => result.current.fetchPreviousPage()).toThrow(message)
++          })
++        }
++
++        expectPageFetchesToThrow()
++        expect(query).not.toHaveBeenCalled()
++        expect(storeRef.store.getState().api.queries).toEqual({})
++
++        // Un-skipping makes the methods usable
++        rerender({ skip: false })
++        await waitFor(() => expect(result.current.isSuccess).toBe(true))
++        await act(async () => {
++          await result.current.fetchNextPage()
++        })
++        expect(result.current.data?.pageParams).toEqual([1, 2])
++        expect(query).toHaveBeenCalledTimes(2)
++
++        // Skipping again blocks them again
++        rerender({ skip: true })
++        expectPageFetchesToThrow()
++        expect(query).toHaveBeenCalledTimes(2)
++        expect(query.mock.calls.map(([{ queryArg }]) => queryArg)).toEqual([
++          'fire',
++          'fire',
++        ])
++      },
++    )
++
+     test('useInfiniteQuery `isLoading` is true when refetching after an error with no data', async () => {
+       const storeRef = setupApiStore(pokemonApi, undefined, {
+         withoutTestLifecycles: true,

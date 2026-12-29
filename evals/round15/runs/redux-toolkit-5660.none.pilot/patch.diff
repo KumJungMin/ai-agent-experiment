@@ -1,0 +1,113 @@
+diff --git a/packages/toolkit/src/autoBatchEnhancer.ts b/packages/toolkit/src/autoBatchEnhancer.ts
+index 896d5a2..be5d5fc 100644
+--- a/packages/toolkit/src/autoBatchEnhancer.ts
++++ b/packages/toolkit/src/autoBatchEnhancer.ts
+@@ -74,7 +74,9 @@ export const autoBatchEnhancer =
+     let shouldNotifyAtEndOfTick = false
+     let notificationQueued = false
+ 
+-    const listeners = new Set<() => void>()
++    // Keyed by the per-subscription wrapper, so that subscribing the same
++    // callback multiple times creates independent subscriptions.
++    const listeners = new Map<() => void, () => void>()
+ 
+     const queueCallback =
+       options.type === 'tick'
+@@ -98,7 +100,9 @@ export const autoBatchEnhancer =
+       notificationQueued = false
+       if (shouldNotifyAtEndOfTick) {
+         shouldNotifyAtEndOfTick = false
+-        listeners.forEach((l) => l())
++        // Iterate over a snapshot, so that subscribing or unsubscribing during
++        // a notification only affects the next one, same as the base store.
++        Array.from(listeners.values()).forEach((l) => l())
+       }
+     }
+ 
+@@ -112,10 +116,10 @@ export const autoBatchEnhancer =
+         // update becomes controlled by this enhancer.
+         const wrappedListener: typeof listener = () => notifying && listener()
+         const unsubscribe = store.subscribe(wrappedListener)
+-        listeners.add(listener)
++        listeners.set(wrappedListener, listener)
+         return () => {
+           unsubscribe()
+-          listeners.delete(listener)
++          listeners.delete(wrappedListener)
+         }
+       },
+       // Override the base `store.dispatch` method so that we can check actions
+diff --git a/packages/toolkit/src/tests/autoBatchEnhancer.test.ts b/packages/toolkit/src/tests/autoBatchEnhancer.test.ts
+index 98e9103..11ccb57 100644
+--- a/packages/toolkit/src/tests/autoBatchEnhancer.test.ts
++++ b/packages/toolkit/src/tests/autoBatchEnhancer.test.ts
+@@ -301,3 +301,69 @@ describe('autoBatchEnhancer raf with background tab fallback', () => {
+     }
+   })
+ })
++
++test.each(cases)(
++  'autoBatchEnhancer treats repeated subscriptions of one callback as independent: %j',
++  async (autoBatchOptions) => {
++    store = makeStore(autoBatchOptions)
++    const listener = vi.fn()
++    const unsubscribeFirst = store.subscribe(listener)
++    const unsubscribeSecond = store.subscribe(listener)
++
++    store.dispatch(incrementBatched())
++    await delay(25)
++    expect(listener).toHaveBeenCalledTimes(2)
++
++    listener.mockClear()
++    unsubscribeFirst()
++    // Unsubscribing again must not affect the other subscription
++    unsubscribeFirst()
++    store.dispatch(incrementBatched())
++    await delay(25)
++    expect(listener).toHaveBeenCalledTimes(1)
++
++    listener.mockClear()
++    unsubscribeSecond()
++    store.dispatch(incrementBatched())
++    await delay(25)
++    expect(listener).not.toHaveBeenCalled()
++  },
++)
++
++test.each(cases)(
++  'autoBatchEnhancer defers listeners added during a notification to the next one: %j',
++  async (autoBatchOptions) => {
++    store = makeStore(autoBatchOptions)
++    const added = vi.fn()
++    const unsubscribe = store.subscribe(() => {
++      unsubscribe()
++      store.subscribe(added)
++    })
++
++    store.dispatch(incrementBatched())
++    await delay(25)
++    expect(added).not.toHaveBeenCalled()
++
++    store.dispatch(incrementBatched())
++    await delay(25)
++    expect(added).toHaveBeenCalledTimes(1)
++  },
++)
++
++test.each(cases)(
++  'autoBatchEnhancer still calls listeners removed during the current notification: %j',
++  async (autoBatchOptions) => {
++    store = makeStore(autoBatchOptions)
++    const removed = vi.fn()
++    store.subscribe(() => unsubscribeRemoved())
++    const unsubscribeRemoved = store.subscribe(removed)
++
++    store.dispatch(incrementBatched())
++    await delay(25)
++    expect(removed).toHaveBeenCalledTimes(1)
++
++    store.dispatch(incrementBatched())
++    await delay(25)
++    expect(removed).toHaveBeenCalledTimes(1)
++  },
++)

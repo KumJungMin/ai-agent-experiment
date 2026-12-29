@@ -1,0 +1,20 @@
+{
+ "id": "ant-design-60269",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 100,
+ "turns": 9,
+ "stop": "success",
+ "cost": 0.4151925,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 34589,
+  "cache_read_input_tokens": 88313,
+  "output_tokens": 6027
+ },
+ "denials": 0,
+ "report": "`scrollToFirstError` now goes to the first error on the page, but errors from calling `form.validateFields()` directly still come back in the old order.\n\n**Cause:** `@rc-component/form` appends each field when it mounts, so an item inserted later is validated last. `errorFields[0]` was therefore not necessarily the first error on the page.\n\n**Change:** On failed submit, `Form` now sorts `errorFields` by DOM position before calling `onFinishFailed` and scrolling. Fields without a DOM node go last, so they no longer block scrolling. The sorting helper is in `components/form/hooks/useForm.ts`.\n\n**Verified:** I added two tests, for the issue's add/remove case and for fields without a DOM node. Both fail without the fix. The form `index`, `list` and `ref` tests pass, as do ESLint and type checking. I had to generate the git-ignored `version.ts` to run them.\n\n**Not covered:** Sorting direct `validateFields()` rejections means wrapping its promise or changing `@rc-component/form`. I didn't run the full test suite or a real browser.",
+ "newTokens": 40626
+}

@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5464",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 220,
+ "turns": 15,
+ "stop": "success",
+ "cost": 0.7914678,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 69491,
+  "cache_read_input_tokens": 295906,
+  "output_tokens": 8804
+ },
+ "denials": 0,
+ "report": "**Cause:** Mounting a skipped `useInfiniteQuery` never fetched. But `fetchNextPage`/`fetchPreviousPage` passed `skipToken` to `initiate` as a real argument, which sent the request. `skip: true` is converted to `skipToken`, so it had the same bug.\n\n**Change:**\n- `initiate` and the query thunk now treat `skipToken` as a no-op: no request, cache entry, subscription or `serializeQueryArgs` call.\n- While skipped, both fetch methods resolve with the uninitialized state. `refetch()` still throws, as before.\n- I added a short docs section.\n\n**Verified:** The full toolkit test suite and type check pass. New tests cover both skip forms, un-skipping and re-skipping. They fail without the fix, though at the custom `serializeQueryArgs` receiving `skipToken`, before any request is sent.\n\n**Not verified:** The reporter's app, a production build, or that they called `fetchNextPage` while skipped (e.g. from a scroll observer). I inferred that because skipped mounts already don't fetch. The changes are uncommitted.",
+ "newTokens": 78311
+}

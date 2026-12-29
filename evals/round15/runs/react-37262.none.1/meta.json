@@ -1,0 +1,20 @@
+{
+ "id": "react-37262",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 83,
+ "turns": 5,
+ "stop": "success",
+ "cost": 0.19611150000000002,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 16797,
+  "cache_read_input_tokens": 35822,
+  "output_tokens": 2716
+ },
+ "denials": 0,
+ "report": "Hydrated `<dialog>` elements now fire `onToggle` and `onBeforeToggle`, matching client-rendered ones.\n\n**Cause:** as the issue says. `toggle` and `beforetoggle` don't get delegated, so each element needs its own listeners. `hydrateProperties` registered only `cancel` and `close` for `dialog`.\n\n**Change:**\n- `ReactDOMComponent.js`: `hydrateProperties` now also registers `beforetoggle` and `toggle` for `dialog`, as `setInitialProperties` does.\n- `ReactDOMEventListener-test.js`: a new regression test hydrates a server-rendered dialog and checks that all four handlers fire once.\n\n**Verified:**\n- The new test failed before the fix and passes after it, in both dev and `--prod` runs.\n- The `ReactDOMEventListener`, `ReactDOMEventPropagation` and `ReactDOMServerIntegration*` suites pass.\n- Prettier and ESLint are clean on both files.\n\n**Not verified:**\n- Real browser behaviour: the test dispatches synthetic DOM events in jsdom and doesn't call `showModal()`.\n- The full test suite, Flow and other release channels weren't run.\n\nNothing is committed.",
+ "newTokens": 19521
+}

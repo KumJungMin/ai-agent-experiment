@@ -1,0 +1,20 @@
+{
+ "id": "core-16629",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 138,
+ "turns": 11,
+ "stop": "success",
+ "cost": 0.5918749,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 51887,
+  "cache_read_input_tokens": 170900,
+  "output_tokens": 7109
+ },
+ "denials": 0,
+ "report": "**Cause:** Without mixins or `extends`, `resolveMergedOptions` stored the first instance's `parent` and `propsData` in the per-type options cache.\n\n**Change**\n- The cache no longer holds instance data.\n- Prop default functions read `this.$options` straight from that cache, so they saw the first instance's values, or `undefined` with a mixin. They now share the per-instance `$options` resolver.\n- `$options.parent` and `$options.propsData` are now always enumerable and configurable. Previously that was only true without mixins.\n- Reading either in a prop default now triggers the `PRIVATE_APIS` deprecation warning.\n\n**Verified:** The full unit suite, type check and lint pass. I added four test cases in `instance.spec.ts`. Three fail on the old code; the fourth, cache contents with a global mixin, already passed and is a control.\n\n**Not verified:** I didn't run the playground reproduction, production builds, e2e tests or a heap/GC check. The tests check cache contents, not actual memory release.",
+ "newTokens": 59008
+}

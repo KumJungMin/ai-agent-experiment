@@ -1,0 +1,208 @@
+diff --git a/.changeset/stable-select-error-result.md b/.changeset/stable-select-error-result.md
+new file mode 100644
+index 0000000..e211b4c
+--- /dev/null
++++ b/.changeset/stable-select-error-result.md
+@@ -0,0 +1,5 @@
++---
++'@tanstack/query-core': patch
++---
++
++fix(query-core): keep the result stable when `select` throws, so an inline `select` no longer causes an infinite render loop
+diff --git a/packages/query-core/src/__tests__/queryObserver.test.tsx b/packages/query-core/src/__tests__/queryObserver.test.tsx
+index 5717e9e..a9bdf2a 100644
+--- a/packages/query-core/src/__tests__/queryObserver.test.tsx
++++ b/packages/query-core/src/__tests__/queryObserver.test.tsx
+@@ -534,6 +534,42 @@ describe('queryObserver', () => {
+     })
+   })
+ 
++  it('should keep the result stable until the selector runs again if selector throws an error', async () => {
++    const key = createKey()
++    queryClient.setQueryData(key, { count: 1 })
++    const createOptions = () =>
++      queryClient.defaultQueryOptions({
++        queryKey: key,
++        queryFn: () => ({ count: 2 }),
++        staleTime: Infinity,
++        select: (): number => {
++          throw new Error('selector error')
++        },
++      })
++    const observer = new QueryObserver(queryClient, createOptions())
++    const unsubscribe = observer.subscribe(() => undefined)
++
++    const options = createOptions()
++    const result = observer.getOptimisticResult(options)
++    expect(result).toMatchObject({
++      status: 'error',
++      errorUpdatedAt: Date.now(),
++    })
++
++    await vi.advanceTimersByTimeAsync(10)
++    observer.setOptions(options)
++    expect(observer.getCurrentResult()).toBe(result)
++
++    // new data runs the selector again, which is a new error
++    await observer.refetch()
++    expect(observer.getCurrentResult().error).not.toBe(result.error)
++    expect(observer.getCurrentResult().errorUpdatedAt).toBe(Date.now())
++    expect(observer.getCurrentResult().errorUpdatedAt).toBeGreaterThan(
++      result.errorUpdatedAt,
++    )
++    unsubscribe()
++  })
++
+   it('should not have isPlaceholderData true when selector throws on placeholder data', () => {
+     const key = createKey()
+     const queryFn = () => sleep(10).then(() => ({ count: 1 }))
+diff --git a/packages/query-core/src/queryObserver.ts b/packages/query-core/src/queryObserver.ts
+index d46c910..5253f83 100644
+--- a/packages/query-core/src/queryObserver.ts
++++ b/packages/query-core/src/queryObserver.ts
+@@ -73,6 +73,9 @@ export class QueryObserver<
+     TQueryKey
+   >
+   #selectError: TError | null
++  #selectErrorUpdatedAt = 0
++  // The data that was passed to the select function when it threw
++  #selectErrorInput?: TQueryData
+   #selectFn?: (data: TQueryData) => TData
+   #selectResult?: TData
+   // This property keeps track of the last query with defined data.
+@@ -686,11 +689,15 @@ export class QueryObserver<
+       // Memoize select result
+       if (
+         prevResult &&
+-        data === prevResultState?.data &&
+-        options.select === this.#selectFn
++        options.select === this.#selectFn &&
++        (data === prevResultState?.data ||
++          // placeholderData is not part of the query state, so a select error
++          // has to be memoized by the data that caused it
++          (this.#selectError && data === (this.#selectErrorInput as unknown)))
+       ) {
+         data = this.#selectResult
+       } else {
++        const selectInput = data as unknown as TQueryData
+         try {
+           this.#selectFn = options.select
+           data = options.select(data as any)
+@@ -699,6 +706,8 @@ export class QueryObserver<
+           this.#selectError = null
+         } catch (selectError) {
+           this.#selectError = selectError as TError
++          this.#selectErrorUpdatedAt = Date.now()
++          this.#selectErrorInput = selectInput
+         }
+       }
+     } else if (data === undefined) {
+@@ -710,7 +719,7 @@ export class QueryObserver<
+     if (this.#selectError) {
+       error = this.#selectError
+       data = this.#selectResult
+-      errorUpdatedAt = Date.now()
++      errorUpdatedAt = this.#selectErrorUpdatedAt
+       status = 'error'
+       isPlaceholderData = false
+     }
+diff --git a/packages/react-query/src/__tests__/useQuery.test.tsx b/packages/react-query/src/__tests__/useQuery.test.tsx
+index d658d43..198f885 100644
+--- a/packages/react-query/src/__tests__/useQuery.test.tsx
++++ b/packages/react-query/src/__tests__/useQuery.test.tsx
+@@ -731,6 +731,95 @@ describe('useQuery', () => {
+     expect(states[1]).toMatchObject({ status: 'error', error })
+   })
+ 
++  it('should not re-render infinitely when an inline select throws', async () => {
++    const key = createKey()
++    let renders = 0
++
++    function Child() {
++      // simulate time passing between rendering and running effects
++      React.useEffect(() => {
++        vi.setSystemTime(Date.now() + 1)
++      })
++      return null
++    }
++
++    function Page() {
++      renders++
++      // bail out instead of hanging if this regresses
++      if (renders > 20) {
++        throw new Error('Too many renders')
++      }
++      const state = useQuery({
++        queryKey: key,
++        queryFn: () => ({ name: 'test' }),
++        select: (): string => {
++          throw new Error('Select Error')
++        },
++      })
++
++      return (
++        <div>
++          <div>error: {state.error?.message}</div>
++          <Child />
++        </div>
++      )
++    }
++
++    const rendered = renderWithClient(queryClient, <Page />)
++
++    await vi.advanceTimersByTimeAsync(0)
++    rendered.getByText('error: Select Error')
++    const settledRenders = renders
++
++    await vi.advanceTimersByTimeAsync(5)
++    expect(renders).toBe(settledRenders)
++  })
++
++  it('should not re-render infinitely when an inline select throws on placeholder data', async () => {
++    const key = createKey()
++    let renders = 0
++
++    function Child() {
++      // simulate time passing between rendering and running effects
++      React.useEffect(() => {
++        vi.setSystemTime(Date.now() + 1)
++      })
++      return null
++    }
++
++    function Page() {
++      renders++
++      // bail out instead of hanging if this regresses
++      if (renders > 20) {
++        throw new Error('Too many renders')
++      }
++      const state = useQuery({
++        queryKey: key,
++        queryFn: () => sleep(10).then(() => ({ name: 'test' })),
++        placeholderData: { name: 'placeholder' },
++        select: (): string => {
++          throw new Error('Select Error')
++        },
++      })
++
++      return (
++        <div>
++          <div>error: {state.error?.message}</div>
++          <Child />
++        </div>
++      )
++    }
++
++    const rendered = renderWithClient(queryClient, <Page />)
++
++    await vi.advanceTimersByTimeAsync(0)
++    rendered.getByText('error: Select Error')
++    const settledRenders = renders
++
++    await vi.advanceTimersByTimeAsync(5)
++    expect(renders).toBe(settledRenders)
++  })
++
+   it('should not re-run a stable select when it re-renders if selector throws an error', async () => {
+     const key = createKey()
+     const error = new Error('Select Error')

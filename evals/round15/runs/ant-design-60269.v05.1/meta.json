@@ -1,0 +1,20 @@
+{
+ "id": "ant-design-60269",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 91,
+ "turns": 10,
+ "stop": "success",
+ "cost": 0.43936849999999994,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 37271,
+  "cache_read_input_tokens": 91311,
+  "output_tokens": 6133
+ },
+ "denials": 0,
+ "report": "**Cause:** `@rc-component/form` appends newly mounted fields to `fieldEntities`. After inserting or moving items, `errorFields` follows mount order rather than page order, so `scrollToFirstError` picks the wrong field.\n\n**Change:** On failed submit, `Form` now sorts `errorFields` by DOM position (`sortErrorFields` in `components/form/hooks/useForm.ts`). Both `onFinishFailed` and `scrollToFirstError` use that order. Fields without a DOM node go last.\n\n**Verified:**\n- I added two tests: insert/remove/move, and fields without DOM nodes. Both fail without the fix and pass with it.\n- The form index, list and ref suites and the ConfigProvider form suite pass.\n- ESLint, Biome and `tsc` are clean. Prettier flags only an existing import order in the test file.\n\n**Not verified or covered:**\n- Direct `form.validateFields()` rejections, `getFieldsError()` and `fieldEntities` keep mount order; changing that belongs in `@rc-component/form`.\n- I didn't run the full test suite, a real browser or the CodeSandbox link.\n- CSS-reordered layouts still follow DOM order.",
+ "newTokens": 43414
+}

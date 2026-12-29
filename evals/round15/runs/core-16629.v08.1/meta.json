@@ -1,0 +1,20 @@
+{
+ "id": "core-16629",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 204,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.4695155,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 38689,
+  "cache_read_input_tokens": 93164,
+  "output_tokens": 7048
+ },
+ "denials": 0,
+ "report": "The leak is fixed: `optionsCache` no longer holds component instances after unmount, with or without a global mixin.\n\n**Cause:** Without mixins, `resolveMergedOptions` wrote the first instance's `parent` and `propsData` into the app-level, per-type cache entry.\n\n**Change**\n- `componentOptions.ts`: the cache now holds only the component's own options.\n- `compat/props.ts`: `this.$options` in prop defaults read that same entry, so later instances saw the first one's parent and props. It now uses the per-instance `$options`.\n- `compat/instance.ts`: the `parent`/`propsData` getters work before the proxy exists, and stay enumerable, now with mixins too.\n\n**Behaviour change:** reading `$options.parent` or `$options.propsData` in a prop default now logs the `PRIVATE_APIS` deprecation warning.\n\n**Verified:** New tests cover all three changes; each fails on the old source in at least one variant. The full unit suite, type check, ESLint and Prettier pass.\n\n**Not verified:** built dev/prod bundles, the playground link, heap snapshots and e2e tests.",
+ "newTokens": 45747
+}

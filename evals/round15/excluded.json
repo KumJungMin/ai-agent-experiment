@@ -1,0 +1,17 @@
+{
+ "react-38593": "patch in issue",
+ "react-38535": "patch in issue",
+ "react-38547": "suggested fix",
+ "react-37630": "possible fixes",
+ "core-16109": "possible fix",
+ "core-16584": "describes the change",
+ "core-15980": "possible fix direction",
+ "core-16060": "suggested fix",
+ "core-16416": "describes the change",
+ "core-16345": "suggested fix with code",
+ "material-ui-49698": "patch in issue",
+ "material-ui-49972": "suggested guard",
+ "query-12633": "local patch described",
+ "query-12793": "local patch described",
+ "query-12563": "suggested fix"
+}

@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49469",
+ "arm": "none",
+ "rep": "pilot",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 235,
+ "turns": 6,
+ "stop": "success",
+ "cost": 0.3868905,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 36053,
+  "cache_read_input_tokens": 105491,
+  "output_tokens": 3855
+ },
+ "denials": 0,
+ "report": "ArrowUp no longer freezes the page when no item is focusable; focus stays in the input.\n\n**Cause:** with no focusable item and focus elsewhere in the list, navigation starts from `-1`. For `'previous'`, `getNextIndex` only treated `0` as the start of the list. It counted down from `-2` forever, never meeting the loop's exit conditions.\n\n**Change:** in `useRovingTabIndex.ts`, `getNextIndex` now checks `currentIndex <= 0`. It wraps to the last item, or stops when wrapping is off.\n\n**Tests:** I added regression tests to `MenuList.test.js` and `useRovingTabIndex.test.tsx`, with wrapping on and off.\n\n**Verified:**\n- Both test files pass. With the fix reverted, the new tests hang until the 45-second timeout.\n- The Menu, Tabs, Select and ToggleButtonGroup tests pass.\n- Prettier and ESLint pass on the changed files, as does the `mui-utils` type check.\n\n**Not verified:** real browsers (jsdom only), the Stepper tests, the full test suite, and the published 9.5.0 package.\n\nNothing is committed.",
+ "newTokens": 39918
+}

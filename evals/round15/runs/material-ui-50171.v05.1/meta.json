@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-50171",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 98,
+ "turns": 5,
+ "stop": "success",
+ "cost": 0.24766020000000002,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 22453,
+  "cache_read_input_tokens": 31510,
+  "output_tokens": 3071
+ },
+ "denials": 0,
+ "report": "**Cause:** `FocusTrap` called `.focus()` without options both when moving focus in on open and when restoring it on close. Browsers scroll a focused element into view, so the page jumped to an offscreen trigger.\n\n**Change:** In `FocusTrap.tsx`, those calls now pass `{ preventScroll: true }`, including the one that returns focus after an effect re-run. Tab navigation still scrolls, so keyboard users can see the focused element.\n\n**Tests added:**\n- Opening and closing focus the right element with `preventScroll`.\n- Tab navigation doesn't use it.\n\n**Verified:** The FocusTrap, Modal, Popover, Menu, Dialog, Drawer and Select tests pass in Node. ESLint, Prettier and the type check are clean.\n\n**Not verified:**\n- Real scrolling: jsdom has no layout, so the tests only check the focus options. I didn't run the issue's demo in a browser.\n- I confirmed the bug by reading the code and didn't run the new tests against the old version.\n\n**Not changed:** Pulling focus back while the trap is open (possibly #36508) can still scroll, as can children that focus themselves, such as `MenuList`.",
+ "newTokens": 25530
+}

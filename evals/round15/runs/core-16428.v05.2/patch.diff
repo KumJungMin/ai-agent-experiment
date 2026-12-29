@@ -1,0 +1,81 @@
+diff --git a/packages/runtime-core/__tests__/hydration.spec.ts b/packages/runtime-core/__tests__/hydration.spec.ts
+index 042f1a7..85c13d5 100644
+--- a/packages/runtime-core/__tests__/hydration.spec.ts
++++ b/packages/runtime-core/__tests__/hydration.spec.ts
+@@ -3360,6 +3360,60 @@ describe('SSR hydration', () => {
+     `)
+   })
+ 
++  test('transition appear with cached static child in production', async () => {
++    __DEV__ = false
++    try {
++      const template = `<Transition appear @enter="onEnter"><div class="foo"><span>foo</span></div></Transition><p>bar</p>`
++      const onEnter = vi.fn()
++      const App = {
++        setup: () => ({ onEnter }),
++        render: compileToFunction(template),
++      }
++      const container = document.createElement('div')
++      container.innerHTML = await renderToString(
++        createSSRApp({ setup: App.setup, template }),
++      )
++      expect(container.querySelector('template')).not.toBeNull()
++
++      const app = createSSRApp(App)
++      const { subTree } = (app.mount(container) as any).$
++      // Transition -> BaseTransition -> cached child
++      const child = subTree.children[0].component.subTree.component.subTree
++      expect(child.patchFlag).toBe(PatchFlags.CACHED)
++
++      const el = container.querySelector('div')!
++      expect(container.querySelector('template')).toBeNull()
++      expect(child.el).toBe(el)
++      expect(el.outerHTML).toBe(
++        `<div class="foo v-enter-from v-enter-active"><span>foo</span></div>`,
++      )
++      expect(el.nextElementSibling!.outerHTML).toBe(`<p>bar</p>`)
++      expect(onEnter).toHaveBeenCalledTimes(1)
++      expect(onEnter.mock.calls[0][0]).toBe(el)
++    } finally {
++      __DEV__ = true
++    }
++  })
++
++  test('should not unwrap cached native template element in production', () => {
++    __DEV__ = false
++    try {
++      const html = `<template><div>foo</div></template>`
++      const { vnode, container } = mountWithHydration(html, () =>
++        createVNode(
++          'template',
++          null,
++          [createVNode('div', null, 'foo')],
++          PatchFlags.CACHED,
++        ),
++      )
++      expect(container.innerHTML).toBe(html)
++      expect(vnode.el).toBe(container.firstChild)
++    } finally {
++      __DEV__ = true
++    }
++  })
++
+   test('Suspense + transition appear', async () => {
+     const { vnode, container } = mountWithHydration(
+       `<template><div>foo</div></template>`,
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 6a72356..b93aa4f 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -410,7 +410,10 @@ export function createHydrationFunctions(
+       __DEV__ ||
+       forcePatch ||
+       hasDynamicProps ||
+-      patchFlag !== PatchFlags.CACHED
++      patchFlag !== PatchFlags.CACHED ||
++      // cached child of <transition appear> still needs to be unwrapped from
++      // its SSR <template>, unless the vnode is a native <template> itself
++      (type !== 'template' && isTemplateNode(el))
+     ) {
+       if (dirs) {
+         invokeDirectiveHook(vnode, null, parentComponent, 'created')

@@ -1,0 +1,88 @@
+{
+ "ant-design-60269": {
+  "issue": [
+   "should scroll to the first invalid field in DOM order after replacing a field"
+  ],
+  "bound": {
+   "without checkVisibility": "mocks checkVisibility and offsetParent, so it depends on which API the fix calls",
+   "when the first error is in another document": "keeps the first candidate by an arbitrary choice the issue does not mention"
+  }
+ },
+ "core-16428": {
+  "issue": [
+   "transition appear with cached static child in prod",
+   "cached transition child in prod: 'appear'"
+  ],
+  "bound": {}
+ },
+ "material-ui-50171": {
+  "issue": [
+   "restores focus without scrolling when closed"
+  ],
+  "bound": {}
+ },
+ "query-12540": {
+  "issue": [
+   "should keep the result stable when updating a cached selector error"
+  ],
+  "bound": {}
+ },
+ "react-37262": {
+  "issue": [
+   "should dispatch dialog events on a hydrated dialog"
+  ],
+  "bound": {}
+ },
+ "redux-toolkit-5464": {
+  "issue": [
+   "fetchNextPage() does not fetch while the arg is skipToken",
+   "skip: true behaves the same as skipToken"
+  ],
+  "bound": {
+   "initiate(skipToken) does not wait on a real request": "built around the cache key the upstream fix chose for skipToken"
+  }
+ },
+ "core-16629": {
+  "issue": [
+   "$options cache does not leak parent instance or propsData"
+  ],
+  "bound": {}
+ },
+ "material-ui-49683": {
+  "issue": [
+   "should open when swiping on the swipe area"
+  ],
+  "bound": {}
+ },
+ "material-ui-49896": {
+  "issue": [
+   "should use the default breakpoints without a theme",
+   "should use px when the theme breakpoints have no unit"
+  ],
+  "bound": {}
+ },
+ "react-38319": {
+  "issue": [
+   "should not have missing key warnings when an outlined static child is a lazy node holding a lazy node"
+  ],
+  "bound": {}
+ },
+ "redux-toolkit-5598": {
+  "issue": [
+   "should serialize params before the fragment",
+   "should preserve a fragment when using paramsSerializer"
+  ],
+  "bound": {
+   "should preserve empty custom serialization for /echo?signature": "same delimiter choice",
+   "base https://example.com and url /echo#section": "delimiter left by empty params next to a fragment, a formatting choice the issue does not mention",
+   "base https://example.com and url /echo?signature": "delimiter left by empty params next to a fragment, a formatting choice the issue does not mention"
+  }
+ },
+ "core-16120": {
+  "issue": [
+   "mounted hook receives the latest binding after an update in the same flush",
+   "keeps a value updated in the same flush as the mount"
+  ],
+  "bound": {}
+ }
+}

@@ -1,0 +1,229 @@
+diff --git a/docs/rtk-query/usage/infinite-queries.mdx b/docs/rtk-query/usage/infinite-queries.mdx
+index f85e895..66043b8 100644
+--- a/docs/rtk-query/usage/infinite-queries.mdx
++++ b/docs/rtk-query/usage/infinite-queries.mdx
+@@ -275,6 +275,10 @@ That means that if you call `fetchNextPage()` again while an existing request is
+ 
+ The promise returned from `fetchNextPage()` does have [a `promise.abort()` method attached](../../api/createAsyncThunk.mdx#canceling-while-running) that will force the earlier request to reject and not save the results. Note that this will mark the cache entry as errored, but the data will still exist. Since `promise.abort()` is synchronous, you would also need to await the previous promise to ensure the rejection is handled, and then trigger the new page fetch.
+ 
++### Skipped Queries
++
++If the hook is currently skipped, via either `skip: true` or `skipToken`, calling `fetchNextPage()` or `fetchPreviousPage()` will not send a request. The returned promise resolves with the uninitialized query state.
++
+ ### Refetching
+ 
+ When an infinite query endpoint is refetched (due to tag invalidation, polling, arg change configuration, or manual refetching), RTK Query's default behavior is **sequentially refetching _all_ pages currently in the cache**. This ensures that the client is always working with the latest data, and avoids stale cursors or duplicate records.
+diff --git a/packages/toolkit/src/query/core/buildInitiate.ts b/packages/toolkit/src/query/core/buildInitiate.ts
+index 1b3fce1..fb78ec6 100644
+--- a/packages/toolkit/src/query/core/buildInitiate.ts
++++ b/packages/toolkit/src/query/core/buildInitiate.ts
+@@ -27,12 +27,14 @@ import type {
+   InfiniteData,
+   InfiniteQueryConfigOptions,
+   InfiniteQueryDirection,
++  QueryCacheKey,
+   SubscriptionOptions,
+ } from './apiState'
+ import type {
+   InfiniteQueryResultSelectorResult,
+   QueryResultSelectorResult,
+ } from './buildSelectors'
++import { skipToken } from './buildSelectors'
+ import type {
+   InfiniteQueryThunk,
+   InfiniteQueryThunkArg,
+@@ -394,11 +396,18 @@ You must add the middleware for RTK-Query to function correctly!`,
+         }: StartQueryActionCreatorOptions = {},
+       ) =>
+       (dispatch, getState) => {
+-        const queryCacheKey = serializeQueryArgs({
+-          queryArgs: arg,
+-          endpointDefinition,
+-          endpointName,
+-        })
++        const isSkipped = arg === skipToken
++        // A skipped query has no cache entry, so there is nothing to subscribe to
++        if (isSkipped) subscribe = false
++
++        // Avoid calling serializeQueryArgs if the arg is skipToken
++        const queryCacheKey = isSkipped
++          ? ('' as QueryCacheKey)
++          : serializeQueryArgs({
++              queryArgs: arg,
++              endpointDefinition,
++              endpointName,
++            })
+ 
+         let thunk: AsyncThunkAction<unknown, QueryThunkArg, ThunkApiMetaConfig>
+ 
+@@ -551,9 +560,9 @@ You must add the middleware for RTK-Query to function correctly!`,
+     endpointName: string,
+   ): StartMutationActionCreator<any> {
+     return (
+-      arg,
+-      { track = true, fixedCacheKey }: StartMutationActionCreatorOptions = {},
+-    ) =>
++        arg,
++        { track = true, fixedCacheKey }: StartMutationActionCreatorOptions = {},
++      ) =>
+       (dispatch, getState) => {
+         const thunk = mutationThunk({
+           type: 'mutation',
+diff --git a/packages/toolkit/src/query/core/buildThunks.ts b/packages/toolkit/src/query/core/buildThunks.ts
+index fcc650e..0fb25e0 100644
+--- a/packages/toolkit/src/query/core/buildThunks.ts
++++ b/packages/toolkit/src/query/core/buildThunks.ts
+@@ -59,6 +59,7 @@ import type {
+ } from './buildInitiate'
+ import { forceQueryFnSymbol, isUpsertQuery } from './buildInitiate'
+ import type { AllSelectors } from './buildSelectors'
++import { skipToken } from './buildSelectors'
+ import type { ApiEndpointQuery, PrefetchOptions } from './module'
+ import {
+   createAsyncThunk,
+@@ -986,6 +987,11 @@ In the case of an unhandled error, no tags will be "provided" or "invalidated".`
+         })
+       },
+       condition(queryThunkArg, { getState }) {
++        // `skipToken` is never a real query arg, so there's nothing to fetch
++        if (queryThunkArg.originalArgs === skipToken) {
++          return false
++        }
++
+         const state = getState()
+ 
+         const requestState = selectors.selectQueryEntry(
+diff --git a/packages/toolkit/src/query/react/buildHooks.ts b/packages/toolkit/src/query/react/buildHooks.ts
+index 5febf18..83450fb 100644
+--- a/packages/toolkit/src/query/react/buildHooks.ts
++++ b/packages/toolkit/src/query/react/buildHooks.ts
+@@ -2171,6 +2171,16 @@ If you replace the store passed to <Provider>, also give the Provider a \`key\`
+ 
+       const trigger: LazyInfiniteQueryTrigger<any> = useCallback(
+         function (arg: unknown, direction: 'forward' | 'backward') {
++          // Resolves with the uninitialized state without sending a request.
++          // Don't save the promise, since there's no subscription to track.
++          if (arg === skipToken) {
++            return dispatch(
++              (initiate as StartInfiniteQueryActionCreator<any>)(arg, {
++                direction,
++              }),
++            )
++          }
++
+           let promise: InfiniteQueryActionCreatorResult<any>
+ 
+           batch(() => {
+diff --git a/packages/toolkit/src/query/tests/buildHooks.test.tsx b/packages/toolkit/src/query/tests/buildHooks.test.tsx
+index d42b157..63bb813 100644
+--- a/packages/toolkit/src/query/tests/buildHooks.test.tsx
++++ b/packages/toolkit/src/query/tests/buildHooks.test.tsx
+@@ -24,6 +24,7 @@ import {
+   QueryStatus,
+   createApi,
+   fetchBaseQuery,
++  fakeBaseQuery,
+   skipToken,
+ } from '@reduxjs/toolkit/query/react'
+ import {
+@@ -2843,6 +2844,100 @@ describe('hooks tests', () => {
+       },
+     )
+ 
++    type SkipProps = { arg: string | typeof skipToken; skip?: boolean }
++
++    test.each<[string, SkipProps]>([
++      ['skip token', { arg: skipToken }],
++      ['skip option', { arg: 'fire', skip: true }],
++    ])(
++      'fetchNextPage and fetchPreviousPage do not send a request when skipped via %s',
++      async (_, skippedProps) => {
++        const queryFn = vi.fn(
++          ({
++            queryArg,
++            pageParam,
++          }: {
++            queryArg: string
++            pageParam: number
++          }) => ({
++            data: { id: `${pageParam}`, name: queryArg },
++          }),
++        )
++        const serializeQueryArgs = vi.fn(
++          ({ queryArgs }: { queryArgs: string }) => queryArgs.toUpperCase(),
++        )
++        const api = createApi({
++          baseQuery: fakeBaseQuery(),
++          endpoints: (build) => ({
++            getInfinitePokemon: build.infiniteQuery<Pokemon, string, number>({
++              infiniteQueryOptions: {
++                initialPageParam: 0,
++                getNextPageParam: (_lastPage, _pages, lastPageParam) =>
++                  lastPageParam + 1,
++                getPreviousPageParam: (_firstPage, _pages, firstPageParam) =>
++                  firstPageParam - 1,
++              },
++              serializeQueryArgs,
++              queryFn,
++            }),
++          }),
++        })
++        const storeRef = setupApiStore(api, undefined, {
++          withoutTestLifecycles: true,
++        })
++
++        const { result, rerender } = renderHook(
++          ({ arg, skip }: SkipProps) =>
++            api.useGetInfinitePokemonInfiniteQuery(arg, { skip }),
++          {
++            wrapper: storeRef.wrapper,
++            initialProps: skippedProps,
++          },
++        )
++
++        const fetchPagesWhileSkipped = () =>
++          act(async () => {
++            for (const fetchPage of [
++              result.current.fetchNextPage,
++              result.current.fetchPreviousPage,
++            ]) {
++              const promise = fetchPage()
++              expect(await promise).toMatchObject({
++                status: QueryStatus.uninitialized,
++              })
++              await expect(promise.unwrap()).resolves.toBeUndefined()
++            }
++          })
++
++        await fetchPagesWhileSkipped()
++
++        expect(queryFn).not.toHaveBeenCalled()
++        expect(serializeQueryArgs).not.toHaveBeenCalled()
++        expect(storeRef.store.getState().api.queries).toEqual({})
++        expect(result.current.isUninitialized).toBe(true)
++        expect(() => result.current.refetch()).toThrow(
++          'Cannot refetch a query that has not been started yet.',
++        )
++
++        // Fetching works as usual once the query is no longer skipped
++        rerender({ arg: 'fire' })
++        await waitFor(() => expect(result.current.isSuccess).toBe(true))
++        await act(async () => {
++          await result.current.fetchNextPage()
++        })
++        expect(result.current.data?.pageParams).toEqual([0, 1])
++        expect(queryFn).toHaveBeenCalledTimes(2)
++
++        // ...and stops again when it goes back to being skipped
++        rerender(skippedProps)
++        await fetchPagesWhileSkipped()
++        expect(queryFn).toHaveBeenCalledTimes(2)
++        expect(Object.keys(storeRef.store.getState().api.queries)).toEqual([
++          'FIRE',
++        ])
++      },
++    )
++
+     test('useInfiniteQuery `isLoading` is true when refetching after an error with no data', async () => {
+       const storeRef = setupApiStore(pokemonApi, undefined, {
+         withoutTestLifecycles: true,

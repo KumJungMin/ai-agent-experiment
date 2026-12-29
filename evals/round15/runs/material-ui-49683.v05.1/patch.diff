@@ -1,0 +1,211 @@
+diff --git a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js
+index cde8d9c6..65ceda22 100644
+--- a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js
++++ b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js
+@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
+ import NoSsr from '../NoSsr';
+ import Drawer, { getAnchor, isHorizontal } from '../Drawer/Drawer';
+ import contains from '../utils/contains';
++import getEventTarget from '../utils/getEventTarget';
+ import ownerDocument from '../utils/ownerDocument';
+ import ownerWindow from '../utils/ownerWindow';
+ import useEventCallback from '../utils/useEventCallback';
+@@ -85,7 +86,8 @@ function getDomTreeShapes(element, rootNode) {
+       domTreeShapes.push(element);
+     }
+ 
+-    element = element.parentElement;
++    // Continue from the host when reaching the top of a shadow tree.
++    element = element.parentElement ?? element.getRootNode().host;
+   }
+ 
+   return domTreeShapes;
+@@ -372,8 +374,10 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref)
+       ownerWindow(nativeEvent.currentTarget),
+     );
+ 
+-    if (open && contains(paperRef.current, nativeEvent.target) && claimedSwipeInstance === null) {
+-      const domTreeShapes = getDomTreeShapes(nativeEvent.target, paperRef.current);
++    const target = getEventTarget(nativeEvent);
++
++    if (open && contains(paperRef.current, target) && claimedSwipeInstance === null) {
++      const domTreeShapes = getDomTreeShapes(target, paperRef.current);
+       const hasNativeHandler = computeHasNativeHandler({
+         domTreeShapes,
+         start: horizontalSwipe ? swipeInstance.current.startX : swipeInstance.current.startY,
+@@ -497,11 +501,14 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref)
+       return;
+     }
+ 
++    // The listener is on the document, so `nativeEvent.target` is the host for touches in a shadow tree.
++    const target = getEventTarget(nativeEvent);
++
+     // At least one element clogs the drawer interaction zone.
+     if (
+       open &&
+-      (hideBackdrop || !contains(backdropRef.current, nativeEvent.target)) &&
+-      !contains(paperRef.current, nativeEvent.target)
++      (hideBackdrop || !contains(backdropRef.current, target)) &&
++      !contains(paperRef.current, target)
+     ) {
+       return;
+     }
+@@ -529,8 +536,8 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref)
+       if (
+         disableSwipeToOpen ||
+         !(
+-          nativeEvent.target === swipeAreaRef.current ||
+-          (contains(paperRef.current, nativeEvent.target) &&
++          target === swipeAreaRef.current ||
++          (contains(paperRef.current, target) &&
+             (typeof allowSwipeInChildren === 'function'
+               ? allowSwipeInChildren(nativeEvent, swipeAreaRef.current, paperRef.current)
+               : allowSwipeInChildren))
+diff --git a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js
+index d40e0b57..355c3385 100644
+--- a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js
++++ b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js
+@@ -1,5 +1,6 @@
+-import { describe, it, expect } from 'vitest';
++import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+ import * as React from 'react';
++import * as ReactDOM from 'react-dom';
+ import { spy } from 'sinon';
+ import {
+   fireEvent,
+@@ -967,6 +968,135 @@ describe('<SwipeableDrawer />', () => {
+     });
+   });
+ 
++  describe('shadow DOM', () => {
++    let host;
++    let shadowRoot;
++    let container;
++
++    beforeEach(() => {
++      host = document.createElement('div');
++      document.body.appendChild(host);
++      shadowRoot = host.attachShadow({ mode: 'open' });
++      container = document.createElement('div');
++      shadowRoot.appendChild(container);
++    });
++
++    afterEach(() => {
++      host.remove();
++    });
++
++    function swipe(target, positions) {
++      const touches = positions.map(
++        (position) => new Touch({ identifier: 0, target, pageX: 0, clientY: 0, ...position }),
++      );
++      fireEvent.touchStart(target, { touches: [touches[0]] });
++      touches.slice(1).forEach((touch) => {
++        fireEvent.touchMove(target, { touches: [touch] });
++      });
++      fireEvent.touchEnd(target, { changedTouches: touches.slice(-1) });
++    }
++
++    const openPositions = [{ pageX: 0 }, { pageX: 20 }, { pageX: 180 }];
++    const closePositions = [{ pageX: 200 }, { pageX: 180 }, { pageX: 10 }];
++
++    function renderInShadow(props) {
++      const handleOpen = spy();
++      const handleClose = spy();
++      render(
++        ReactDOM.createPortal(
++          <SwipeableDrawer
++            onOpen={handleOpen}
++            onClose={handleClose}
++            open={false}
++            ModalProps={{ container }}
++            {...props}
++            slotProps={{
++              paper: { component: FakePaper },
++              backdrop: { 'data-testid': 'backdrop' },
++              swipeArea: { 'data-testid': 'swipearea' },
++            }}
++          >
++            <div data-testid="drawer">SwipeableDrawer</div>
++          </SwipeableDrawer>,
++          container,
++        ),
++      );
++      return { handleOpen, handleClose };
++    }
++
++    it('should open when swiping from the swipe area', () => {
++      const { handleOpen } = renderInShadow();
++      swipe(shadowRoot.querySelector('[data-testid="swipearea"]'), openPositions);
++      expect(handleOpen.callCount).to.equal(1);
++    });
++
++    it('should not open from the paper by default', () => {
++      const { handleOpen } = renderInShadow();
++      swipe(shadowRoot.querySelector('[data-testid="drawer"]'), openPositions);
++      expect(handleOpen.callCount).to.equal(0);
++    });
++
++    it('should open from the paper with allowSwipeInChildren', () => {
++      const { handleOpen } = renderInShadow({ allowSwipeInChildren: true });
++      swipe(shadowRoot.querySelector('[data-testid="drawer"]'), openPositions);
++      expect(handleOpen.callCount).to.equal(1);
++    });
++
++    ['drawer', 'backdrop'].forEach((testId) => {
++      it(`should close when swiping from the ${testId}`, () => {
++        const { handleClose } = renderInShadow({ open: true });
++        swipe(shadowRoot.querySelector(`[data-testid="${testId}"]`), closePositions);
++        expect(handleClose.callCount).to.equal(1);
++      });
++    });
++
++    it('should ignore touches outside of the open drawer in the same shadow root', () => {
++      const { handleClose } = renderInShadow({ open: true });
++      const outside = document.createElement('div');
++      shadowRoot.appendChild(outside);
++      swipe(outside, closePositions);
++      expect(handleClose.callCount).to.equal(0);
++    });
++
++    it('should let a container scroll when touching a shadow tree nested in it', () => {
++      const handleClose = spy();
++      render(
++        <SwipeableDrawer anchor="bottom" open onOpen={() => {}} onClose={handleClose}>
++          <div data-testid="scroller" style={{ height: 100, overflowY: 'auto' }}>
++            <div data-testid="nested-host" style={{ height: 1000 }} />
++          </div>
++        </SwipeableDrawer>,
++      );
++
++      const scroller = screen.getByTestId('scroller');
++      // JSDOM has no layout
++      if (isJsdom()) {
++        Object.defineProperty(scroller, 'clientHeight', { value: 100 });
++        Object.defineProperty(scroller, 'scrollHeight', { value: 1000 });
++        Object.defineProperty(document.querySelector('.MuiPaper-root'), 'clientHeight', {
++          value: 250,
++        });
++      }
++      const target = document.createElement('div');
++      screen.getByTestId('nested-host').attachShadow({ mode: 'open' }).appendChild(target);
++
++      const windowHeight = window.innerHeight;
++      const positions = [
++        { clientY: windowHeight - 90 },
++        { clientY: windowHeight - 70 },
++        { clientY: windowHeight - 5 },
++      ];
++
++      scroller.scrollTop = 10;
++      swipe(target, positions);
++      expect(handleClose.callCount).to.equal(0);
++
++      scroller.scrollTop = 0;
++      swipe(target, positions);
++      expect(handleClose.callCount).to.equal(1);
++    });
++  });
++
+   // Need layouting
+   it.skipIf(isJsdom())('should not prevent scrolling a container', function test() {
+     const handleTouchMove = spy();

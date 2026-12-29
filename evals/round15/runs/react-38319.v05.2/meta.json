@@ -1,0 +1,20 @@
+{
+ "id": "react-38319",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 136,
+ "turns": 16,
+ "stop": "success",
+ "cost": 0.5960711000000001,
+ "usage": {
+  "input_tokens": 18,
+  "cache_creation_input_tokens": 46658,
+  "cache_read_input_tokens": 249405,
+  "output_tokens": 8630
+ },
+ "denials": 0,
+ "report": "The false key warning is fixed: a static Flight child that is a lazy node holding a lazy node no longer warns.\n\n**Cause:** `validateChildKeys` marked a fulfilled lazy node's value only if it was an element. When the value was another lazy node, nothing was marked, so nothing was transferred on unwrap.\n\n**Change:** `packages/react/src/jsx/ReactJSXElement.js` now calls `validateChildKeys` recursively on the fulfilled value. I added two tests to `ReactFlightDOMBrowser-test.js`:\n- A static child doesn't warn (fails without the fix).\n- The same element in an array still warns.\n\n**Verified:**\n- That test file passes in dev and prod.\n- Prettier and ESLint pass.\n- In the `packages/react`, `ReactFlight-test.js` and webpack Flight suites, only five unrelated tests fail: two in `ReactClassEquivalence`, three Buffer-pool tests in `ReactFlightDOMNode`. All five also fail without the fix.\n\n**Not verified:**\n- Flow can't run here (glibc is too old).\n- The zip wasn't available, so I rebuilt the reproduction from the issue text.\n- I didn't test the Next.js app, #38289 or #38284.",
+ "newTokens": 55306
+}

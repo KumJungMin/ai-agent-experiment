@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5464",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 104,
+ "turns": 14,
+ "stop": "success",
+ "cost": 0.5008664,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 44480,
+  "cache_read_input_tokens": 144950,
+  "output_tokens": 5787
+ },
+ "denials": 0,
+ "report": "**Cause:** Mounting while skipped already sends no request in this checkout. The bug is that `fetchNextPage()` and `fetchPreviousPage()` passed `skipToken` to `initiate` as a real query arg. This happened with both `skipToken` and `skip: true`.\n\n**Change:** In `buildHooks.ts`, the infinite query `trigger` now throws \"Cannot fetch a page for a query that is skipped.\" This matches how `refetch()` behaves while skipped, and covers both page methods and direct `trigger(skipToken)` calls. I also added a docs note.\n\n**Behaviour change:** automatic callers, such as an `IntersectionObserver`, must check the skip condition first or they'll hit this error.\n\n**Verified:** The five new tests fail on the old code. `buildHooks` and `infiniteQueries` tests pass (128), and `tsc` is clean.\n\n**Not verified:**\n- The reporter's app and version; I'm assuming something there called a page method.\n- The full test suite.\n- `initiate(skipToken)`, lazy query triggers and `usePrefetch`, which remain unguarded at runtime.\n- A `fetchNextPage` saved before skipping, which still uses its old arg.",
+ "newTokens": 50279
+}

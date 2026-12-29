@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-50171",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 178,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.3356457,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 27870,
+  "cache_read_input_tokens": 91475,
+  "output_tokens": 4703
+ },
+ "denials": 0,
+ "report": "**Cause:** `FocusTrap` called `focus()` with default options, so the browser scrolled the focused element into view. This was most visible when focus returned to an offscreen trigger on close.\n\n**Change:** `FocusTrap.tsx` now passes `{ preventScroll: true }` when it:\n- takes focus on open, including effect re-runs\n- restores focus on close\n- pulls escaped focus back to the root\n\nTab navigation inside the trap still scrolls, so keyboard users can see the focused item.\n\n**Verified:** I added four tests. The three no-scroll tests fail without the fix; the fourth guards Tab scrolling. The FocusTrap, Modal, Menu, Popover, Dialog, Drawer and Select tests pass, as do ESLint, Prettier and the `mui-material` type check.\n\n**Not verified:**\n- Real scrolling: jsdom has no layout, so the tests only check the `focus()` options. I didn't run the StackBlitz demo in a browser.\n- `MenuList` and `MenuItem` autofocus still scrolls. I left it so long menus reveal the selected item, but it could still cause scrolling on open.",
+ "newTokens": 32583
+}

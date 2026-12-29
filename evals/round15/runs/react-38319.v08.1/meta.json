@@ -1,0 +1,20 @@
+{
+ "id": "react-38319",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 323,
+ "turns": 15,
+ "stop": "success",
+ "cost": 0.7258461000000002,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 56041,
+  "cache_read_input_tokens": 254686,
+  "output_tokens": 11313
+ },
+ "denials": 0,
+ "report": "The false key warning is fixed for a static child that is a lazy node holding another lazy node.\n\n**Cause:** The report is right. For a fulfilled lazy node, `validateChildKeys` only marked its value if that was an element, so an inner lazy node stayed unmarked.\n\n**Change:** In `packages/react/src/jsx/ReactJSXElement.js`, it now calls itself on the fulfilled value. This covers inner nodes that are fulfilled (the reported case) or still blocked.\n\n**Verified:**\n- I added three tests to `ReactFlightDOMBrowser-test.js`. The two static-child tests fail on the old code. The third is a control: the same element in an array still warns.\n- Related suites ran in dev, prod and www-modern. The only failures were two `ReactClassEquivalence` tests and, in prod, one Fizz deep-tree test. All three also fail without my change.\n- ESLint and Prettier pass.\n\n**Not verified:**\n- Flow can't run here (glibc too old).\n- The zip wasn't available, so I rebuilt the repro from the issue's steps.\n- I didn't test the Next.js app, #38284 or #38289.",
+ "newTokens": 67370
+}

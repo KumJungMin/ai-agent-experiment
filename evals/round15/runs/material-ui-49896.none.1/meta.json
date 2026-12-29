@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49896",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 37,
+ "turns": 4,
+ "stop": "success",
+ "cost": 0.12829269999999998,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 11091,
+  "cache_read_input_tokens": 17942,
+  "output_tokens": 1787
+ },
+ "denials": 0,
+ "report": "`maxWidth` no longer throws without a theme or returns `900undefined` when the theme has no breakpoint unit.\n\n**Cause:** when the unit was missing, the `!== 'px'` check passed, and the code then read `props.theme.breakpoints.unit` without optional chaining.\n\n**Change:** in `packages/mui-system/src/sizing/sizing.ts`, the unit is now read once and defaults to `'px'`. Custom units such as `rem` behave as before. I added a test for each case in the issue to `sizing.test.js`.\n\n**Verified:** both new tests fail without the fix with the errors you reported. With it, all 5 tests in the file pass. Prettier, ESLint on the sizing folder and the `mui-system` type check are clean.\n\n**Not verified:** I didn't run the wider test suite or browser tests, or test responsive `maxWidth` values without a unit.\n\n**Left alone:** if a theme uses a custom unit but lacks the requested key, the default pixel value still gets that unit (e.g. `600rem`).",
+ "newTokens": 12884
+}

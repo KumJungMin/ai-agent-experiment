@@ -1,0 +1,182 @@
+diff --git a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js
+index cde8d9c6..39803eb2 100644
+--- a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js
++++ b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js
+@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
+ import NoSsr from '../NoSsr';
+ import Drawer, { getAnchor, isHorizontal } from '../Drawer/Drawer';
+ import contains from '../utils/contains';
++import getEventTarget from '../utils/getEventTarget';
+ import ownerDocument from '../utils/ownerDocument';
+ import ownerWindow from '../utils/ownerWindow';
+ import useEventCallback from '../utils/useEventCallback';
+@@ -85,7 +86,8 @@ function getDomTreeShapes(element, rootNode) {
+       domTreeShapes.push(element);
+     }
+ 
+-    element = element.parentElement;
++    // Continue from the host when reaching the top of a shadow tree.
++    element = element.parentElement ?? element.getRootNode().host;
+   }
+ 
+   return domTreeShapes;
+@@ -372,8 +374,10 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref)
+       ownerWindow(nativeEvent.currentTarget),
+     );
+ 
+-    if (open && contains(paperRef.current, nativeEvent.target) && claimedSwipeInstance === null) {
+-      const domTreeShapes = getDomTreeShapes(nativeEvent.target, paperRef.current);
++    const target = getEventTarget(nativeEvent);
++
++    if (open && contains(paperRef.current, target) && claimedSwipeInstance === null) {
++      const domTreeShapes = getDomTreeShapes(target, paperRef.current);
+       const hasNativeHandler = computeHasNativeHandler({
+         domTreeShapes,
+         start: horizontalSwipe ? swipeInstance.current.startX : swipeInstance.current.startY,
+@@ -497,11 +501,14 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref)
+       return;
+     }
+ 
++    // The listener is on the document, `nativeEvent.target` is the host when the drawer is in a shadow tree.
++    const target = getEventTarget(nativeEvent);
++
+     // At least one element clogs the drawer interaction zone.
+     if (
+       open &&
+-      (hideBackdrop || !contains(backdropRef.current, nativeEvent.target)) &&
+-      !contains(paperRef.current, nativeEvent.target)
++      (hideBackdrop || !contains(backdropRef.current, target)) &&
++      !contains(paperRef.current, target)
+     ) {
+       return;
+     }
+@@ -529,8 +536,8 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref)
+       if (
+         disableSwipeToOpen ||
+         !(
+-          nativeEvent.target === swipeAreaRef.current ||
+-          (contains(paperRef.current, nativeEvent.target) &&
++          target === swipeAreaRef.current ||
++          (contains(paperRef.current, target) &&
+             (typeof allowSwipeInChildren === 'function'
+               ? allowSwipeInChildren(nativeEvent, swipeAreaRef.current, paperRef.current)
+               : allowSwipeInChildren))
+diff --git a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js
+index d40e0b57..a0506bd3 100644
+--- a/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js
++++ b/packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js
+@@ -1,4 +1,4 @@
+-import { describe, it, expect } from 'vitest';
++import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+ import * as React from 'react';
+ import { spy } from 'sinon';
+ import {
+@@ -1039,6 +1039,108 @@ describe('<SwipeableDrawer />', () => {
+     },
+   );
+ 
++  describe('shadow DOM', () => {
++    let host;
++    let container;
++
++    beforeEach(() => {
++      host = document.createElement('div');
++      document.body.appendChild(host);
++      container = document.createElement('div');
++      host.attachShadow({ mode: 'open' }).appendChild(container);
++    });
++
++    afterEach(() => {
++      host.remove();
++    });
++
++    function swipe(target, positions) {
++      const touches = positions.map(
++        (pageX) => new Touch({ identifier: 0, target, pageX, clientY: 0 }),
++      );
++      // Touch events are composed in browsers
++      fireEvent.touchStart(target, { composed: true, touches: [touches[0]] });
++      touches.slice(1).forEach((touch) => {
++        fireEvent.touchMove(target, { composed: true, touches: [touch] });
++      });
++      fireEvent.touchEnd(target, { composed: true, changedTouches: touches.slice(-1) });
++    }
++
++    it('should open and close when swiping', () => {
++      const handleOpen = spy();
++      const handleClose = spy();
++      const { setProps } = render(
++        <SwipeableDrawer
++          onOpen={handleOpen}
++          onClose={handleClose}
++          open={false}
++          ModalProps={{ container }}
++          slotProps={{
++            paper: { component: FakePaper },
++            swipeArea: { 'data-testid': 'swipearea' },
++          }}
++        >
++          <div data-testid="drawer">SwipeableDrawer</div>
++        </SwipeableDrawer>,
++        { container },
++      );
++
++      swipe(container.querySelector('[data-testid="swipearea"]'), [0, 20, 180]);
++      expect(handleOpen.callCount).to.equal(1);
++
++      setProps({ open: true });
++
++      swipe(container.querySelector('[data-testid="drawer"]'), [200, 180, 10]);
++      expect(handleClose.callCount).to.equal(1);
++    });
++
++    it('should close when swiping from the backdrop', () => {
++      const handleClose = spy();
++      render(
++        <SwipeableDrawer
++          onOpen={() => {}}
++          onClose={handleClose}
++          open
++          ModalProps={{ container }}
++          slotProps={{ paper: { component: FakePaper } }}
++        >
++          <div>SwipeableDrawer</div>
++        </SwipeableDrawer>,
++      );
++
++      swipe(container.querySelector(`.${backdropClasses.root}`), [300, 240, 200, 10]);
++      expect(handleClose.callCount).to.equal(1);
++    });
++
++    it('should not drag when the touch starts in a shadow tree nested in a scroll container', () => {
++      const handleClose = spy();
++      render(
++        <SwipeableDrawer
++          onOpen={() => {}}
++          onClose={handleClose}
++          open
++          slotProps={{ paper: { component: FakePaper } }}
++        >
++          <div data-testid="scroller" style={{ width: 100, overflowX: 'auto' }}>
++            <div data-testid="content" style={{ width: 1000, height: 100 }} />
++          </div>
++        </SwipeableDrawer>,
++      );
++
++      const scroller = screen.getByTestId('scroller');
++      // JSDOM has no layout
++      if (isJsdom()) {
++        Object.defineProperty(scroller, 'clientWidth', { value: 100 });
++        Object.defineProperty(scroller, 'scrollWidth', { value: 1000 });
++      }
++      const target = document.createElement('div');
++      screen.getByTestId('content').attachShadow({ mode: 'open' }).appendChild(target);
++
++      swipe(target, [200, 180, 10]);
++      expect(handleClose.callCount).to.equal(0);
++    });
++  });
++
+   describe('prop: transitionDuration', () => {
+     it.skipIf(isJsdom())('should render the default theme values by default', function test() {
+       const theme = createTheme();

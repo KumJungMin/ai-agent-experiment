@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5464",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 135,
+ "turns": 11,
+ "stop": "success",
+ "cost": 0.479269,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 42609,
+  "cache_read_input_tokens": 127364,
+  "output_tokens": 5633
+ },
+ "denials": 0,
+ "report": "**Cause:** The automatic first request is skipped correctly. But while skipped, `fetchNextPage()` and `fetchPreviousPage()` sent `skipToken` to the endpoint as its `queryArg`, with either `skipToken` or `skip: true`.\n\n**Change:** In `buildHooks.ts`, both methods (and the subscription hook's `trigger`) now throw \"Cannot fetch a page of a query that has not been started yet.\" when skipped, matching `refetch`. I also documented this in `infinite-queries.mdx`.\n\n**Behaviour to review:** Code that calls these methods from an effect while skipped will now get an error instead of a stray request. A silent no-op is the alternative, but it would differ from `refetch`.\n\n**Verified:** New tests cover both skip styles, including un-skipping and re-skipping; they fail without the fix. All `src/query` tests and the type check pass.\n\n**Not verified:** The reporter's app; that it calls `fetchNextPage` while skipped is my inference. I didn't run non-query tests or a build. Prettier's check fails on these files with or without my change.",
+ "newTokens": 48254
+}

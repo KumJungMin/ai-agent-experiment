@@ -1,0 +1,20 @@
+{
+ "id": "core-16120",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 180,
+ "turns": 12,
+ "stop": "success",
+ "cost": 0.6518418999999999,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 47502,
+  "cache_read_input_tokens": 214432,
+  "output_tokens": 11428
+ },
+ "denials": 1,
+ "report": "The stale `v-model` value is fixed, but the hook order in the issue title is unchanged.\n\n**Cause:** `mounted` is a post-flush callback. If a component re-renders in the same flush, `beforeUpdate` writes the new value first. `mounted` then runs with the initial binding and restores the old one.\n\n**Change:** In `runtime-dom/src/directives/vModel.ts`, text and checkbox `v-model` (including dynamic types) now remember the latest binding until `mounted` runs, and use it there. Radio and select didn't need changing.\n\nCustom directives can still see `beforeUpdate` before `mounted`. Running `mounted` early would break child-first ordering and Suspense. Passing it the latest binding would upset `v-show` transitions.\n\n**Verified:** Four new tests (text, range, checkbox, checkbox array) fail without the fix and pass with it. The full unit suite passed; after a final typing fix I re-ran only the runtime-dom, vue-compat and vue unit tests, which passed. Type-check and lint pass.\n\n**Not verified:** the original playground, real browsers, e2e tests, or updates during Suspense or hydration.",
+ "newTokens": 58944
+}

@@ -1,0 +1,61 @@
+diff --git a/packages/react-dom-bindings/src/client/ReactDOMComponent.js b/packages/react-dom-bindings/src/client/ReactDOMComponent.js
+index 670f7b7..ca24916 100644
+--- a/packages/react-dom-bindings/src/client/ReactDOMComponent.js
++++ b/packages/react-dom-bindings/src/client/ReactDOMComponent.js
+@@ -3146,6 +3146,8 @@ export function hydrateProperties(
+   // TODO: Make sure that we check isMounted before firing any of these events.
+   switch (tag) {
+     case 'dialog':
++      listenToNonDelegatedEvent('beforetoggle', domElement);
++      listenToNonDelegatedEvent('toggle', domElement);
+       listenToNonDelegatedEvent('cancel', domElement);
+       listenToNonDelegatedEvent('close', domElement);
+       break;
+diff --git a/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js b/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
+index 8361b6f..3a2130a 100644
+--- a/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
++++ b/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
+@@ -1272,6 +1272,43 @@ describe('ReactDOMEventListener', () => {
+     }
+   });
+ 
++  // Regression test.
++  it('should subscribe to dialog events during hydration', async () => {
++    const container = document.createElement('div');
++    const ref = React.createRef();
++    const log = [];
++    const onEvent = e => log.push(e.type);
++
++    const tree = (
++      <dialog
++        ref={ref}
++        onBeforeToggle={onEvent}
++        onToggle={onEvent}
++        onCancel={onEvent}
++        onClose={onEvent}
++      />
++    );
++    document.body.appendChild(container);
++    try {
++      container.innerHTML = ReactDOMServer.renderToString(tree);
++      const dialog = container.firstChild;
++      await act(() => {
++        ReactDOMClient.hydrateRoot(container, tree);
++      });
++      // Make sure we're testing the hydrated element, not a client render.
++      expect(ref.current).toBe(dialog);
++
++      await act(() => {
++        ['beforetoggle', 'toggle', 'cancel', 'close'].forEach(type => {
++          dialog.dispatchEvent(new Event(type, {bubbles: false}));
++        });
++      });
++      expect(log).toEqual(['beforetoggle', 'toggle', 'cancel', 'close']);
++    } finally {
++      document.body.removeChild(container);
++    }
++  });
++
+   it('should not subscribe to selectionchange twice', async () => {
+     const log = [];
+ 

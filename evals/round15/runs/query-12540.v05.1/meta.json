@@ -1,0 +1,20 @@
+{
+ "id": "query-12540",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 159,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.3496811,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 28790,
+  "cache_read_input_tokens": 80189,
+  "output_tokens": 5151
+ },
+ "denials": 0,
+ "report": "**Cause:** `QueryObserver.createResult` set `errorUpdatedAt = Date.now()` on every call, even when reusing a stored `select` error. If a millisecond passed between render and effects, the snapshot changed. React then re-rendered, a new inline `select` threw again, and the loop continued.\n\n**Change:** `packages/query-core/src/queryObserver.ts` now records the timestamp when `select` throws and reuses it until `select` runs again. I also added a patch changeset.\n\n**Verified:**\n- I added a core test for timestamp stability and a React test with a slow-committing child. Both failed before the fix (the React one hit its 20-render cap) and pass now.\n- The full `query-core` (1640) and `react-query` (621) test suites pass, and `tsc` is clean in both.\n\n**Not verified:**\n- The StackBlitz reproduction (no network access).\n- What changed in v5.105.2, as the checkout has no history.\n- Other framework adapters' test suites.\n- Lint and formatting: ESLint found no config, and Prettier isn't installed.",
+ "newTokens": 33951
+}

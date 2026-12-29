@@ -1,0 +1,71 @@
+diff --git a/packages/toolkit/src/query/fetchBaseQuery.ts b/packages/toolkit/src/query/fetchBaseQuery.ts
+index e226c20..23c1cef 100644
+--- a/packages/toolkit/src/query/fetchBaseQuery.ts
++++ b/packages/toolkit/src/query/fetchBaseQuery.ts
+@@ -316,11 +316,17 @@ export function fetchBaseQuery({
+       }
+ 
+       if (params) {
++        // Params belong to the query string, which ends at the first `#`
++        const hashIndex = url.indexOf('#')
++        const fragment = ~hashIndex ? url.slice(hashIndex) : ''
++        if (fragment) {
++          url = url.slice(0, hashIndex)
++        }
+         const divider = ~url.indexOf('?') ? '&' : '?'
+         const query = paramsSerializer
+           ? paramsSerializer(params)
+           : new URLSearchParams(stripUndefined(params))
+-        url += divider + query
++        url += divider + query + fragment
+       }
+ 
+       url = joinUrls(baseUrl, url)
+diff --git a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+index ade47e5..1a7e200 100644
+--- a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
++++ b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+@@ -672,6 +672,43 @@ describe('fetchBaseQuery', () => {
+       )
+     })
+ 
++    it.each([
++      ['/echo#section', '/echo?a=1#section'],
++      ['/echo?old=value#section', '/echo?old=value&a=1#section'],
++      ['/echo#section?tab=2', '/echo?a=1#section?tab=2'],
++      ['/echo?old=value#one?two#three', '/echo?old=value&a=1#one?two#three'],
++      ['#section', '/?a=1#section'],
++      [
++        'https://example.org/echo?old=value#section',
++        'https://example.org/echo?old=value&a=1#section',
++      ],
++    ])(
++      'should add params before the url fragment in %s',
++      async (url, expected) => {
++        const fetchFn = vi.fn(async () => HttpResponse.json({}))
++        const params = { a: 1 }
++        const expectedUrl = new URL(expected, baseUrl).href
++
++        const defaultResult = await fetchBaseQuery({ baseUrl, fetchFn })(
++          { url, params },
++          commonBaseQueryApi,
++          {},
++        )
++        expect(defaultResult.meta?.request.url).toBe(expectedUrl)
++
++        const paramsSerializer = vi.fn((params: Record<string, unknown>) =>
++          queryString.stringify(params),
++        )
++        const customResult = await fetchBaseQuery({
++          baseUrl,
++          fetchFn,
++          paramsSerializer,
++        })({ url, params }, commonBaseQueryApi, {})
++        expect(paramsSerializer).toHaveBeenCalledWith(params)
++        expect(customResult.meta?.request.url).toBe(expectedUrl)
++      },
++    )
++
+     it('should supports a custom isJsonContentType function', async () => {
+       const testBody = {
+         i_should_be_stringified: true,

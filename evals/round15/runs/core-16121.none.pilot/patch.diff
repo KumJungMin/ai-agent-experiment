@@ -1,0 +1,342 @@
+diff --git a/packages/runtime-core/__tests__/components/Suspense.spec.ts b/packages/runtime-core/__tests__/components/Suspense.spec.ts
+index bce540b..e803828 100644
+--- a/packages/runtime-core/__tests__/components/Suspense.spec.ts
++++ b/packages/runtime-core/__tests__/components/Suspense.spec.ts
+@@ -5165,4 +5165,203 @@ describe('Suspense', () => {
+     await nextTick()
+     expect(unmounted).toHaveBeenCalledTimes(1)
+   })
++
++  describe('nested transition appear', () => {
++    const mockHooks = () => {
++      const calls: string[] = []
++      return {
++        calls,
++        props: {
++          appear: true,
++          onBeforeEnter: (el: any) => calls.push(`beforeEnter ${el.tag}`),
++          onEnter: (el: any, done: () => void) => {
++            calls.push(`enter ${el.tag}`)
++            done()
++          },
++          onAfterEnter: (el: any) => calls.push(`afterEnter ${el.tag}`),
++        } as any,
++      }
++    }
++    const entered = (tag: string) => [
++      `beforeEnter ${tag}`,
++      `enter ${tag}`,
++      `afterEnter ${tag}`,
++    ]
++
++    test.each([true, false])(
++      'without async deps (wrapped: %s)',
++      async wrapped => {
++        const { calls, props } = mockHooks()
++        const Comp = {
++          render() {
++            const child = h(BaseTransition, props, () => h('h1'))
++            return wrapped ? h('div', [child]) : child
++          },
++        }
++        const root = nodeOps.createElement('div')
++        render(h(Suspense, null, { default: h(Comp) }), root)
++        await nextTick()
++        expect(serializeInner(root)).toBe(
++          wrapped ? '<div><h1></h1></div>' : '<h1></h1>',
++        )
++        expect(calls).toEqual(entered('h1'))
++      },
++    )
++
++    test('should not call hooks without appear', async () => {
++      const { calls, props } = mockHooks()
++      const root = nodeOps.createElement('div')
++      render(
++        h(Suspense, null, {
++          default: h('div', [
++            h(BaseTransition, { ...props, appear: false }, () => h('h1')),
++          ]),
++        }),
++        root,
++      )
++      await nextTick()
++      expect(calls).toEqual([])
++    })
++
++    test('should enter after async deps are resolved', async () => {
++      const { calls, props } = mockHooks()
++      const Async = defineAsyncComponent({ render: () => h('p') })
++      const root = nodeOps.createElement('div')
++      render(
++        h(Suspense, null, {
++          default: h('div', [
++            h(BaseTransition, props, () => h('h1')),
++            h(Async),
++          ]),
++          fallback: h('span'),
++        }),
++        root,
++      )
++      await nextTick()
++      expect(serializeInner(root)).toBe('<span></span>')
++      expect(calls).toEqual(['beforeEnter h1'])
++
++      await Promise.all(deps)
++      await nextTick()
++      expect(serializeInner(root)).toBe('<div><h1></h1><p></p></div>')
++      expect(calls).toEqual(entered('h1'))
++    })
++
++    test.each(['element', 'transition'])(
++      'should not enter if the %s is removed while pending',
++      async type => {
++        const { calls, props } = mockHooks()
++        const show = ref(true)
++        const Async = defineAsyncComponent({ render: () => h('p') })
++        const Comp = {
++          render: () =>
++            type === 'element'
++              ? h(BaseTransition, props, () => (show.value ? h('h1') : null))
++              : show.value
++                ? h(BaseTransition, props, () => h('h1'))
++                : null,
++        }
++        const root = nodeOps.createElement('div')
++        render(
++          h(Suspense, null, { default: h('div', [h(Comp), h(Async)]) }),
++          root,
++        )
++        show.value = false
++        await nextTick()
++        await Promise.all(deps)
++        await nextTick()
++        expect(serializeInner(root)).toBe('<div><!----><p></p></div>')
++        expect(calls).toEqual(['beforeEnter h1'])
++      },
++    )
++
++    test('should not hold updates of the active branch in enter state', async () => {
++      const { calls, props } = mockHooks()
++      const show = ref(false)
++      const pending = ref(false)
++      const Active = {
++        render: () =>
++          h('div', [
++            show.value ? h(BaseTransition, props, () => h('h1')) : null,
++          ]),
++      }
++      const Async = defineAsyncComponent({ render: () => h('p') })
++      const App = {
++        render: () =>
++          h(Suspense, null, { default: h(pending.value ? Async : Active) }),
++      }
++      const root = nodeOps.createElement('div')
++      render(h(App), root)
++      pending.value = true
++      await nextTick()
++      show.value = true
++      await nextTick()
++      expect(serializeInner(root)).toBe('<div><h1></h1></div>')
++      // no `beforeEnter` without a matching `enter`
++      expect(calls).toEqual([])
++
++      await Promise.all(deps)
++      await nextTick()
++      expect(serializeInner(root)).toBe('<p></p>')
++    })
++
++    test('nested suspense resolved in the active branch of a pending parent', async () => {
++      const { calls, props } = mockHooks()
++      const pending = ref(false)
++      let resolveInner!: () => void
++      const inner = new Promise<void>(r => (resolveInner = r))
++      const Inner = {
++        async setup() {
++          await inner
++          return () => h('p')
++        },
++      }
++      const Active = {
++        render: () =>
++          h(Suspense, null, {
++            default: h('div', [
++              h(BaseTransition, props, () => h('h1')),
++              h(Inner),
++            ]),
++            fallback: h('span'),
++          }),
++      }
++      const Never = { setup: () => new Promise(() => {}) }
++      const App = {
++        render: () =>
++          h(Suspense, null, {
++            default: h(pending.value ? (Never as any) : Active),
++          }),
++      }
++      const root = nodeOps.createElement('div')
++      render(h(App), root)
++      pending.value = true
++      await nextTick()
++      resolveInner()
++      await new Promise(r => setTimeout(r))
++      expect(serializeInner(root)).toBe('<div><h1></h1><p></p></div>')
++      expect(calls).toEqual(entered('h1'))
++    })
++
++    test('nested suspense resolved in the pending branch of its parent', async () => {
++      const { calls, props } = mockHooks()
++      const Async = defineAsyncComponent({ render: () => h('p') })
++      const Comp = {
++        render: () =>
++          h(Suspense, null, {
++            default: h('div', [h(BaseTransition, props, () => h('h1'))]),
++          }),
++      }
++      const root = nodeOps.createElement('div')
++      render(
++        h(Suspense, null, { default: h('div', [h(Comp), h(Async)]) }),
++        root,
++      )
++      await nextTick()
++      expect(calls).toEqual(['beforeEnter h1'])
++      await Promise.all(deps)
++      await nextTick()
++      expect(calls).toEqual(entered('h1'))
++    })
++  })
+ })
+diff --git a/packages/runtime-core/src/components/BaseTransition.ts b/packages/runtime-core/src/components/BaseTransition.ts
+index 7fdff17..3b001d8 100644
+--- a/packages/runtime-core/src/components/BaseTransition.ts
++++ b/packages/runtime-core/src/components/BaseTransition.ts
+@@ -410,6 +410,8 @@ export function resolveTransitionHooks(
+     },
+ 
+     enter(el) {
++      // the call may have been buffered by a pending suspense
++      if (state.isUnmounting) return
+       // prevent enter if leave is in progress
+       if (!isHmrUpdating && leavingVNodesCache[key] === vnode) return
+       let hook = onEnter
+diff --git a/packages/runtime-core/src/components/Suspense.ts b/packages/runtime-core/src/components/Suspense.ts
+index 34aad9e..3aa69d2 100644
+--- a/packages/runtime-core/src/components/Suspense.ts
++++ b/packages/runtime-core/src/components/Suspense.ts
+@@ -664,7 +664,11 @@ function createSuspenseBoundary(
+       let parent = suspense.parent
+       let hasUnresolvedAncestor = false
+       while (parent) {
+-        if (parent.pendingBranch) {
++        if (
++          parent.pendingBranch &&
++          // already visible, its effects should not wait for the parent
++          !isInRetainedBranch(parent, parentComponent)
++        ) {
+           // found a pending parent suspense, merge buffered post jobs
+           // into that parent
+           for (let i = 0; i < effects.length; i++) {
+@@ -1035,6 +1039,28 @@ export function queueEffectWithSuspense(
+   }
+ }
+ 
++/**
++ * Whether a component belongs to the active branch that a pending suspense
++ * keeps on screen, rather than to its pending branch. Components mounted by an
++ * update of the active branch also get the current `pendingId`, so look for an
++ * ancestor that was created before it.
++ */
++export function isInRetainedBranch(
++  suspense: SuspenseBoundary,
++  instance: ComponentInternalInstance | null,
++): boolean {
++  while (instance) {
++    if (
++      instance.suspense === suspense &&
++      instance.suspenseId !== suspense.pendingId
++    ) {
++      return true
++    }
++    instance = instance.parent
++  }
++  return false
++}
++
+ function setActiveBranch(suspense: SuspenseBoundary, branch: VNode) {
+   suspense.activeBranch = branch
+   const { vnode, parentComponent } = suspense
+diff --git a/packages/runtime-core/src/renderer.ts b/packages/runtime-core/src/renderer.ts
+index 44c7ea5..8a320f5 100644
+--- a/packages/runtime-core/src/renderer.ts
++++ b/packages/runtime-core/src/renderer.ts
+@@ -63,6 +63,7 @@ import { setRef } from './rendererTemplateRef'
+ import {
+   type SuspenseBoundary,
+   type SuspenseImpl,
++  isInRetainedBranch,
+   isSuspense,
+   queueEffectWithSuspense,
+ } from './components/Suspense'
+@@ -746,7 +747,16 @@ function baseCreateRenderer(
+     }
+     // #1583 For inside suspense + suspense not resolved case, enter hook should call when suspense resolved
+     // #1689 For inside suspense + suspense resolved case, just call it
+-    const needCallTransitionHooks = needTransition(parentSuspense, transition)
++    // Nodes nested in the pending branch are not reached by that call, so their
++    // enter hook is buffered until the suspense is resolved.
++    const isNestedInPendingBranch =
++      __FEATURE_SUSPENSE__ &&
++      !!transition &&
++      isNestedInPendingSuspense(parentSuspense, parentComponent, container)
++    const needCallTransitionHooks = needTransition(
++      isNestedInPendingBranch ? null : parentSuspense,
++      transition,
++    )
+     if (needCallTransitionHooks) {
+       transition!.beforeEnter(el)
+     }
+@@ -762,7 +772,16 @@ function baseCreateRenderer(
+         if (__DEV__) prev = setHmrUpdating(isHmr)
+         try {
+           vnodeHook && invokeVNodeHook(vnodeHook, parentComponent, vnode)
+-          needCallTransitionHooks && transition!.enter(el)
++          if (
++            needCallTransitionHooks &&
++            // the element may have left before the suspense is resolved
++            !(
++              isNestedInPendingBranch &&
++              (el[leaveCbKey] || !hostParentNode(el))
++            )
++          ) {
++            transition!.enter(el)
++          }
+           dirs && invokeDirectiveHook(vnode, null, parentComponent, 'mounted')
+         } finally {
+           if (__DEV__) setHmrUpdating(prev!)
+@@ -2552,6 +2571,26 @@ function toggleRecurse(
+   }
+ }
+ 
++/**
++ * Whether an element is being mounted inside the pending branch of a suspense,
++ * but not at its root. Root nodes are mounted directly in the hidden container
++ * and have their enter hooks called when the branch is moved on resolve.
++ */
++function isNestedInPendingSuspense(
++  parentSuspense: SuspenseBoundary | null,
++  parentComponent: ComponentInternalInstance | null,
++  container: RendererElement,
++): boolean {
++  return !!(
++    parentSuspense &&
++    parentSuspense.pendingBranch &&
++    // the adopted SSR DOM is already visible, don't hold it in its enter state
++    !parentSuspense.isHydrating &&
++    container !== parentSuspense.hiddenContainer &&
++    !isInRetainedBranch(parentSuspense, parentComponent)
++  )
++}
++
+ export function needTransition(
+   parentSuspense: SuspenseBoundary | null,
+   transition: TransitionHooks | null,

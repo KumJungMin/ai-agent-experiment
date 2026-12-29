@@ -1,0 +1,20 @@
+{
+ "id": "core-16428",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 83,
+ "turns": 6,
+ "stop": "success",
+ "cost": 0.3243051,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 27445,
+  "cache_read_input_tokens": 49598,
+  "output_tokens": 4726
+ },
+ "denials": 0,
+ "report": "The static child of `<Transition appear>` now hydrates and plays its enter transition in production.\n\n**Cause:** Your suspicion was right. In production, `hydrateElement` skips `CACHED` static vnodes entirely, including the code that unwraps the SSR `<template>` and runs the appear hooks. Dev never skips them, so the bug was production-only.\n\n**Change:** In `packages/runtime-core/src/hydration.ts`, a cached vnode is no longer skipped when it has transition hooks and its server node is a `<template>`. Requiring the hooks leaves genuine static `<template>` elements untouched.\n\n**Verified:**\n- A new SSR-to-hydration test with `__DEV__ = false` failed before the fix and passes now. It covers unwrapping, DOM node reuse, enter classes, the `enter` hook and a later update.\n- A second new test guards native templates.\n- The runtime-core, runtime-dom and server-renderer unit tests, type check, ESLint and Prettier all pass.\n\n**Not verified:** the Nuxt reproduction, a real browser, a built production bundle, or the e2e tests.",
+ "newTokens": 32179
+}

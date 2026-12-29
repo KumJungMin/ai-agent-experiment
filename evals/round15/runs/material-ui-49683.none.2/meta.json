@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49683",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 70,
+ "turns": 11,
+ "stop": "success",
+ "cost": 0.45612070000000005,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 40791,
+  "cache_read_input_tokens": 89563,
+  "output_tokens": 5580
+ },
+ "denials": 0,
+ "report": "**Cause:** `SwipeableDrawer` listens for touches on `document`. When the drawer is in a shadow tree, `event.target` there is the shadow host, so the swipe area, paper and backdrop checks failed and touches were ignored.\n\n**Change:** In `SwipeableDrawer.js`, the touch handlers now use the existing `getEventTarget` utility (`composedPath()`). The native-scroll check also climbs out of nested shadow roots, so scroll containers around web components still block swiping.\n\n**Verified:** I added three tests: open/close, backdrop swipe, and nested scroll container. The first two fail without the fix; the third guards the scroll change. The `SwipeableDrawer` test file passes in jsdom (44 passed, 10 layout tests skipped). ESLint and Prettier are clean.\n\n**Not verified:** Real browsers or devices, the CodeSandbox, and the full test suite.\n\n**Limitations:**\n- Closed shadow roots still don't work, because they hide the real target.\n- `allowSwipeInChildren` callbacks still get the native event, so inside a shadow root they need `event.composedPath()[0]`.",
+ "newTokens": 46381
+}

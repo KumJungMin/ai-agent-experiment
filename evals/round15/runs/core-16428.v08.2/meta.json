@@ -1,0 +1,20 @@
+{
+ "id": "core-16428",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 165,
+ "turns": 9,
+ "stop": "success",
+ "cost": 0.4813418,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 38746,
+  "cache_read_input_tokens": 98042,
+  "output_tokens": 7571
+ },
+ "denials": 0,
+ "report": "**Cause:** The issue's hypothesis is correct. In production, `hydrateElement` skips `CACHED` vnodes, and that skipped block also unwraps the SSR `<template>` and runs the appear hooks. Dev never skips it.\n\n**Change:** In `packages/runtime-core/src/hydration.ts`, a cached vnode that has transition hooks and sits on a `<template>` now goes through that block. The transition check leaves static native `<template>` elements alone.\n\n**Verified:**\n- Two new production-mode tests (direct child, and child inside `<Suspense>`) fail on the old code and pass now. They cover unwrapping, enter classes, `@enter` and unmount.\n- A third test guards native `<template>`; it fails if the transition check is removed.\n- The full unit suite, type check and lint pass.\n\n**Not verified:** The Nuxt reproduction, a real browser, or a production bundle; tests used jsdom with `__DEV__ = false`.\n\n**Left unchanged:** From reading the code, a handwritten `createStaticVNode` directly inside `<Transition appear>` would also stay wrapped. The compiler doesn't generate that for slot content.",
+ "newTokens": 46327
+}

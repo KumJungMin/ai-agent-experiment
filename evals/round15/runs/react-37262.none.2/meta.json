@@ -1,0 +1,20 @@
+{
+ "id": "react-37262",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 40,
+ "turns": 6,
+ "stop": "success",
+ "cost": 0.1848707,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 15863,
+  "cache_read_input_tokens": 36879,
+  "output_tokens": 2517
+ },
+ "denials": 0,
+ "report": "Hydrated `<dialog>` elements now fire `onToggle` and `onBeforeToggle`, matching client-rendered ones.\n\n**Cause:** As the issue says, `hydrateProperties` attached only the `cancel` and `close` listeners to a dialog. `toggle` and `beforetoggle` aren't delegated, so React never received them.\n\n**Change:**\n- `ReactDOMComponent.js`: the `dialog` case in `hydrateProperties` now also registers `beforetoggle` and `toggle`.\n- `ReactDOMEventListener-test.js`: a new regression test hydrates a server-rendered dialog and checks all four events.\n\n**Verified:** The new test failed before the fix, with only the two toggle events missing, and passes after it. `ReactDOMEventListener` passes in dev and `--prod`, and `ReactDOMEventPropagation` passes in dev. Prettier and ESLint are clean.\n\n**Not verified:** I didn't test a real browser or `showModal()`; the test dispatches synthetic DOM events. I also didn't run Flow or the full test suite. The changes are uncommitted.\n\n**Separate mismatch, not changed:** `embed` registers `error` on client render but not during hydration.",
+ "newTokens": 18388
+}

@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5598",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 139,
+ "turns": 10,
+ "stop": "success",
+ "cost": 0.3247248,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 26152,
+  "cache_read_input_tokens": 126807,
+  "output_tokens": 4493
+ },
+ "denials": 0,
+ "report": "**Cause:** `fetchBaseQuery` appended params to the end of the whole URL and searched the whole URL, fragment included, for `?` to choose the delimiter.\n\n**Change:** In `packages/toolkit/src/query/fetchBaseQuery.ts`, the URL is split at the first `#`. Params are merged into the part before it, then the fragment is re-added unchanged. This covers default and custom serialization; URLs without fragments build as before.\n\n**Verified:**\n- I added six tests: relative and absolute URLs, existing queries, `?` and a second `#` inside fragments, fragment-only URLs, and `paramsSerializer`.\n- All six fail on the old code and pass now.\n- The `src/query` suite passes (918 tests), and the toolkit type check is clean.\n\n**Not verified or changed:**\n- I didn't run the other test suites, a build or a real browser.\n- A `baseUrl` that itself contains a query or fragment is still joined as plain text by `joinUrls`. That is a separate problem, so I left it alone.",
+ "newTokens": 30659
+}

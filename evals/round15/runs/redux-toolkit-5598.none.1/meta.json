@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5598",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 45,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.22002900000000003,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 17925,
+  "cache_read_input_tokens": 84008,
+  "output_tokens": 2979
+ },
+ "denials": 0,
+ "report": "**Cause:** `fetchBaseQuery` appended serialized params to the end of the URL and looked for `?` anywhere in it, including inside the fragment.\n\n**Change:** In `packages/toolkit/src/query/fetchBaseQuery.ts`, the URL is now split at the first `#`. The delimiter is chosen from the part before it, params are added there, and the fragment is re-attached unchanged. URLs without a fragment produce the same result as before.\n\n**Tests:** I added regression tests for relative and absolute URLs, existing queries, `?` or a second `#` inside the fragment, and `paramsSerializer`.\n\n**Verified:**\n- The 6 new tests fail without the fix and pass with it.\n- `fetchBaseQuery.test.tsx` and `utils.test.ts` pass (142 tests).\n- `tsc --noEmit` in `packages/toolkit` reports no errors.\n\n**Not verified:** I didn't run the full test suite, lint, the build, or real browsers.\n\nA fragment in `baseUrl` itself is still unhandled, as the issue only covers the request URL. Changes are uncommitted.",
+ "newTokens": 20916
+}

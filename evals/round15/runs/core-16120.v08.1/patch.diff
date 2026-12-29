@@ -1,0 +1,290 @@
+diff --git a/packages/runtime-core/__tests__/directives.spec.ts b/packages/runtime-core/__tests__/directives.spec.ts
+index 8d99825..48786f6 100644
+--- a/packages/runtime-core/__tests__/directives.spec.ts
++++ b/packages/runtime-core/__tests__/directives.spec.ts
+@@ -1,6 +1,7 @@
+ import {
+   type DirectiveBinding,
+   type DirectiveHook,
++  Suspense,
+   type VNode,
+   defineComponent,
+   h,
+@@ -8,6 +9,7 @@ import {
+   nodeOps,
+   ref,
+   render,
++  shallowRef,
+   withDirectives,
+ } from '@vue/runtime-test'
+ import {
+@@ -441,4 +443,87 @@ describe('directives', () => {
+     render(h(App), root)
+     expect(d1.mounted).toHaveBeenCalled()
+   })
++
++  describe('updated before mounted hooks are flushed', () => {
++    function createLogger() {
++      const calls: string[] = []
++      const log =
++        (name: string): DirectiveHook =>
++        (_, { value, oldValue }) => {
++          calls.push(`${name} ${oldValue} -> ${value}`)
++        }
++      const dir = {
++        mounted: log('mounted'),
++        beforeUpdate: log('beforeUpdate'),
++        updated: log('updated'),
++      }
++      return { calls, dir }
++    }
++
++    test('state mutated by child setup', async () => {
++      const { calls, dir } = createLogger()
++      const val = ref(1)
++      const Child = {
++        setup() {
++          val.value++
++          return () => null
++        },
++      }
++      const Parent = {
++        render: () =>
++          h('div', [withDirectives(h('p'), [[dir, val.value]]), h(Child)]),
++      }
++      const page = shallowRef<any>(null)
++      const root = nodeOps.createElement('div')
++      render(h({ render: () => page.value && h(page.value) }), root)
++
++      // mount in a scheduler flush so that the update is queued in the same one
++      page.value = Parent
++      await nextTick()
++      expect(calls).toEqual([
++        'mounted undefined -> 1',
++        'beforeUpdate 1 -> 2',
++        'updated 1 -> 2',
++      ])
++
++      calls.length = 0
++      val.value++
++      await nextTick()
++      expect(calls).toEqual(['beforeUpdate 2 -> 3', 'updated 2 -> 3'])
++    })
++
++    test('updates in a pending suspense branch', async () => {
++      const { calls, dir } = createLogger()
++      const val = ref(1)
++      let resolve: () => void
++      const Async = {
++        async setup() {
++          await new Promise<void>(r => (resolve = r))
++          return () => null
++        },
++      }
++      const Comp = {
++        render: () =>
++          h('div', [withDirectives(h('p'), [[dir, val.value]]), h(Async)]),
++      }
++      const root = nodeOps.createElement('div')
++      render(h(Suspense, null, { default: h(Comp) }), root)
++
++      val.value++
++      await nextTick()
++      val.value++
++      await nextTick()
++      expect(calls).toEqual([])
++
++      resolve!()
++      await new Promise(r => setTimeout(r))
++      expect(calls).toEqual([
++        'mounted undefined -> 1',
++        'beforeUpdate 1 -> 2',
++        'updated 1 -> 2',
++        'beforeUpdate 2 -> 3',
++        'updated 2 -> 3',
++      ])
++    })
++  })
+ })
+diff --git a/packages/runtime-core/__tests__/hydration.spec.ts b/packages/runtime-core/__tests__/hydration.spec.ts
+index 51b2a8f..e808dac 100644
+--- a/packages/runtime-core/__tests__/hydration.spec.ts
++++ b/packages/runtime-core/__tests__/hydration.spec.ts
+@@ -4534,4 +4534,36 @@ describe('SSR hydration', () => {
+     expect(errorHandler).toHaveBeenCalledTimes(1)
+     expect(container.innerHTML).toBe('<div><!----></div>')
+   })
++
++  test('Suspense: directive mounted should be called before beforeUpdate', async () => {
++    const calls: string[] = []
++    const dir: ObjectDirective = {
++      mounted: (_, { value }) => void calls.push(`mounted ${value}`),
++      beforeUpdate: (_, { value }) => void calls.push(`beforeUpdate ${value}`),
++      updated: (_, { value }) => void calls.push(`updated ${value}`),
++    }
++    const val = ref(1)
++    let resolve: () => void
++    const Async = {
++      async setup() {
++        await new Promise<void>(r => (resolve = r))
++        return () => h('i')
++      },
++    }
++    const Comp = {
++      render: () =>
++        h('div', [withDirectives(h('p'), [[dir, val.value]]), h(Async)]),
++    }
++    mountWithHydration('<div><p></p><i></i></div>', () =>
++      h(Suspense, null, { default: h(Comp) }),
++    )
++
++    val.value++
++    await nextTick()
++    expect(calls).toEqual([])
++
++    resolve!()
++    await new Promise(r => setTimeout(r))
++    expect(calls).toEqual(['mounted 1', 'beforeUpdate 2', 'updated 2'])
++  })
+ })
+diff --git a/packages/runtime-core/src/directives.ts b/packages/runtime-core/src/directives.ts
+index 36ff26f..c85ebdc 100644
+--- a/packages/runtime-core/src/directives.ts
++++ b/packages/runtime-core/src/directives.ts
+@@ -167,6 +167,13 @@ export function withDirectives<T extends VNode>(
+   return vnode
+ }
+ 
++/**
++ * Elements whose directive `mounted` hooks are queued but not yet called. An
++ * element can be patched in this state, e.g. when a child mutates its parent's
++ * state during setup, or inside a pending suspense branch.
++ */
++export const pendingMountedEls: WeakSet<object> = /*@__PURE__*/ new WeakSet()
++
+ export function invokeDirectiveHook(
+   vnode: VNode,
+   prevVNode: VNode | null,
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 0a88f63..065cb73 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -12,7 +12,7 @@ import {
+ } from './vnode'
+ import { flushPostFlushCbs } from './scheduler'
+ import type { ComponentInternalInstance } from './component'
+-import { invokeDirectiveHook } from './directives'
++import { invokeDirectiveHook, pendingMountedEls } from './directives'
+ import { warn } from './warning'
+ import {
+   PatchFlags,
+@@ -577,7 +577,9 @@ export function createHydrationFunctions(
+         dirs ||
+         needCallTransitionHooks
+       ) {
++        if (dirs) pendingMountedEls.add(el)
+         queueEffectWithSuspense(() => {
++          if (dirs) pendingMountedEls.delete(el)
+           vnodeHooks && invokeVNodeHook(vnodeHooks, parentComponent, vnode)
+           needCallTransitionHooks && transition!.enter(el)
+           dirs && invokeDirectiveHook(vnode, null, parentComponent, 'mounted')
+diff --git a/packages/runtime-core/src/renderer.ts b/packages/runtime-core/src/renderer.ts
+index 44c7ea5..10bca6d 100644
+--- a/packages/runtime-core/src/renderer.ts
++++ b/packages/runtime-core/src/renderer.ts
+@@ -79,7 +79,7 @@ import {
+   unregisterHMR,
+ } from './hmr'
+ import { type RootHydrateFunction, createHydrationFunctions } from './hydration'
+-import { invokeDirectiveHook } from './directives'
++import { invokeDirectiveHook, pendingMountedEls } from './directives'
+ import { endMeasure, startMeasure } from './profiling'
+ import {
+   devtoolsComponentAdded,
+@@ -757,9 +757,11 @@ function baseCreateRenderer(
+       dirs
+     ) {
+       const isHmr = __DEV__ && isHmrUpdating
++      if (dirs) pendingMountedEls.add(el)
+       queuePostRenderEffect(() => {
+         let prev
+         if (__DEV__) prev = setHmrUpdating(isHmr)
++        if (dirs) pendingMountedEls.delete(el)
+         try {
+           vnodeHook && invokeVNodeHook(vnodeHook, parentComponent, vnode)
+           needCallTransitionHooks && transition!.enter(el)
+@@ -862,13 +864,16 @@ function baseCreateRenderer(
+     const oldProps = n1.props || EMPTY_OBJ
+     const newProps = n2.props || EMPTY_OBJ
+     let vnodeHook: VNodeHook | undefined | null
++    // mounted hooks must be called before beforeUpdate. If they are still
++    // queued, queue beforeUpdate behind them.
++    const deferBeforeUpdate = dirs && pendingMountedEls.has(el)
+ 
+     // disable recurse in beforeUpdate hooks
+     parentComponent && toggleRecurse(parentComponent, false)
+     if ((vnodeHook = newProps.onVnodeBeforeUpdate)) {
+       invokeVNodeHook(vnodeHook, parentComponent, n2, n1)
+     }
+-    if (dirs) {
++    if (dirs && !deferBeforeUpdate) {
+       invokeDirectiveHook(n2, n1, parentComponent, 'beforeUpdate')
+     }
+     parentComponent && toggleRecurse(parentComponent, true)
+@@ -983,6 +988,8 @@ function baseCreateRenderer(
+ 
+     if ((vnodeHook = newProps.onVnodeUpdated) || dirs) {
+       queuePostRenderEffect(() => {
++        deferBeforeUpdate &&
++          invokeDirectiveHook(n2, n1, parentComponent, 'beforeUpdate')
+         vnodeHook && invokeVNodeHook(vnodeHook, parentComponent, n2, n1)
+         dirs && invokeDirectiveHook(n2, n1, parentComponent, 'updated')
+       }, parentSuspense)
+diff --git a/packages/runtime-dom/__tests__/directives/vModel.spec.ts b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+index 867d4b6..3d71096 100644
+--- a/packages/runtime-dom/__tests__/directives/vModel.spec.ts
++++ b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+@@ -5,6 +5,7 @@ import {
+   nextTick,
+   ref,
+   render,
++  shallowRef,
+   vModelCheckbox,
+   vModelDynamic,
+   withDirectives,
+@@ -2011,4 +2012,35 @@ describe('vModel', () => {
+     expect(number.selected).toBe(false)
+     expect(string.selected).toBe(true)
+   })
++
++  it.each([
++    ['text', 'bug', 'ok', (el: HTMLInputElement) => el.value === 'ok'],
++    ['checkbox', false, true, (el: HTMLInputElement) => el.checked],
++  ])(
++    'should use the latest value when updated before mounted (%s)',
++    async (type, initial, latest, isLatest) => {
++      const val = ref<any>(initial)
++      const Child = {
++        setup() {
++          val.value = latest
++          return () => null
++        },
++      }
++      const Parent = {
++        render: () => [
++          withVModel(
++            h('input', { type, 'onUpdate:modelValue': () => {} }),
++            val.value,
++          ),
++          h(Child),
++        ],
++      }
++      const page = shallowRef<any>(null)
++      render(h({ render: () => page.value && h(page.value) }), root)
++
++      page.value = Parent
++      await nextTick()
++      expect(isLatest(root.querySelector('input'))).toBe(true)
++    },
++  )
+ })

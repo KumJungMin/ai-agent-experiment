@@ -1,0 +1,20 @@
+{
+ "id": "react-38319",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 259,
+ "turns": 18,
+ "stop": "success",
+ "cost": 0.6183327999999999,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 50866,
+  "cache_read_input_tokens": 224586,
+  "output_tokens": 8310
+ },
+ "denials": 0,
+ "report": "The false warning is fixed.\n\n**Cause:** when a lazy node was already fulfilled, `validateChildKeys` only marked its value if that value was an element. If the value was another lazy node, nothing got marked, so the reconciler warned.\n\n**Change:** `validateChildKeys` (`packages/react/src/jsx/ReactJSXElement.js`) now recurses into the fulfilled value. I added two tests to `ReactFlightDOMBrowser-test.js`: your static case, and the same element in an array, which must still warn.\n\n**Verified:** the static test fails without the fix and passes with it. That test file passes in experimental and stable; ESLint and Prettier pass. In the related suites, five failures (`ReactClassEquivalence`, `ReactFlightDOMNode`) also occur without my change. In production mode, a Fizz deep-tree stack overflow test also fails; without my change, a sibling test failed instead, so it looks flaky.\n\n**Not verified:**\n- Flow can't run here (glibc too old).\n- I didn't run the full test suite, your zip's test (not in the checkout) or the Next.js app.",
+ "newTokens": 59192
+}

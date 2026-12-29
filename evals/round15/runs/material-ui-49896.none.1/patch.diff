@@ -1,0 +1,49 @@
+diff --git a/packages/mui-system/src/sizing/sizing.test.js b/packages/mui-system/src/sizing/sizing.test.js
+index bab4d2f1..3d69ea17 100644
+--- a/packages/mui-system/src/sizing/sizing.test.js
++++ b/packages/mui-system/src/sizing/sizing.test.js
+@@ -41,5 +41,26 @@ describe('sizing', () => {
+         maxWidth: '10rem',
+       });
+     });
++
++    it('should use the default breakpoints without a theme', () => {
++      const output = sizing({
++        maxWidth: 'sm',
++      });
++
++      expect(output).to.deep.equal({
++        maxWidth: 600,
++      });
++    });
++
++    it('should treat breakpoint values as px when the theme has no breakpoint unit', () => {
++      const output = sizing({
++        maxWidth: 'md',
++        theme: { breakpoints: { values: { md: 900 } } },
++      });
++
++      expect(output).to.deep.equal({
++        maxWidth: 900,
++      });
++    });
+   });
+ });
+diff --git a/packages/mui-system/src/sizing/sizing.ts b/packages/mui-system/src/sizing/sizing.ts
+index 9ffbf14d..c4cd2bf6 100644
+--- a/packages/mui-system/src/sizing/sizing.ts
++++ b/packages/mui-system/src/sizing/sizing.ts
+@@ -28,9 +28,11 @@ export const maxWidth = ((props: any) => {
+         };
+       }
+ 
+-      if (props.theme?.breakpoints?.unit !== 'px') {
++      const unit = props.theme?.breakpoints?.unit ?? 'px';
++
++      if (unit !== 'px') {
+         return {
+-          maxWidth: `${breakpoint}${props.theme.breakpoints.unit}`,
++          maxWidth: `${breakpoint}${unit}`,
+         };
+       }
+ 

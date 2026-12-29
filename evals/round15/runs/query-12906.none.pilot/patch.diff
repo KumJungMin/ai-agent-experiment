@@ -1,0 +1,313 @@
+diff --git a/.changeset/calm-queries-persist.md b/.changeset/calm-queries-persist.md
+new file mode 100644
+index 0000000..1dcf2b4
+--- /dev/null
++++ b/.changeset/calm-queries-persist.md
+@@ -0,0 +1,5 @@
++---
++'@tanstack/query-persist-client-core': patch
++---
++
++Fix `experimental_createQueryPersister` refetching removed queries or overwriting the timestamp of newer data after a restore, and persisting optimistic updates instead of the fetched data.
+diff --git a/packages/query-persist-client-core/src/__tests__/createPersister.test.ts b/packages/query-persist-client-core/src/__tests__/createPersister.test.ts
+index e769667..1edfb65 100644
+--- a/packages/query-persist-client-core/src/__tests__/createPersister.test.ts
++++ b/packages/query-persist-client-core/src/__tests__/createPersister.test.ts
+@@ -475,6 +475,146 @@ describe('createPersister', () => {
+     })
+   })
+ 
++  describe('when the query changes before the next task', () => {
++    const { queryKey, queryHash, storageKey } = setupPersister(['posts'], {
++      storage: undefined,
++    })
++
++    async function setupStored(refetchOnRestore: boolean | 'always') {
++      const storage = getFreshStorage()
++      const dataUpdatedAt = Date.now() - 1000
++      const persistedQuery = createPersistedQuery({ data: 42, dataUpdatedAt })
++      const stored = JSON.stringify({ ...persistedQuery, queryKey, queryHash })
++      await storage.setItem(storageKey, stored)
++      const client = new QueryClient()
++      const { persisterFn: persister } = experimental_createQueryPersister({
++        storage,
++        refetchOnRestore,
++      })
++      const queryFn = vi.fn<() => number>(() => 99)
++      const fetchQuery = () =>
++        client.query<number>({ queryKey, queryFn, persister })
++
++      return { client, dataUpdatedAt, fetchQuery, queryFn, storage, stored }
++    }
++
++    async function setupFetched() {
++      const client = new QueryClient()
++      const storage = getFreshStorage()
++      const persister = experimental_createQueryPersister({ storage })
++      await client.query<number>({
++        queryKey,
++        queryFn: () => 42,
++        persister: persister.persisterFn,
++      })
++
++      return { client, persister }
++    }
++
++    it('should not refetch a restored query that was removed', async () => {
++      const { client, fetchQuery, queryFn, storage, stored } =
++        await setupStored('always')
++
++      await expect(fetchQuery()).resolves.toBe(42)
++      client.removeQueries({ queryKey })
++      await vi.advanceTimersByTimeAsync(0)
++
++      expect(queryFn).not.toHaveBeenCalled()
++      await expect(storage.getItem(storageKey)).resolves.toBe(stored)
++    })
++
++    it.each(['removeQueries', 'cancelQueries'] as const)(
++      'should not refetch after %s while reading from storage',
++      async (method) => {
++        const { client, fetchQuery, queryFn, storage, stored } =
++          await setupStored('always')
++
++        const promise = fetchQuery().catch(() => undefined)
++        void client[method]({ queryKey })
++        await promise
++        await vi.advanceTimersByTimeAsync(10)
++
++        expect(queryFn).not.toHaveBeenCalled()
++        await expect(storage.getItem(storageKey)).resolves.toBe(stored)
++      },
++    )
++
++    it.each([99, 42])(
++      'should keep the timestamp of a manual update to %s after restoring 42',
++      async (data) => {
++        const { client, fetchQuery, queryFn } = await setupStored('always')
++
++        await fetchQuery()
++        client.setQueryData(queryKey, data)
++        const updatedAt = client.getQueryState(queryKey)!.dataUpdatedAt
++        await vi.advanceTimersByTimeAsync(0)
++
++        expect(queryFn).not.toHaveBeenCalled()
++        expect(client.getQueryState(queryKey)).toMatchObject({
++          data,
++          dataUpdatedAt: updatedAt,
++        })
++      },
++    )
++
++    it('should keep the timestamp of a fetch that replaced a pending restore', async () => {
++      const { client, dataUpdatedAt, fetchQuery, queryFn } =
++        await setupStored('always')
++
++      const promise = fetchQuery()
++      client.setQueryData(queryKey, 1)
++      void client.refetchQueries({ queryKey })
++      await promise
++      await vi.advanceTimersByTimeAsync(0)
++
++      expect(queryFn).toHaveBeenCalledTimes(1)
++      expect(client.getQueryData(queryKey)).toBe(99)
++      expect(client.getQueryState(queryKey)!.dataUpdatedAt).toBeGreaterThan(
++        dataUpdatedAt,
++      )
++    })
++
++    it('should still refetch a restored query that was invalidated', async () => {
++      const { client, fetchQuery, queryFn } = await setupStored(true)
++
++      await fetchQuery()
++      void client.invalidateQueries({ queryKey })
++      await vi.advanceTimersByTimeAsync(0)
++
++      expect(queryFn).toHaveBeenCalledTimes(1)
++    })
++
++    it('should persist the fetched data instead of an optimistic update', async () => {
++      const { client, persister } = await setupFetched()
++
++      client.setQueryData(queryKey, 99)
++      await vi.advanceTimersByTimeAsync(0)
++
++      expect(client.getQueryData(queryKey)).toBe(99)
++      await expect(persister.retrieveQuery(queryHash)).resolves.toBe(42)
++    })
++
++    it('should not overwrite an explicitly persisted optimistic update', async () => {
++      const { client, persister } = await setupFetched()
++
++      client.setQueryData(queryKey, 99)
++      await persister.persistQueryByKey(queryKey, client)
++      await vi.advanceTimersByTimeAsync(0)
++
++      await expect(persister.retrieveQuery(queryHash)).resolves.toBe(99)
++    })
++
++    it('should stop listening to the query cache', async () => {
++      const { client, fetchQuery } = await setupStored('always')
++
++      await fetchQuery()
++      await vi.advanceTimersByTimeAsync(0)
++
++      expect(client.getQueryData(queryKey)).toBe(99)
++      expect(client.getQueryCache().hasListeners()).toBe(false)
++    })
++  })
++
+   describe('persistQuery', () => {
+     it('should properly persist basic query', async () => {
+       const storage = getFreshStorage()
+diff --git a/packages/query-persist-client-core/src/createPersister.ts b/packages/query-persist-client-core/src/createPersister.ts
+index 22044d3..b00d199 100644
+--- a/packages/query-persist-client-core/src/createPersister.ts
++++ b/packages/query-persist-client-core/src/createPersister.ts
+@@ -288,6 +288,66 @@ export function experimental_createQueryPersister<TStorageValue = string>({
+     }
+   }
+ 
++  /**
++   * Tracks whether the result of a fetch is still the current data of its query.
++   * @param query - The query being fetched.
++   * @param queryClient - The client whose cache holds the query.
++   * @param fetchPromise - The `query.promise` of the fetch to track.
++   * @param onApplied - Called synchronously once the result is written to the query.
++   * @returns `isCurrent`, which returns `false` once the result was replaced, the fetch was
++   * cancelled, or the query was removed, and `stop` to end the tracking.
++   */
++  function trackFetchResult(
++    query: Query,
++    queryClient: QueryClient,
++    fetchPromise: Query['promise'],
++    onApplied?: () => void,
++  ) {
++    let appliedState: QueryState | undefined
++    let stopped = false
++
++    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
++      if (event.query !== query) {
++        return
++      }
++
++      if (event.type === 'removed') {
++        stop()
++      } else if (
++        event.type === 'updated' &&
++        event.action.type === 'success' &&
++        !event.action.manual &&
++        // A different promise means that another fetch replaced the tracked one
++        query.promise === fetchPromise
++      ) {
++        appliedState = query.state
++        onApplied?.()
++      }
++    })
++
++    const stop = () => {
++      stopped = true
++      unsubscribe()
++    }
++
++    const isCurrent = () => {
++      if (stopped) {
++        return false
++      }
++      if (!appliedState) {
++        return query.promise === fetchPromise
++      }
++      // Compare only the data, as e.g. an invalidation changes the state without replacing it
++      return (
++        query.state.data === appliedState.data &&
++        query.state.dataUpdatedAt === appliedState.dataUpdatedAt &&
++        query.state.dataUpdateCount === appliedState.dataUpdateCount
++      )
++    }
++
++    return { isCurrent, stop }
++  }
++
+   /**
+    * The `persister` of a query: restores its data from storage if the query has none yet, otherwise
+    * runs `queryFn` and persists the result.
+@@ -304,26 +364,44 @@ export function experimental_createQueryPersister<TStorageValue = string>({
+     const matchesFilter = persistFilters
+       ? matchQuery(persistFilters, query)
+       : true
++    // Read before awaiting anything, as another fetch could replace this one in the meantime
++    const fetchPromise = query.promise
+ 
+     // Try to restore only if we do not have any data in the cache and we have persister defined
+     if (matchesFilter && query.state.data === undefined && storage != null) {
+-      const restoredData = await retrieveQuery(
+-        query.queryHash,
+-        (persistedQuery: PersistedQuery) => {
+-          // Set proper updatedAt, since resolving in the first pass overrides those values
+-          query.setState({
+-            dataUpdatedAt: persistedQuery.state.dataUpdatedAt,
+-            errorUpdatedAt: persistedQuery.state.errorUpdatedAt,
+-          })
+-
+-          if (
+-            refetchOnRestore === 'always' ||
+-            (refetchOnRestore === true && query.isStale())
+-          ) {
+-            query.fetch()
+-          }
+-        },
+-      )
++      const restoredResult = trackFetchResult(query, ctx.client, fetchPromise)
++      let restoredData: unknown
++
++      try {
++        restoredData = await retrieveQuery(
++          query.queryHash,
++          (persistedQuery: PersistedQuery) => {
++            const isCurrent = restoredResult.isCurrent()
++            restoredResult.stop()
++
++            if (!isCurrent) {
++              return
++            }
++
++            // Set proper updatedAt, since resolving in the first pass overrides those values
++            query.setState({
++              dataUpdatedAt: persistedQuery.state.dataUpdatedAt,
++              errorUpdatedAt: persistedQuery.state.errorUpdatedAt,
++            })
++
++            if (
++              refetchOnRestore === 'always' ||
++              (refetchOnRestore === true && query.isStale())
++            ) {
++              query.fetch()
++            }
++          },
++        )
++      } finally {
++        if (restoredData === undefined) {
++          restoredResult.stop()
++        }
++      }
+ 
+       if (restoredData !== undefined) {
+         return Promise.resolve(restoredData as T)
+@@ -334,10 +412,14 @@ export function experimental_createQueryPersister<TStorageValue = string>({
+     const queryFnResult = await queryFn(ctx)
+ 
+     if (matchesFilter && storage != null) {
+-      // Wait for the query to apply the fetched data before persisting its state.
+-      setTimeout(() => {
++      // Persist right when the query applies the fetched data, so that a later manual update is not
++      // persisted, and an explicit `persistQuery` of such an update is not overwritten.
++      const { stop } = trackFetchResult(query, ctx.client, fetchPromise, () => {
++        stop()
+         persistQuery(query)
+-      }, 0)
++      })
++      // The result is never applied if the fetch was cancelled
++      setTimeout(stop, 0)
+     }
+ 
+     return Promise.resolve(queryFnResult)

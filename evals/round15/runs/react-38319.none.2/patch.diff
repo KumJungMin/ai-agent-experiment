@@ -1,0 +1,182 @@
+diff --git a/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js b/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
+index 39d1af0..f176ffb 100644
+--- a/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
++++ b/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
+@@ -3435,6 +3435,160 @@ describe('ReactFlightDOMBrowser', () => {
+     );
+   });
+ 
++  it('should not have missing key warnings when an outlined static child is a lazy node holding a lazy node', async () => {
++    let loadDependencyChunk;
++    const dependencyChunkLoaded = new Promise(
++      resolve => (loadDependencyChunk = resolve),
++    );
++    const Dependency = clientExports(
++      function Dependency() {
++        return 'Hello';
++      },
++      'dependency',
++      '/dependency.js',
++      dependencyChunkLoaded,
++    );
++
++    const Inner = clientExports(function Inner({dependency: Component}) {
++      return (
++        <span>
++          <Component />
++        </span>
++      );
++    });
++
++    const ClientComponent = clientExports(function ClientComponent({
++      text,
++      element,
++      data,
++    }) {
++      // The data references an object inside the outlined element, so reading it
++      // initializes the row of the element while the dependency is still
++      // loading. This makes the value of that row another lazy node. By the time
++      // the data has resolved, both lazy nodes are fulfilled.
++      use(data);
++      return (
++        <div>
++          <span>{text.length}</span>
++          {element}
++        </div>
++      );
++    });
++
++    const shared = {};
++    const stream = await serverAct(() =>
++      ReactServerDOMServer.renderToReadableStream(
++        <ClientComponent
++          text={longText}
++          element={<Inner dependency={Dependency} shared={shared} />}
++          data={Promise.resolve(shared)}
++        />,
++        webpackMap,
++      ),
++    );
++
++    function ClientRoot({response}) {
++      return use(response);
++    }
++
++    const response = ReactServerDOMClient.createFromReadableStream(stream);
++
++    const container = document.createElement('div');
++    const root = ReactDOMClient.createRoot(container);
++
++    await act(() => {
++      root.render(<ClientRoot response={response} />);
++    });
++
++    await act(() => {
++      loadDependencyChunk();
++    });
++
++    expect(container.innerHTML).toBe(
++      '<div><span>4000</span><span>Hello</span></div>',
++    );
++  });
++
++  it('should have missing key warnings when a lazy node holding a lazy node is used in an array', async () => {
++    let loadDependencyChunk;
++    const dependencyChunkLoaded = new Promise(
++      resolve => (loadDependencyChunk = resolve),
++    );
++    const Dependency = clientExports(
++      function Dependency() {
++        return 'Hello';
++      },
++      'dependency',
++      '/dependency.js',
++      dependencyChunkLoaded,
++    );
++
++    const Inner = clientExports(function Inner({dependency: Component}) {
++      return (
++        <span>
++          <Component />
++        </span>
++      );
++    });
++
++    const ClientComponent = clientExports(function ClientComponent({
++      text,
++      element,
++      data,
++    }) {
++      // The data references an object inside the outlined element, so reading it
++      // initializes the row of the element while the dependency is still
++      // loading. This makes the value of that row another lazy node. By the time
++      // the data has resolved, both lazy nodes are fulfilled.
++      use(data);
++      return (
++        <div>
++          <span>{text.length}</span>
++          {[element]}
++        </div>
++      );
++    });
++
++    const shared = {};
++    const stream = await serverAct(() =>
++      ReactServerDOMServer.renderToReadableStream(
++        <ClientComponent
++          text={longText}
++          element={<Inner dependency={Dependency} shared={shared} />}
++          data={Promise.resolve(shared)}
++        />,
++        webpackMap,
++      ),
++    );
++
++    function ClientRoot({response}) {
++      return use(response);
++    }
++
++    const response = ReactServerDOMClient.createFromReadableStream(stream);
++
++    const container = document.createElement('div');
++    const root = ReactDOMClient.createRoot(container);
++
++    await act(() => {
++      root.render(<ClientRoot response={response} />);
++    });
++
++    await act(() => {
++      loadDependencyChunk();
++    });
++
++    assertConsoleErrorDev([
++      'Each child in a list should have a unique "key" prop.\n\n' +
++        'Check the render method of `div`. ' +
++        'See https://react.dev/link/warning-keys for more information.',
++    ]);
++
++    expect(container.innerHTML).toBe(
++      '<div><span>4000</span><span>Hello</span></div>',
++    );
++  });
++
+   it('should not exponentially accumulate debug info when deduplicated references are blocked', async () => {
+     // Regression test for debug info that grows exponentially, along the path
+     // that resolves a reference asynchronously. A form streams its field groups
+diff --git a/packages/react/src/jsx/ReactJSXElement.js b/packages/react/src/jsx/ReactJSXElement.js
+index 0d1b46f..cbf9930 100644
+--- a/packages/react/src/jsx/ReactJSXElement.js
++++ b/packages/react/src/jsx/ReactJSXElement.js
+@@ -871,9 +871,9 @@ function validateChildKeys(node) {
+       }
+     } else if (isLazyType(node)) {
+       if (node._payload.status === 'fulfilled') {
+-        if (isValidElement(node._payload.value) && node._payload.value._store) {
+-          node._payload.value._store.validated = 1;
+-        }
++        // The value might be another lazy node, e.g. if an outlined Flight
++        // element was blocked when its row was initialized.
++        validateChildKeys(node._payload.value);
+       } else if (node._store) {
+         node._store.validated = 1;
+       }

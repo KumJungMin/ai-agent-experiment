@@ -1,0 +1,149 @@
+diff --git a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx
+index 56642aad..8a9802ae 100644
+--- a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx
++++ b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx
+@@ -1,4 +1,5 @@
+-import { describe, beforeEach, afterEach, it, expect } from 'vitest';
++import { describe, beforeEach, afterEach, it, expect, vi } from 'vitest';
++import type { MockInstance } from 'vitest';
+ import * as React from 'react';
+ import * as ReactDOM from 'react-dom';
+ import { act, createRenderer, fireEvent, reactMajor, screen } from '@mui/internal-test-utils';
+@@ -429,6 +430,100 @@ describe('<FocusTrap />', () => {
+     expect(initialFocus).toHaveFocus();
+   });
+ 
++  describe('scrolling', () => {
++    // jsdom has no layout, so assert on the options passed to `focus()`.
++    let focusSpy: MockInstance<HTMLElement['focus']>;
++
++    function getFocusCalls(element: HTMLElement) {
++      return focusSpy.mock.calls.filter((_, index) => focusSpy.mock.contexts[index] === element);
++    }
++
++    beforeEach(() => {
++      focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
++    });
++
++    afterEach(() => {
++      focusSpy.mockRestore();
++    });
++
++    function Test(props: GenericProps) {
++      return (
++        <FocusTrap open {...props}>
++          <div data-testid="root" tabIndex={-1}>
++            <button type="button" data-testid="first" />
++            <button type="button" data-testid="last" />
++          </div>
++        </FocusTrap>
++      );
++    }
++
++    it('does not scroll when opening and restoring focus', () => {
++      const { setProps } = render(<Test />, { strictEffects: false });
++      const root = screen.getByTestId('root');
++
++      expect(root).toHaveFocus();
++      expect(getFocusCalls(root)).to.deep.equal([[{ preventScroll: true }]]);
++
++      setProps({ open: false });
++
++      expect(initialFocus).toHaveFocus();
++      expect(getFocusCalls(initialFocus!)).to.deep.equal([[{ preventScroll: true }]]);
++    });
++
++    it('does not scroll when returning escaped focus to the root', async () => {
++      render(<Test />, { strictEffects: false });
++      const root = screen.getByTestId('root');
++      focusSpy.mockClear();
++
++      await act(async () => {
++        initialFocus!.focus();
++      });
++
++      expect(root).toHaveFocus();
++      expect(getFocusCalls(root)).to.deep.equal([[{ preventScroll: true }]]);
++    });
++
++    // React 17 Strict Mode does not run effects twice.
++    it.skipIf(reactMajor < 18)('does not scroll when the effect re-runs', () => {
++      render(
++        <React.StrictMode>
++          <FocusTrap open>
++            <div tabIndex={-1}>
++              <input autoFocus data-testid="auto-focus" />
++            </div>
++          </FocusTrap>
++        </React.StrictMode>,
++      );
++      const input = screen.getByTestId('auto-focus');
++
++      expect(input).toHaveFocus();
++      expect(getFocusCalls(input).at(-1)).to.deep.equal([{ preventScroll: true }]);
++    });
++
++    it('scrolls to the focused element when tabbing inside the trap', () => {
++      render(<Test />, { strictEffects: false });
++      const first = screen.getByTestId('first');
++      const last = screen.getByTestId('last');
++
++      fireEvent.keyDown(screen.getByTestId('root'), { key: 'Tab' });
++      expect(first).toHaveFocus();
++      expect(getFocusCalls(first)).to.deep.equal([[]]);
++
++      act(() => {
++        screen.getByTestId('sentinelEnd').focus();
++      });
++      expect(first).toHaveFocus();
++      expect(getFocusCalls(first)).to.deep.equal([[], []]);
++
++      fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
++      act(() => {
++        screen.getByTestId('sentinelStart').focus();
++      });
++      expect(last).toHaveFocus();
++      expect(getFocusCalls(last)).to.deep.equal([[]]);
++    });
++  });
++
+   it('undesired: enabling restore-focus logic when closing has no effect', () => {
+     function Test(props: GenericProps) {
+       return (
+diff --git a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx
+index b81d8419..39bc8f14 100644
+--- a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx
++++ b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx
+@@ -200,12 +200,12 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
+       // When the effect re-runs (Strict Mode, `<Activity>`), give focus back to the
+       // element that the cleanup moved it from.
+       if (previousNode && contains(root, previousNode)) {
+-        previousNode.focus();
++        previousNode.focus({ preventScroll: true });
+       }
+ 
+       // `focus()` does nothing if that element became disabled or hidden.
+       if (activated.current && !contains(root, getActiveElement(doc))) {
+-        focusTarget.focus();
++        focusTarget.focus({ preventScroll: true });
+       }
+     }
+ 
+@@ -218,7 +218,7 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
+           nodeBeforeRestore.current = focusedNode as HTMLElement;
+         }
+         ignoreNextEnforceFocus.current = true;
+-        (nodeToRestore.current as HTMLElement).focus();
++        (nodeToRestore.current as HTMLElement).focus({ preventScroll: true });
+         nodeToRestore.current = null;
+       }
+     };
+@@ -365,7 +365,7 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
+         }
+         // no tabbable elements in the trap focus or the focus was outside of the focus trap
+       } else {
+-        rootElement.focus();
++        rootElement.focus({ preventScroll: true });
+       }
+     };
+ 

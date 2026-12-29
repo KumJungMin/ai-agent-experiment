@@ -1,0 +1,214 @@
+diff --git a/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js b/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
+index 39d1af0..1491dd7 100644
+--- a/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
++++ b/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
+@@ -3786,4 +3786,140 @@ describe('ReactFlightDOMBrowser', () => {
+     );
+     expect(xError).toBe(fooError);
+   });
++
++  async function renderStreamedEntries(model) {
++    const errors = [];
++    const rscStream = await serverAct(() =>
++      ReactServerDOMServer.renderToReadableStream(
++        model,
++        {},
++        {
++          onError(x) {
++            errors.push(x.message);
++          },
++        },
++      ),
++    );
++    const result = await ReactServerDOMClient.createFromReadableStream(
++      passThrough(rscStream),
++    );
++    const entries = [];
++    if (result.entries instanceof ReadableStream) {
++      const reader = result.entries.getReader();
++      let entry;
++      while (!(entry = await reader.read()).done) {
++        entries.push(entry.value);
++      }
++    } else {
++      const iterator = result.entries[Symbol.asyncIterator]();
++      let entry;
++      do {
++        entry = await iterator.next();
++        entries.push(entry.value);
++      } while (!entry.done);
++    }
++    expect(errors).toEqual([]);
++
++    const container = document.createElement('div');
++    const root = ReactDOMClient.createRoot(container);
++    await act(() => {
++      root.render(
++        <>
++          {entries.map((entry, i) => (
++            <React.Fragment key={i}>{entry}</React.Fragment>
++          ))}
++          {result.after}
++        </>,
++      );
++    });
++    return container.innerHTML;
++  }
++
++  it('can use hooks in components yielded and returned from an AsyncIterable', async () => {
++    const getCached = ReactServer.cache(() => ({count: 0}));
++    function ServerComponent({name}) {
++      const id = ReactServer.useId();
++      const text = ReactServer.useMemo(() => name.toUpperCase(), [name]);
++      ReactServer.useDebugValue(text);
++      // The cache is shared by all entries in the same request.
++      return ReactServer.createElement(
++        'span',
++        {id},
++        text + getCached().count++,
++      );
++    }
++    const promise = Promise.resolve('b');
++    function Suspends() {
++      const name = ReactServer.use(promise);
++      return ReactServer.createElement(ServerComponent, {name});
++    }
++
++    const html = await renderStreamedEntries({
++      entries: (async function* () {
++        yield ReactServer.createElement(ServerComponent, {name: 'a'});
++        // The dispatcher must not leak into user code between entries.
++        expect(
++          ReactServer
++            .__SERVER_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H,
++        ).toBe(null);
++        yield ReactServer.createElement(Suspends);
++        // Let the suspended entry finish so that the ids are deterministic.
++        await new Promise(resolve => setTimeout(resolve, 10));
++        return ReactServer.createElement(ServerComponent, {name: 'c'});
++      })(),
++    });
++    expect(html).toBe(
++      '<span id="_S_1_">A0</span>' +
++        '<span id="_S_2_">B1</span>' +
++        '<span id="_S_3_">C2</span>',
++    );
++  });
++
++  it('can use hooks in components enqueued in a ReadableStream', async () => {
++    function ServerComponent() {
++      return ReactServer.createElement('span', {id: ReactServer.useId()});
++    }
++    const html = await renderStreamedEntries({
++      entries: new ReadableStream({
++        start(controller) {
++          controller.enqueue(ReactServer.createElement(ServerComponent));
++          controller.enqueue(ReactServer.createElement(ServerComponent));
++          controller.close();
++        },
++      }),
++    });
++    expect(html).toBe('<span id="_S_1_"></span><span id="_S_2_"></span>');
++  });
++
++  it('can use hooks after an AsyncIterable that resolves synchronously', async () => {
++    function ServerComponent() {
++      return ReactServer.createElement('span', {id: ReactServer.useId()});
++    }
++    let i = 0;
++    const html = await renderStreamedEntries({
++      entries: {
++        [Symbol.asyncIterator]() {
++          return {
++            next() {
++              const entry =
++                i++ === 0
++                  ? {
++                      done: false,
++                      value: ReactServer.createElement(ServerComponent),
++                    }
++                  : {done: true, value: undefined};
++              return {
++                then(resolve) {
++                  resolve(entry);
++                },
++              };
++            },
++          };
++        },
++      },
++      // This renders in the same work loop as the entry above.
++      after: ReactServer.createElement(ServerComponent),
++    });
++    expect(html).toBe('<span id="_S_1_"></span><span id="_S_2_"></span>');
++  });
+ });
+diff --git a/packages/react-server/src/ReactFlightServer.js b/packages/react-server/src/ReactFlightServer.js
+index 0d50ec4..d0203cf 100644
+--- a/packages/react-server/src/ReactFlightServer.js
++++ b/packages/react-server/src/ReactFlightServer.js
+@@ -1333,7 +1333,7 @@ function serializeReadableStream(
+           const chunk: Uint8Array = streamTask.model as any;
+           emitTypedArrayChunk(request, streamTask.id, 'b', chunk, false);
+         } else {
+-          tryStreamTask(request, streamTask);
++          renderOutsideWorkLoop(request, tryStreamTask, streamTask);
+         }
+         enqueueFlush(request);
+         reader.read().then(progress, error);
+@@ -1436,7 +1436,11 @@ function serializeAsyncIterable(
+         // Unlike streams, the last value may not be undefined. If it's not
+         // we outline it and encode a reference to it in the closing instruction.
+         try {
+-          const chunkId = outlineModel(request, entry.value);
++          const chunkId = renderOutsideWorkLoop(
++            request,
++            outlineModel,
++            entry.value,
++          );
+           endStreamRow =
+             streamTask.id.toString(16) +
+             ':C' +
+@@ -1459,7 +1463,7 @@ function serializeAsyncIterable(
+       try {
+         streamTask.model = entry.value;
+         request.pendingChunks++;
+-        tryStreamTask(request, streamTask);
++        renderOutsideWorkLoop(request, tryStreamTask, streamTask);
+         enqueueFlush(request);
+         if (__DEV__) {
+           callIteratorInDEV(iterator, progress, error);
+@@ -6404,6 +6408,33 @@ function tryStreamTask(request: Request, task: Task): void {
+   }
+ }
+ 
++function renderOutsideWorkLoop<T, R>(
++  request: Request,
++  render: (request: Request, value: T) => R,
++  value: T,
++): R {
++  // Streams and async iterables render their entries as they arrive instead of
++  // through performWork, so we need to set up the same context for them here.
++  const prevDispatcher = ReactSharedInternals.H;
++  ReactSharedInternals.H = HooksDispatcher;
++  const prevRequest = currentRequest;
++  currentRequest = request;
++  prepareToUseHooksForRequest(request);
++  try {
++    return render(request, value);
++  } finally {
++    ReactSharedInternals.H = prevDispatcher;
++    // A custom thenable can resolve synchronously, in which case we're nested
++    // inside performWork and need to restore its request.
++    if (prevRequest !== null) {
++      prepareToUseHooksForRequest(prevRequest);
++    } else {
++      resetHooksForRequest();
++    }
++    currentRequest = prevRequest;
++  }
++}
++
+ function performWork(request: Request): void {
+   markAsyncSequenceRootTask();
+ 

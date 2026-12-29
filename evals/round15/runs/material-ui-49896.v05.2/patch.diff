@@ -1,0 +1,47 @@
+diff --git a/packages/mui-system/src/sizing/sizing.test.js b/packages/mui-system/src/sizing/sizing.test.js
+index bab4d2f1..b0a89f94 100644
+--- a/packages/mui-system/src/sizing/sizing.test.js
++++ b/packages/mui-system/src/sizing/sizing.test.js
+@@ -41,5 +41,25 @@ describe('sizing', () => {
+         maxWidth: '10rem',
+       });
+     });
++
++    it('should use the default breakpoints without a theme', () => {
++      expect(sizing({ maxWidth: 'sm' })).to.deep.equal({ maxWidth: 600 });
++      expect(sizing({ maxWidth: { xs: 'sm', md: 'lg' } })).to.deep.equal({
++        '@media (min-width:0px)': { maxWidth: 600 },
++        '@media (min-width:900px)': { maxWidth: 1200 },
++      });
++    });
++
++    it('should treat breakpoints without a unit as px', () => {
++      // 950 differs from the default `md` value
++      const theme = { breakpoints: { values: { md: 950 } } };
++
++      expect(sizing({ maxWidth: 'md', theme })).to.deep.equal({ maxWidth: 950 });
++      expect(sizing({ maxWidth: 'sm', theme: {} })).to.deep.equal({ maxWidth: 600 });
++    });
++
++    it('should return a number when the unit is px', () => {
++      expect(sizing({ maxWidth: 'md', theme: createTheme() })).to.deep.equal({ maxWidth: 900 });
++    });
+   });
+ });
+diff --git a/packages/mui-system/src/sizing/sizing.ts b/packages/mui-system/src/sizing/sizing.ts
+index 9ffbf14d..f2b4e2a3 100644
+--- a/packages/mui-system/src/sizing/sizing.ts
++++ b/packages/mui-system/src/sizing/sizing.ts
+@@ -28,9 +28,10 @@ export const maxWidth = ((props: any) => {
+         };
+       }
+ 
+-      if (props.theme?.breakpoints?.unit !== 'px') {
++      const unit = props.theme?.breakpoints?.unit ?? 'px';
++      if (unit !== 'px') {
+         return {
+-          maxWidth: `${breakpoint}${props.theme.breakpoints.unit}`,
++          maxWidth: `${breakpoint}${unit}`,
+         };
+       }
+ 

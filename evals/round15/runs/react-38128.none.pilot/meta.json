@@ -1,0 +1,20 @@
+{
+ "id": "react-38128",
+ "arm": "none",
+ "rep": "pilot",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 132,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.4554889,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 37161,
+  "cache_read_input_tokens": 126742,
+  "output_tokens": 6629
+ },
+ "denials": 0,
+ "report": "**Cause:** As the issue says, `serializeAsyncIterable` renders items outside `performWork`, so no hook dispatcher or current request is set. `ReadableStream` chunks and an iterable's return value had the same bug.\n\n**Change:** In `ReactFlightServer.js`, a new `renderOutsideWorkLoop` helper sets up that context for all three cases and restores the previous one afterwards. It doesn't leak into user iterator code.\n\n**Tests:** I added three to `ReactFlightDOMBrowser-test.js`:\n- Yielded and returned items, covering `useId`, `useMemo`, `useDebugValue`, `use` and `cache`.\n- `ReadableStream` chunks.\n- An iterable that resolves synchronously. This guards context restoration and also passes without the fix.\n\n**Verified:** That file passes in dev and prod, and the first two tests fail without the fix. ESLint is clean. Across all `ReactFlight` suites (dev), only three Buffer-pool tests in `ReactFlightDOMNode-test.js` fail, and they fail without my change too.\n\n**Not verified:** Flow can't run here (glibc too old). I didn't run the issue's Node script or test built bundles.",
+ "newTokens": 43802
+}

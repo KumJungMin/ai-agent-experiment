@@ -1,0 +1,183 @@
+diff --git a/packages/runtime-core/src/compat/instance.ts b/packages/runtime-core/src/compat/instance.ts
+index f2cf479..18e022d 100644
+--- a/packages/runtime-core/src/compat/instance.ts
++++ b/packages/runtime-core/src/compat/instance.ts
+@@ -6,9 +6,10 @@ import {
+   looseToNumber,
+   toDisplayString,
+ } from '@vue/shared'
+-import type {
+-  ComponentPublicInstance,
+-  PublicPropertiesMap,
++import {
++  type ComponentPublicInstance,
++  type PublicPropertiesMap,
++  publicPropertiesMap,
+ } from '../componentPublicInstance'
+ import { getCompatChildren } from './instanceChildren'
+ import {
+@@ -136,12 +137,17 @@ export function installCompatInstanceProperties(
+       const res = (i.resolvedOptions = extend({}, resolveMergedOptions(i)))
+       Object.defineProperties(res, {
+         parent: {
++          configurable: true,
++          enumerable: true,
+           get() {
+             warnDeprecation(DeprecationTypes.PRIVATE_APIS, i, '$options.parent')
+-            return i.proxy!.$parent
++            // i.proxy is not available yet when accessed in a prop default
++            return publicPropertiesMap.$parent(i)
+           },
+         },
+         propsData: {
++          configurable: true,
++          enumerable: true,
+           get() {
+             warnDeprecation(
+               DeprecationTypes.PRIVATE_APIS,
+diff --git a/packages/runtime-core/src/compat/props.ts b/packages/runtime-core/src/compat/props.ts
+index 3d79be6..c0e5d9e 100644
+--- a/packages/runtime-core/src/compat/props.ts
++++ b/packages/runtime-core/src/compat/props.ts
+@@ -1,10 +1,8 @@
+ import { isArray } from '@vue/shared'
+ import { inject } from '../apiInject'
+ import type { ComponentInternalInstance, Data } from '../component'
+-import {
+-  type ComponentOptions,
+-  resolveMergedOptions,
+-} from '../componentOptions'
++import type { ComponentOptions } from '../componentOptions'
++import { publicPropertiesMap } from '../componentPublicInstance'
+ import { DeprecationTypes, warnDeprecation } from './compatConfig'
+ 
+ export function createPropsDefaultThis(
+@@ -20,7 +18,7 @@ export function createPropsDefaultThis(
+           warnDeprecation(DeprecationTypes.PROPS_DEFAULT_THIS, null, propKey)
+         // $options
+         if (key === '$options') {
+-          return resolveMergedOptions(instance)
++          return publicPropertiesMap.$options(instance)
+         }
+         // props
+         if (key in rawProps) {
+diff --git a/packages/runtime-core/src/componentOptions.ts b/packages/runtime-core/src/componentOptions.ts
+index 617d294..873efdb 100644
+--- a/packages/runtime-core/src/componentOptions.ts
++++ b/packages/runtime-core/src/componentOptions.ts
+@@ -941,16 +941,7 @@ export function resolveMergedOptions(
+   if (cached) {
+     resolved = cached
+   } else if (!globalMixins.length && !mixins && !extendsOptions) {
+-    if (
+-      __COMPAT__ &&
+-      isCompatEnabled(DeprecationTypes.PRIVATE_APIS, instance)
+-    ) {
+-      resolved = extend({}, base) as MergedComponentOptions
+-      resolved.parent = instance.parent && instance.parent.proxy
+-      resolved.propsData = instance.vnode.props
+-    } else {
+-      resolved = base as MergedComponentOptions
+-    }
++    resolved = base as MergedComponentOptions
+   } else {
+     resolved = {}
+     if (globalMixins.length) {
+diff --git a/packages/vue-compat/__tests__/instance.spec.ts b/packages/vue-compat/__tests__/instance.spec.ts
+index 04b44a6..fa16d05 100644
+--- a/packages/vue-compat/__tests__/instance.spec.ts
++++ b/packages/vue-compat/__tests__/instance.spec.ts
+@@ -443,6 +443,40 @@ test('$options mutation', () => {
+   }).$mount()
+ })
+ 
++test.each([false, true])(
++  'options cache should not retain instances (global mixin: %s)',
++  withMixin => {
++    const Child = { props: ['id'], template: '<div/>' }
++    const Parent = { components: { Child }, template: '<Child id="1"/>' }
++    const app = (Vue as any).createApp(Parent)
++    if (withMixin) app.mixin({})
++    app.mount(document.createElement('div'))
++    app.unmount()
++
++    const cached = app._context.optionsCache.get(Child) as any
++    expect(cached).toBeDefined()
++    expect(cached.parent).toBeUndefined()
++    expect(cached.propsData).toBeUndefined()
++  },
++)
++
++test.each([false, true])(
++  '$options.parent and propsData should be enumerable (global mixin: %s)',
++  withMixin => {
++    let keys: string[] = []
++    const app = (Vue as any).createApp({
++      template: '<div/>',
++      created(this: any) {
++        keys = Object.keys(this.$options)
++      },
++    })
++    if (withMixin) app.mixin({})
++    app.mount(document.createElement('div'))
++    expect(keys).toContain('parent')
++    expect(keys).toContain('propsData')
++  },
++)
++
+ // #11164
+ test('_setupProxy', () => {
+   const count = ref(1)
+diff --git a/packages/vue-compat/__tests__/misc.spec.ts b/packages/vue-compat/__tests__/misc.spec.ts
+index 3cb120d..9018880 100644
+--- a/packages/vue-compat/__tests__/misc.spec.ts
++++ b/packages/vue-compat/__tests__/misc.spec.ts
+@@ -114,6 +114,48 @@ test('PROPS_DEFAULT_THIS', () => {
+   ).toHaveBeenWarned()
+ })
+ 
++test('PROPS_DEFAULT_THIS $options should be per instance', () => {
++  const seen: any[] = []
++  const Child = {
++    props: {
++      foo: null,
++      bar: {
++        default(this: any) {
++          const { parent, propsData } = this.$options
++          seen.push([parent.name, propsData.foo])
++          return 1
++        },
++      },
++    },
++    template: `{{ bar }}`,
++  }
++  const createParent = (name: string) => ({
++    components: { Child },
++    data: () => ({ name }),
++    template: `<child foo="${name}" />`,
++  })
++
++  new Vue({
++    components: { A: createParent('a'), B: createParent('b') },
++    template: `<div><A/><B/></div>`,
++  }).$mount()
++
++  expect(seen).toEqual([
++    ['a', 'a'],
++    ['b', 'b'],
++  ])
++  for (const key of ['$options.parent', '$options.propsData']) {
++    expect(
++      (deprecationData[DeprecationTypes.PRIVATE_APIS].message as Function)(key),
++    ).toHaveBeenWarned()
++  }
++  expect(
++    (deprecationData[DeprecationTypes.PROPS_DEFAULT_THIS].message as Function)(
++      'bar',
++    ),
++  ).toHaveBeenWarned()
++})
++
+ test('V_ON_KEYCODE_MODIFIER', () => {
+   const spy = vi.fn()
+   const vm = new Vue({

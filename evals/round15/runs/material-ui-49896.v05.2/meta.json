@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49896",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 24,
+ "turns": 4,
+ "stop": "success",
+ "cost": 0.111752,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 8214,
+  "cache_read_input_tokens": 18663,
+  "output_tokens": 2102
+ },
+ "denials": 0,
+ "report": "**Cause:** In `sizing.ts`, a missing breakpoint unit counted as \"not `px`\". `maxWidth` then read `props.theme.breakpoints.unit` without optional chaining, so it threw with no theme and returned `900undefined` with no unit.\n\n**Change:** The unit now defaults to `'px'` when it is missing, so both cases in the issue return plain numbers. Custom units such as `rem` behave as before.\n\n**Verified:** All 6 tests in `sizing.test.js` pass, and Prettier and ESLint are clean. The new tests cover no theme (single and responsive values), an empty theme, a theme without a unit, and an explicit `px` theme.\n\n**Not verified:**\n- I confirmed the bug by reading the code; I didn't run the new tests against the old version.\n- I didn't run the wider test suite, type checking or browser tests.\n\n**Left unchanged:** If a theme uses a custom unit but lacks the requested key, the default pixel value still gets that unit (e.g. `600rem`). That is a separate existing problem.",
+ "newTokens": 10322
+}

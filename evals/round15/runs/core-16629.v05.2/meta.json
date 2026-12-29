@@ -1,0 +1,20 @@
+{
+ "id": "core-16629",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 94,
+ "turns": 9,
+ "stop": "success",
+ "cost": 0.3930808,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 31768,
+  "cache_read_input_tokens": 105305,
+  "output_tokens": 5873
+ },
+ "denials": 0,
+ "report": "**Cause:** Without mixins or `extends`, `resolveMergedOptions` wrote the first instance's `parent` proxy and `propsData` into the options entry cached per app.\n\n**Change**\n- `componentOptions.ts`: the cache no longer stores instance data.\n- `compat/instance.ts`: the existing per-instance `$options` getters supply both values. They stay enumerable, and `parent` now works before the proxy exists.\n- `compat/props.ts`: `this.$options` in prop default factories used the cached values, so it now uses those getters. This also fixes later instances seeing the first instance's parent. Reading `parent` or `propsData` there can now trigger the `PRIVATE_APIS` deprecation warning.\n\n**Verified:** All `runtime-core` and `vue-compat` unit tests pass, as do type-check, lint and formatting. New tests cover the cache with and without a global mixin, and per-instance values. The no-mixin and per-instance tests fail on the old source.\n\n**Not verified:** built dev/prod bundles, the playground reproduction, actual garbage collection (heap), or other packages' tests.",
+ "newTokens": 37653
+}

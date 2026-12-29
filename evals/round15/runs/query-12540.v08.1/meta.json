@@ -1,0 +1,20 @@
+{
+ "id": "query-12540",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 145,
+ "turns": 14,
+ "stop": "success",
+ "cost": 0.6563781000000001,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 52185,
+  "cache_read_input_tokens": 216378,
+  "output_tokens": 9765
+ },
+ "denials": 0,
+ "report": "**Cause:** when `select` threw, every recomputed result got `errorUpdatedAt = Date.now()`, even when the error was memoized. The React snapshot therefore changed after each slow enough render. The 5.105.2 change to update options before subscribing appears to have exposed it (inferred from code and changelog).\n\n**Change (`queryObserver.ts`):**\n- The timestamp is recorded once, when `select` throws.\n- Errors thrown on placeholder data, which re-ran `select` on every recompute, are now memoized too.\n- Added a changeset.\n\n**Verified:** the new core and `useQuery` loop tests fail on the old code and pass now. They cover fetched and placeholder data. Full query-core and react-query suites and type checks pass.\n\n**Not verified:** the StackBlitz reproduction, older published versions, other adapters' suites, and lint/formatting (Prettier missing, ESLint config not found from the root).\n\n**Not fixed:** `useQueries` still loops with an inline throwing `select`. It also loops when `select` successfully returns a new `Map`, so the cause is separate and needs its own issue.",
+ "newTokens": 61964
+}

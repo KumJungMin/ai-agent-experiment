@@ -1,0 +1,66 @@
+diff --git a/packages/runtime-core/__tests__/hydration.spec.ts b/packages/runtime-core/__tests__/hydration.spec.ts
+index 042f1a7..6946a5e 100644
+--- a/packages/runtime-core/__tests__/hydration.spec.ts
++++ b/packages/runtime-core/__tests__/hydration.spec.ts
+@@ -3360,6 +3360,45 @@ describe('SSR hydration', () => {
+     `)
+   })
+ 
++  test('transition appear with cached static child (prod)', async () => {
++    const onEnter = vi.fn()
++    const App = {
++      setup: () => ({ onEnter }),
++      template: `<Transition appear @enter="onEnter"><div class="foo"><i>foo</i></div></Transition>`,
++    }
++    const container = document.createElement('div')
++    container.innerHTML = await renderToString(h(App))
++    const wrapper = container.firstChild as HTMLTemplateElement
++    expect(wrapper.tagName).toBe('TEMPLATE')
++    const el = wrapper.content.firstChild
++
++    __DEV__ = false
++    try {
++      createSSRApp(App).mount(container)
++    } finally {
++      __DEV__ = true
++    }
++
++    expect(container.firstChild).toBe(el)
++    expect(container.innerHTML).toBe(
++      `<div class="foo v-enter-from v-enter-active"><i>foo</i></div>`,
++    )
++    expect(onEnter).toHaveBeenCalledTimes(1)
++  })
++
++  test('should not unwrap cached native template element (prod)', () => {
++    const html = `<div><template><i>foo</i></template></div>`
++    const container = document.createElement('div')
++    container.innerHTML = html
++    __DEV__ = false
++    try {
++      createSSRApp({ template: html }).mount(container)
++    } finally {
++      __DEV__ = true
++    }
++    expect(container.innerHTML).toBe(html)
++  })
++
+   test('Suspense + transition appear', async () => {
+     const { vnode, container } = mountWithHydration(
+       `<template><div>foo</div></template>`,
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 6a72356..8eb84e0 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -410,7 +410,10 @@ export function createHydrationFunctions(
+       __DEV__ ||
+       forcePatch ||
+       hasDynamicProps ||
+-      patchFlag !== PatchFlags.CACHED
++      patchFlag !== PatchFlags.CACHED ||
++      // cached child of <transition appear> still needs to be unwrapped, but
++      // leave an actual static <template> element alone
++      (isTemplateNode(el) && type !== 'template')
+     ) {
+       if (dirs) {
+         invokeDirectiveHook(vnode, null, parentComponent, 'created')

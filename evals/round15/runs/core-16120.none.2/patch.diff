@@ -1,0 +1,201 @@
+diff --git a/packages/runtime-dom/__tests__/directives/vModel.spec.ts b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+index 867d4b6..2935072 100644
+--- a/packages/runtime-dom/__tests__/directives/vModel.spec.ts
++++ b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+@@ -2011,4 +2011,95 @@ describe('vModel', () => {
+     expect(number.selected).toBe(false)
+     expect(string.selected).toBe(true)
+   })
++
++  describe('update before the mounted hook is flushed', () => {
++    // mounts the input in a scheduler flush, where a child emitting in setup
++    // re-renders the owner component before post-flush hooks are called
++    async function mountWithUpdate(
++      props: any,
++      initial: any,
++      updated: any,
++      mods?: any,
++    ) {
++      const show = ref(false)
++      const calls: string[] = []
++      const track = {
++        mounted: () => calls.push('mounted'),
++        beforeUpdate: () => calls.push('beforeUpdate'),
++      }
++      const Child = defineComponent({
++        emits: ['setup'],
++        setup(_, { emit }) {
++          emit('setup')
++          return () => null
++        },
++      })
++      const Page = defineComponent({
++        setup() {
++          const value = ref(initial)
++          const count = ref(0)
++          const onSetup = () => {
++            value.value = updated
++            count.value++
++          }
++          return () => [
++            withDirectives(
++              h('input', {
++                ...props,
++                'data-count': count.value,
++                'onUpdate:modelValue': (val: any) => (value.value = val),
++              }),
++              [[vModelDynamic, value.value, '', mods], [track]],
++            ),
++            h(Child, { onSetup }),
++          ]
++        },
++      })
++      render(h({ render: () => (show.value ? h(Page) : null) }), root)
++      show.value = true
++      await nextTick()
++      // make sure the scenario is actually covered
++      expect(calls).toEqual(['beforeUpdate', 'mounted'])
++      return root.querySelector('input') as HTMLInputElement
++    }
++
++    it('text', async () => {
++      const input = await mountWithUpdate({ type: 'text' }, 'bug', 'ok')
++      expect(input.value).toBe('ok')
++    })
++
++    it('range', async () => {
++      const input = await mountWithUpdate(
++        { type: 'range', min: 100, max: 200 },
++        120,
++        150,
++      )
++      expect(input.value).toBe('150')
++    })
++
++    it('checkbox', async () => {
++      const type = 'checkbox'
++      expect((await mountWithUpdate({ type }, true, false)).checked).toBe(false)
++      render(null, root)
++      expect((await mountWithUpdate({ type }, false, true)).checked).toBe(true)
++      render(null, root)
++      // re-rendered with an unchanged value
++      expect((await mountWithUpdate({ type }, true, true)).checked).toBe(true)
++    })
++
++    it('checkbox with array value', async () => {
++      const input = await mountWithUpdate(
++        { type: 'checkbox', value: 'a' },
++        ['a'],
++        ['b'],
++      )
++      expect(input.checked).toBe(false)
++
++      // the change listener should use the latest model value
++      input.checked = true
++      triggerEvent('change', input)
++      await nextTick()
++      expect((input as any)._modelValue).toEqual(['b', 'a'])
++    })
++  })
+ })
+diff --git a/packages/runtime-dom/src/directives/vModel.ts b/packages/runtime-dom/src/directives/vModel.ts
+index acd6a35..89b6f4c 100644
+--- a/packages/runtime-dom/src/directives/vModel.ts
++++ b/packages/runtime-dom/src/directives/vModel.ts
+@@ -39,11 +39,16 @@ function onCompositionEnd(e: Event) {
+ 
+ const assignKey: unique symbol = Symbol('_assign')
+ const initialValueKey: unique symbol = Symbol('_initialValue')
++// Latest binding and vnode of an element whose mounted hook is still queued.
++// The component may re-render before that hook is flushed, in which case the
++// hook is called with the outdated binding of the initial render.
++const pendingMountKey: unique symbol = Symbol('_pendingMount')
+ 
+ type ModelDirective<T, Modifiers extends string = string> = ObjectDirective<
+   T & {
+     [assignKey]: AssignerFn
+     [initialValueKey]?: string
++    [pendingMountKey]?: [binding: DirectiveBinding, vnode: VNode]
+     _pendingValue?: [multiple: boolean, value: any]
+   },
+   any,
+@@ -62,7 +67,9 @@ export const vModelText: ModelDirective<
+   HTMLInputElement | HTMLTextAreaElement,
+   'trim' | 'number' | 'lazy'
+ > = {
+-  created(el, { modifiers: { lazy, trim, number } }, vnode) {
++  created(el, binding, vnode) {
++    const { lazy, trim, number } = binding.modifiers
++    el[pendingMountKey] = [binding, vnode]
+     // During hydration, created runs on an element already in the DOM.
+     if (el.parentNode) {
+       if (el.type === 'text') {
+@@ -96,7 +103,12 @@ export const vModelText: ModelDirective<
+     }
+   },
+   // set value on mounted so it's after min/max for type="range"
+-  mounted(el, { value, modifiers: { trim, number } }) {
++  mounted(el, binding) {
++    const {
++      value,
++      modifiers: { trim, number },
++    } = el[pendingMountKey] ? el[pendingMountKey][0] : binding
++    el[pendingMountKey] = undefined
+     const newValue = value == null ? '' : value
+     const initialValue = el[initialValueKey]
+     delete el[initialValueKey]
+@@ -110,11 +122,13 @@ export const vModelText: ModelDirective<
+       el.value = newValue
+     }
+   },
+-  beforeUpdate(
+-    el,
+-    { value, oldValue, modifiers: { lazy, trim, number } },
+-    vnode,
+-  ) {
++  beforeUpdate(el, binding, vnode) {
++    const {
++      value,
++      oldValue,
++      modifiers: { lazy, trim, number },
++    } = binding
++    if (el[pendingMountKey]) el[pendingMountKey] = [binding, vnode]
+     el[assignKey] = getModelAssigner(vnode)
+     // avoid clearing unresolved text. #2302
+     if ((el as any).composing) return
+@@ -150,7 +164,8 @@ export const vModelText: ModelDirective<
+ export const vModelCheckbox: ModelDirective<HTMLInputElement> = {
+   // #4096 array checkboxes need to be deep traversed
+   deep: true,
+-  created(el, _, vnode) {
++  created(el, binding, vnode) {
++    el[pendingMountKey] = [binding, vnode]
+     el[assignKey] = getModelAssigner(vnode)
+     addEventListener(el, 'change', () => {
+       const modelValue = (el as any)._modelValue
+@@ -181,8 +196,15 @@ export const vModelCheckbox: ModelDirective<HTMLInputElement> = {
+     })
+   },
+   // set initial checked on mount to wait for true-value/false-value
+-  mounted: setChecked,
++  mounted(el, binding, vnode) {
++    const [{ value }, latestVNode] = el[pendingMountKey] || [binding, vnode]
++    el[pendingMountKey] = undefined
++    // ignore the oldValue a pre-mount update may have set, so that the initial
++    // checked state is always applied
++    setChecked(el, { value, oldValue: undefined }, latestVNode)
++  },
+   beforeUpdate(el, binding, vnode) {
++    if (el[pendingMountKey]) el[pendingMountKey] = [binding, vnode]
+     el[assignKey] = getModelAssigner(vnode)
+     setChecked(el, binding, vnode)
+   },
+@@ -190,7 +212,7 @@ export const vModelCheckbox: ModelDirective<HTMLInputElement> = {
+ 
+ function setChecked(
+   el: HTMLInputElement,
+-  { value, oldValue }: DirectiveBinding,
++  { value, oldValue }: Pick<DirectiveBinding, 'value' | 'oldValue'>,
+   vnode: VNode,
+ ) {
+   // store the v-model value on the element so it can be accessed by the

@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-50171",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 140,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.3266978,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 27418,
+  "cache_read_input_tokens": 89672,
+  "output_tokens": 4456
+ },
+ "denials": 0,
+ "report": "**Cause:** `FocusTrap` called `element.focus()` without options when opening and when restoring focus on close. Browsers then scroll the focused element into view.\n\n**Change:** In `FocusTrap.tsx`, initial focus, re-focus after an effect re-run, and focus restoration on close now use `focus({ preventScroll: true })`.\n\nI left two things alone:\n- Tab navigation inside the trap still scrolls, so keyboard users can see the focused element.\n- Pulling escaped focus back into an active trap can still scroll (#36508).\n\n**Tests added:** One checks the focus options and fails without the fix. The other checks the actual scroll position, but only runs in a browser.\n\n**Verified:** The FocusTrap, Modal, Dialog, Drawer, Menu, Popover and Select tests pass in jsdom. Type-check, ESLint and Prettier are clean.\n\n**Not verified:** No browser was available, so the scroll-position test and the issue's demo haven't been run. `MenuList`/`MenuItem` autofocus uses its own `focus()` calls, which I didn't change, so opening a menu could still scroll.",
+ "newTokens": 31884
+}

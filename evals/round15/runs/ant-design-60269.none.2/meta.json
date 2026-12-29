@@ -1,0 +1,20 @@
+{
+ "id": "ant-design-60269",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 205,
+ "turns": 10,
+ "stop": "success",
+ "cost": 0.41804939999999996,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 36434,
+  "cache_read_input_tokens": 89044,
+  "output_tokens": 5426
+ },
+ "denials": 0,
+ "report": "**Cause:** `@rc-component/form` appends fields in mount order, so an item inserted mid-list is validated last. `errorFields[0]` was then not the first error on the page.\n\n**Change:** `Form` now sorts `errorFields` by DOM position before calling `onFinishFailed` and scrolling to the first error (`sortErrorFields` in `components/form/hooks/useForm.ts`, used in `Form.tsx`). Fields without a DOM node go last.\n\n**Verified:** I added three tests: insert/remove/reorder with and without a ref, and fields without a DOM node. They fail without the `Form.tsx` change and pass with it. All form tests, the ConfigProvider form tests and `tsc` pass; ESLint reports no errors. I had to generate the git-ignored `version.ts` to run Jest.\n\n**Not verified or covered:**\n- Calling `form.validateFields()` directly still rejects in mount order; fixing that belongs in `@rc-component/form`.\n- I didn't test in a real browser or run the full test suite.\n- CSS-only reordering (e.g. flex `order`) is ignored.",
+ "newTokens": 41870
+}

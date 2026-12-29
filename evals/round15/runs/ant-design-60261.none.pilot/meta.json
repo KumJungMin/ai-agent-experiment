@@ -1,0 +1,20 @@
+{
+ "id": "ant-design-60261",
+ "arm": "none",
+ "rep": "pilot",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 331,
+ "turns": 13,
+ "stop": "success",
+ "cost": 0.6267121000000001,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 46526,
+  "cache_read_input_tokens": 317328,
+  "output_tokens": 9524
+ },
+ "denials": 3,
+ "report": "**Cause:** the borderless variant used `border: none`, which resets the border to `medium currentcolor` (3px, text color). Switching to `outlined` makes the border solid at once, while `transition: all` animates width and color from those values.\n\n**Change**\n- `components/input/style/variants.ts`: borderless now uses `border: 0 none transparent`. InputNumber, DatePicker and Mentions share this style, so they get it too.\n- `components/input/style/index.ts`: `addonBefore`/`addonAfter` had the same starting values, so they get the same reset.\n- Added `components/input/__tests__/style.test.tsx`.\n\n**Verified:** the five new tests fail without the fix and pass with it. The Input, InputNumber, DatePicker and Mentions suites pass with no snapshot changes. ESLint, Prettier, Biome and `tsc` are clean.\n\n**Not verified:** I had no browser, so I haven't watched the animation; the tests only check static styles. The borderless padding still animates while the border appears, so a height shift of about 1px may remain. I didn't run the full test suite or image snapshots. Nothing is committed.",
+ "newTokens": 56070
+}

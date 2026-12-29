@@ -1,0 +1,149 @@
+diff --git a/packages/runtime-core/src/compat/props.ts b/packages/runtime-core/src/compat/props.ts
+index 3d79be6..a9404a1 100644
+--- a/packages/runtime-core/src/compat/props.ts
++++ b/packages/runtime-core/src/compat/props.ts
+@@ -1,11 +1,15 @@
+-import { isArray } from '@vue/shared'
++import { extend, isArray } from '@vue/shared'
+ import { inject } from '../apiInject'
+ import type { ComponentInternalInstance, Data } from '../component'
+ import {
+   type ComponentOptions,
+   resolveMergedOptions,
+ } from '../componentOptions'
+-import { DeprecationTypes, warnDeprecation } from './compatConfig'
++import {
++  DeprecationTypes,
++  isCompatEnabled,
++  warnDeprecation,
++} from './compatConfig'
+ 
+ export function createPropsDefaultThis(
+   instance: ComponentInternalInstance,
+@@ -20,7 +24,15 @@ export function createPropsDefaultThis(
+           warnDeprecation(DeprecationTypes.PROPS_DEFAULT_THIS, null, propKey)
+         // $options
+         if (key === '$options') {
+-          return resolveMergedOptions(instance)
++          const options = resolveMergedOptions(instance)
++          // the resolved options are cached per component type, so instance
++          // specific properties must only be added to a copy
++          return isCompatEnabled(DeprecationTypes.PRIVATE_APIS, instance)
++            ? extend({}, options, {
++                parent: instance.parent && instance.parent.proxy,
++                propsData: instance.vnode.props,
++              })
++            : options
+         }
+         // props
+         if (key in rawProps) {
+diff --git a/packages/runtime-core/src/componentOptions.ts b/packages/runtime-core/src/componentOptions.ts
+index 617d294..873efdb 100644
+--- a/packages/runtime-core/src/componentOptions.ts
++++ b/packages/runtime-core/src/componentOptions.ts
+@@ -941,16 +941,7 @@ export function resolveMergedOptions(
+   if (cached) {
+     resolved = cached
+   } else if (!globalMixins.length && !mixins && !extendsOptions) {
+-    if (
+-      __COMPAT__ &&
+-      isCompatEnabled(DeprecationTypes.PRIVATE_APIS, instance)
+-    ) {
+-      resolved = extend({}, base) as MergedComponentOptions
+-      resolved.parent = instance.parent && instance.parent.proxy
+-      resolved.propsData = instance.vnode.props
+-    } else {
+-      resolved = base as MergedComponentOptions
+-    }
++    resolved = base as MergedComponentOptions
+   } else {
+     resolved = {}
+     if (globalMixins.length) {
+diff --git a/packages/vue-compat/__tests__/instance.spec.ts b/packages/vue-compat/__tests__/instance.spec.ts
+index 04b44a6..73ed07d 100644
+--- a/packages/vue-compat/__tests__/instance.spec.ts
++++ b/packages/vue-compat/__tests__/instance.spec.ts
+@@ -443,6 +443,36 @@ test('$options mutation', () => {
+   }).$mount()
+ })
+ 
++test('options cache should not retain instance specific properties', () => {
++  let parent: any
++  let propsData: any
++  const Child = {
++    props: ['id'],
++    template: '<div/>',
++    created(this: any) {
++      parent = this.$options.parent
++      propsData = this.$options.propsData
++    },
++  }
++  const Parent = {
++    name: 'Parent',
++    components: { Child },
++    template: '<Child id="1"/>',
++  }
++
++  const app = (Vue as any).createApp(Parent)
++  app.mount(document.createElement('div'))
++  // still available on the instance's own $options
++  expect(parent.$options.name).toBe('Parent')
++  expect(propsData.id).toBe('1')
++  app.unmount()
++
++  const cached = app._context.optionsCache.get(Child) as any
++  expect(cached).toBeDefined()
++  expect(cached.parent).toBeUndefined()
++  expect(cached.propsData).toBeUndefined()
++})
++
+ // #11164
+ test('_setupProxy', () => {
+   const count = ref(1)
+diff --git a/packages/vue-compat/__tests__/misc.spec.ts b/packages/vue-compat/__tests__/misc.spec.ts
+index 3cb120d..f7e145c 100644
+--- a/packages/vue-compat/__tests__/misc.spec.ts
++++ b/packages/vue-compat/__tests__/misc.spec.ts
+@@ -114,6 +114,42 @@ test('PROPS_DEFAULT_THIS', () => {
+   ).toHaveBeenWarned()
+ })
+ 
++test('PROPS_DEFAULT_THIS $options should be instance specific', () => {
++  const seen: any[] = []
++  const Child = {
++    props: {
++      id: null,
++      bar: {
++        default(this: any) {
++          const { parent, propsData } = this.$options
++          seen.push([parent.name, propsData.id])
++        },
++      },
++    },
++    template: `<div/>`,
++  }
++  const Parent = {
++    components: { Child },
++    props: ['name'],
++    template: `<child :id="name + '-child'" />`,
++  }
++
++  new Vue({
++    components: { Parent },
++    template: `<div><parent name="a" /><parent name="b" /></div>`,
++  }).$mount()
++
++  expect(seen).toEqual([
++    ['a', 'a-child'],
++    ['b', 'b-child'],
++  ])
++  expect(
++    (deprecationData[DeprecationTypes.PROPS_DEFAULT_THIS].message as Function)(
++      'bar',
++    ),
++  ).toHaveBeenWarned()
++})
++
+ test('V_ON_KEYCODE_MODIFIER', () => {
+   const spy = vi.fn()
+   const vm = new Vue({

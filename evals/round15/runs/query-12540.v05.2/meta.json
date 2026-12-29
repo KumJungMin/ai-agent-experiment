@@ -1,0 +1,20 @@
+{
+ "id": "query-12540",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 97,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.40685470000000007,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 33245,
+  "cache_read_input_tokens": 87555,
+  "output_tokens": 6154
+ },
+ "denials": 0,
+ "report": "The render loop is fixed: when `select` throws, the query now settles in an error state.\n\n**Cause:** in `queryObserver.ts`, `createResult` set `errorUpdatedAt = Date.now()` on every call, even when reusing a stored select error. If a millisecond passed between render and effects, the snapshot changed, so React re-rendered with a new inline `select` and looped.\n\n**Change:** the timestamp is now recorded once, when `select` throws. I also fixed a similar loop with `placeholderData`, where the throwing selector re-ran in the effect. I added a changeset.\n\n**Verified:** one new core test and two new React tests (fetched and placeholder data) failed before the fix and pass now. The full query-core and react-query runtime suites pass, and `tsc` reports no errors in either package.\n\n**Not verified:**\n- the StackBlitz reproduction, and which commit introduced the regression\n- other adapters\n- ESLint and Prettier (neither ran here)\n- a `placeholderData` function returning a new object each call with a throwing `select`, which may still loop",
+ "newTokens": 39409
+}

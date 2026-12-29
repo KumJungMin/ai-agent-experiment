@@ -1,0 +1,20 @@
+{
+ "id": "react-38319",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 106,
+ "turns": 11,
+ "stop": "success",
+ "cost": 0.40421260000000003,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 30557,
+  "cache_read_input_tokens": 107872,
+  "output_tokens": 6894
+ },
+ "denials": 0,
+ "report": "**Cause:** `validateChildKeys` marked a fulfilled lazy node's value only if that value was an element. If it was another lazy node, nothing was marked, so there was no mark to pass on when it was unwrapped.\n\n**Change:** in `packages/react/src/jsx/ReactJSXElement.js`, `validateChildKeys` now recurses into the fulfilled value.\n\n**Tests** (`ReactFlightDOMBrowser-test.js`):\n- The issue's scenario as a static child doesn't warn. This fails without the fix and passes with it.\n- The same element inside an array still warns, with or without the fix.\n\n**Verified:** `ReactFlightDOMBrowser-test.js` passes in development (64/64) and production. `ReactFlight-test.js` and the `packages/react` tests pass, except two `ReactClassEquivalence` tests. Those also fail without the fix, because they expect to run through a `yarn test` script. Prettier and ESLint are clean.\n\n**Not verified:** the zip wasn't available, so I rebuilt the reproduction from the issue text. I didn't run Flow, the full test suite, the Next.js app, or #38284/#38289.",
+ "newTokens": 37463
+}

@@ -1,0 +1,20 @@
+{
+ "id": "core-16428",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 82,
+ "turns": 6,
+ "stop": "success",
+ "cost": 0.3232734,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 27915,
+  "cache_read_input_tokens": 50142,
+  "output_tokens": 4481
+ },
+ "denials": 0,
+ "report": "The bug is fixed: a static child inside `<Transition appear>` is now unwrapped from its `<template>` in production hydration and plays its enter transition.\n\n**Cause:** The issue's hypothesis is right. The compiler marks the static child `CACHED`, and in production `hydrateElement` skips cached nodes, including the code that unwraps the SSR `<template>` and runs the appear hooks. Dev never skips, so it worked there.\n\n**Change:** In `packages/runtime-core/src/hydration.ts`, cached nodes that have a transition and sit on a `<template>` are no longer skipped. Requiring a transition keeps static native `<template>` elements intact.\n\n**Verified:**\n- I added two production-mode tests in `hydration.spec.ts`. The transition one failed before the fix and passes now; the native `<template>` one passes both ways, guarding against regressions.\n- The runtime-core, runtime-dom and server-renderer unit tests, type check, ESLint and Prettier pass.\n\n**Not verified:** the Nuxt reproduction, a real browser (tests use jsdom), built production bundles, and the related issues #12046 and #13335.",
+ "newTokens": 32404
+}

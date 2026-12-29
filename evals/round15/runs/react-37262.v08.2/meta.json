@@ -1,0 +1,20 @@
+{
+ "id": "react-37262",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 83,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.29394489999999995,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 26186,
+  "cache_read_input_tokens": 49767,
+  "output_tokens": 3711
+ },
+ "denials": 0,
+ "report": "Hydrated `<dialog>` elements now fire `onToggle` and `onBeforeToggle`, matching client rendering.\n\n**Cause:** As the issue says, `hydrateProperties` didn't attach every per-element listener that `setInitialProperties` does.\n\n**Change (`ReactDOMComponent.js`):**\n- Hydrated `dialog` also registers `beforetoggle` and `toggle`.\n- The same mismatch affected two other tags, so I fixed them too: `embed` was missing `error`, and `source` was missing `load`.\n\n**Verified:** I added eight hydration tests to `ReactDOMEventListener-test.js`. The four covering missing listeners fail on the old code; the `cancel`, `close`, `embed` load and `source` error tests are regression guards. That file passes in dev and prod, and related hydration, Float and event propagation suites pass in dev. ESLint and Prettier are clean.\n\n**Not verified:** a real browser or native `showModal()` (tests dispatch synthetic events in jsdom), Flow, or the full test suite.\n\n**Left alone:** custom elements with `popover` register toggle listeners only when hydrated, the reverse mismatch.",
+ "newTokens": 29905
+}

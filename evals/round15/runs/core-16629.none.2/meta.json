@@ -1,0 +1,20 @@
+{
+ "id": "core-16629",
+ "arm": "none",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 134,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.4067707,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 34365,
+  "cache_read_input_tokens": 108621,
+  "output_tokens": 5487
+ },
+ "denials": 0,
+ "report": "The options cache leak is fixed: cached entries no longer hold a component instance after unmount.\n\n**Cause:** Without mixins or `extends`, `resolveMergedOptions` wrote the first instance's `parent` and `propsData` into the options object cached per component type.\n\n**Change:**\n- `componentOptions.ts`: stopped writing those fields.\n- `compat/instance.ts`: `$options` already had per-instance getters for both. I made them enumerable and configurable, as they effectively were without mixins. They're now enumerable with mixins too.\n- `compat/props.ts`: `this.$options` in prop default functions relied on the cached values, so it now gets a per-instance copy. This also fixes later instances seeing the first one's parent.\n\n**Verified:** I added three tests. The cache and prop-default tests fail on the old source; the third guards existing `$options` behaviour. The full unit suite, type check, ESLint and Prettier pass.\n\n**Not verified:** the playground reproduction, built dev/prod bundles, e2e tests, or actual garbage collection via heap snapshot. Changes are uncommitted.",
+ "newTokens": 39864
+}

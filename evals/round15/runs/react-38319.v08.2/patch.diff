@@ -1,0 +1,166 @@
+diff --git a/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js b/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
+index 39d1af0..8b407f7 100644
+--- a/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
++++ b/packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js
+@@ -3435,6 +3435,144 @@ describe('ReactFlightDOMBrowser', () => {
+     );
+   });
+ 
++  describe('when an outlined element is a lazy node holding a lazy node', () => {
++    // Renders a client component whose `element` prop is an outlined row that's
++    // already initialized, but whose value is itself a lazy node, because the
++    // element was blocked on a client reference when the row was initialized.
++    async function renderNestedLazy(renderElement, loadBeforeRender) {
++      let resolveDependencyChunk;
++      const dependencyChunk = new Promise(resolve => {
++        resolveDependencyChunk = resolve;
++      });
++      let resolveGate;
++      const gatePromise = new Promise(resolve => {
++        resolveGate = resolve;
++      });
++      let resolveData;
++      const dataPromise = new Promise(resolve => {
++        resolveData = resolve;
++      });
++
++      let receivedElement;
++      const ClientComponent = clientExports(function ClientComponent({
++        text,
++        element,
++        data,
++      }) {
++        // Subscribe to the data so that it's initialized when it streams in. We
++        // can't use() it, because it's blocked on the client reference as well.
++        data.then(() => {});
++        use(gatePromise);
++        receivedElement = element;
++        if (__DEV__) {
++          // Assert that we're covering the intended shape.
++          expect(element._payload.status).toBe('fulfilled');
++          expect(element._payload.value.$$typeof).toBe(
++            Symbol.for('react.lazy'),
++          );
++          expect(element._payload.value._payload.status).toBe(
++            loadBeforeRender ? 'fulfilled' : 'blocked',
++          );
++        }
++        return (
++          // The boundary ensures that this component isn't rendered again, which
++          // would validate the element again, when the inner lazy node unblocks.
++          <Suspense fallback={null}>
++            <div>
++              <span>{text.length}</span>
++              {renderElement(element)}
++            </div>
++          </Suspense>
++        );
++      });
++      const Inner = clientExports(function Inner() {
++        return <span>Hello</span>;
++      });
++      const Dependency = clientExports(
++        function Dependency() {
++          return null;
++        },
++        'dependency-chunk',
++        'dependency-chunk.js',
++        dependencyChunk,
++      );
++
++      const shared = {value: 'shared'};
++      const stream = await serverAct(() =>
++        ReactServerDOMServer.renderToReadableStream(
++          <ClientComponent
++            text={longText}
++            element={<Inner dependency={Dependency} shared={shared} />}
++            data={dataPromise}
++          />,
++          webpackMap,
++        ),
++      );
++
++      function ClientRoot({response}) {
++        return use(response);
++      }
++
++      const response = ReactServerDOMClient.createFromReadableStream(stream);
++
++      const container = document.createElement('div');
++      const root = ReactDOMClient.createRoot(container);
++
++      await act(() => {
++        root.render(<ClientRoot response={response} />);
++      });
++
++      // The data is deduplicated to a prop of the outlined element, so resolving
++      // it initializes the element's row without unwrapping the lazy node.
++      await serverAct(() => resolveData(shared));
++      await act(() => {});
++      expect(receivedElement).toBe(undefined);
++
++      if (loadBeforeRender) {
++        await act(() => resolveDependencyChunk());
++        await act(() => resolveGate());
++      } else {
++        await act(() => resolveGate());
++        await act(() => resolveDependencyChunk());
++      }
++
++      if (__DEV__) {
++        expect(receivedElement).not.toBe(undefined);
++      }
++      return container;
++    }
++
++    it('should not have missing key warnings for a static child if the inner lazy node is blocked', async () => {
++      const container = await renderNestedLazy(element => element, false);
++
++      expect(container.innerHTML).toBe(
++        '<div><span>4000</span><span>Hello</span></div>',
++      );
++    });
++
++    it('should not have missing key warnings for a static child if the inner lazy node is fulfilled', async () => {
++      const container = await renderNestedLazy(element => element, true);
++
++      expect(container.innerHTML).toBe(
++        '<div><span>4000</span><span>Hello</span></div>',
++      );
++    });
++
++    it('should have missing key warnings if used in an array', async () => {
++      const container = await renderNestedLazy(element => [element], false);
++
++      assertConsoleErrorDev([
++        'Each child in a list should have a unique "key" prop.\n\n' +
++          'Check the render method of `div`. ' +
++          'See https://react.dev/link/warning-keys for more information.',
++      ]);
++
++      expect(container.innerHTML).toBe(
++        '<div><span>4000</span><span>Hello</span></div>',
++      );
++    });
++  });
++
+   it('should not exponentially accumulate debug info when deduplicated references are blocked', async () => {
+     // Regression test for debug info that grows exponentially, along the path
+     // that resolves a reference asynchronously. A form streams its field groups
+diff --git a/packages/react/src/jsx/ReactJSXElement.js b/packages/react/src/jsx/ReactJSXElement.js
+index 0d1b46f..61bb732 100644
+--- a/packages/react/src/jsx/ReactJSXElement.js
++++ b/packages/react/src/jsx/ReactJSXElement.js
+@@ -871,9 +871,9 @@ function validateChildKeys(node) {
+       }
+     } else if (isLazyType(node)) {
+       if (node._payload.status === 'fulfilled') {
+-        if (isValidElement(node._payload.value) && node._payload.value._store) {
+-          node._payload.value._store.validated = 1;
+-        }
++        // The value can be another lazy node, e.g. if an outlined Flight element
++        // is blocked on a client reference, so we need to recurse.
++        validateChildKeys(node._payload.value);
+       } else if (node._store) {
+         node._store.validated = 1;
+       }

@@ -1,0 +1,73 @@
+diff --git a/packages/runtime-core/__tests__/hydration.spec.ts b/packages/runtime-core/__tests__/hydration.spec.ts
+index 042f1a7..a5033b1 100644
+--- a/packages/runtime-core/__tests__/hydration.spec.ts
++++ b/packages/runtime-core/__tests__/hydration.spec.ts
+@@ -3360,6 +3360,53 @@ describe('SSR hydration', () => {
+     `)
+   })
+ 
++  test('transition appear with cached static child in production', async () => {
++    const onEnter = vi.fn()
++    const App = {
++      setup: () => ({ onEnter }),
++      template: `<Transition appear @enter="onEnter"><p class="foo">foo</p></Transition>`,
++    }
++    const container = document.createElement('div')
++    container.innerHTML = await renderToString(h(App))
++    expect(container.innerHTML).toBe(
++      `<template><p class="foo">foo</p></template>`,
++    )
++
++    __DEV__ = false
++    try {
++      const root = createSSRApp(App).mount(container)
++      const { subTree } = root.$.subTree.component!.subTree.component!
++      expect(subTree.patchFlag).toBe(PatchFlags.CACHED)
++      expect(subTree.el).toBe(container.firstChild)
++      expect(container.innerHTML).toBe(
++        `<p class="foo v-enter-from v-enter-active">foo</p>`,
++      )
++      expect(onEnter).toHaveBeenCalledTimes(1)
++      expect(onEnter.mock.calls[0][0]).toBe(container.firstChild)
++    } finally {
++      __DEV__ = true
++    }
++  })
++
++  test('should not unwrap cached native template element in production', () => {
++    const html = `<template><p>foo</p></template>`
++    __DEV__ = false
++    try {
++      const { vnode, container } = mountWithHydration(html, () =>
++        createVNode(
++          'template',
++          null,
++          [createVNode('p', null, 'foo')],
++          PatchFlags.CACHED,
++        ),
++      )
++      expect(container.innerHTML).toBe(html)
++      expect(vnode.el).toBe(container.firstChild)
++    } finally {
++      __DEV__ = true
++    }
++  })
++
+   test('Suspense + transition appear', async () => {
+     const { vnode, container } = mountWithHydration(
+       `<template><div>foo</div></template>`,
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 6a72356..40683fc 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -410,7 +410,9 @@ export function createHydrationFunctions(
+       __DEV__ ||
+       forcePatch ||
+       hasDynamicProps ||
+-      patchFlag !== PatchFlags.CACHED
++      patchFlag !== PatchFlags.CACHED ||
++      // cached child of <transition appear> still needs to be unwrapped
++      (transition && isTemplateNode(el))
+     ) {
+       if (dirs) {
+         invokeDirectiveHook(vnode, null, parentComponent, 'created')

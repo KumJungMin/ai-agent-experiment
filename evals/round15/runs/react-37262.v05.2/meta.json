@@ -1,0 +1,20 @@
+{
+ "id": "react-37262",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 42,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.21746859999999998,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 17303,
+  "cache_read_input_tokens": 59878,
+  "output_tokens": 3339
+ },
+ "denials": 0,
+ "report": "**Cause:** As the issue says, `toggle` and `beforetoggle` aren't delegated, and `hydrateProperties` never attached them to `<dialog>`. Only the client-render path did.\n\n**Change:** `hydrateProperties` in `ReactDOMComponent.js` now registers both events for `dialog`, matching `setInitialProperties`.\n\n**Test:** I added one to `ReactDOMEventListener-test.js`. It hydrates a server-rendered dialog, checks that the DOM node is reused, and dispatches `beforetoggle`, `toggle`, `cancel` and `close`. Each must fire once on the dialog, and the toggle events must not reach the parent's handlers.\n\n**Verified:** That file and `ReactDOMEventPropagation-test.js` pass (116 tests). ESLint and Prettier are clean on the changed files.\n\n**Not verified:**\n- I didn't run the new test without the fix, so I haven't seen it fail; the cause was confirmed by reading the code.\n- I didn't try `showModal()` in a real browser; the test uses synthetic events.\n- I didn't run Flow, the full test suite, or other release channels.\n\nChanges are uncommitted.",
+ "newTokens": 20652
+}

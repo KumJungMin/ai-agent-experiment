@@ -1,0 +1,20 @@
+{
+ "id": "core-16120",
+ "arm": "v05",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 162,
+ "turns": 9,
+ "stop": "success",
+ "cost": 0.662657,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 48814,
+  "cache_read_input_tokens": 121854,
+  "output_tokens": 12369
+ },
+ "denials": 0,
+ "report": "**Cause:** A child changing parent state during `setup` re-renders the parent in the same flush. The element's directive `mounted` hooks were still queued post-flush, so they ran after `beforeUpdate` with the old binding, and `v-model` restored the stale value.\n\n**Change:** `patchElement` now runs an element's pending directive `mounted` hooks before `beforeUpdate`, and they still run only once. This covers mounting and hydration (`directives.ts`, `renderer.ts`, `hydration.ts` in `runtime-core`).\n\n**Verified:** New tests cover hook order, state changes inside `mounted`, hydration, text/checkbox `v-model`, and pending Suspense. All but the Suspense guard fail without the fix. The runtime-core, runtime-dom and vue unit tests pass, as do type-check, lint and formatting.\n\n**Not verified or fixed:**\n- Inside a pending `<Suspense>`, the old order remains because the element isn't in the document yet, so `v-model` can still go stale there.\n- `onVnodeMounted` and component `mounted` timing is unchanged.\n- I didn't run the playground, a real browser, e2e tests or benchmarks.",
+ "newTokens": 61193
+}

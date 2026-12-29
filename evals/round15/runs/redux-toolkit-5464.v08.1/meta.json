@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5464",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 81,
+ "turns": 12,
+ "stop": "success",
+ "cost": 0.4689207999999999,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 42505,
+  "cache_read_input_tokens": 100762,
+  "output_tokens": 5422
+ },
+ "denials": 0,
+ "report": "**Cause:** The mount request was already skipped correctly. But `fetchNextPage` and `fetchPreviousPage` sent `skipToken` to the endpoint as its query arg when called while skipped, via either `skipToken` or `skip: true`. I infer the reporter's app did this, e.g. from an effect or scroll observer; the issue doesn't show it.\n\n**Change:** The shared page trigger in `buildHooks.ts` now throws \"Cannot fetch a page for a query that is skipped\", as `refetch` already does. Types are unchanged; docs are updated.\n\n**Behaviour to review:** Unguarded calls while skipped now throw instead of sending a request.\n\n**Verified:** New tests cover both methods with both skip styles, including unskipping and re-skipping. All four fail on the old code. The hook and infinite query test files pass, and type checking is clean.\n\n**Not verified or changed:**\n- I didn't run the full test suite or the reporter's Next.js app.\n- A `fetchNextPage` saved before skipping still fetches its old arg.\n- Lazy query triggers and `usePrefetch` don't reject `skipToken` at runtime, though their types disallow it.",
+ "newTokens": 47937
+}

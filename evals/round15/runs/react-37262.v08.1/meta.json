@@ -1,0 +1,20 @@
+{
+ "id": "react-37262",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 103,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.28840709999999997,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 24662,
+  "cache_read_input_tokens": 48538,
+  "output_tokens": 4056
+ },
+ "denials": 0,
+ "report": "**Cause:** The issue is right: `hydrateProperties` never registered `beforetoggle` or `toggle` for `dialog`. Comparing it with `setInitialProperties` showed the same omission for `embed` (`error`) and `source` (`load`).\n\n**Change:** In `ReactDOMComponent.js`, hydration now registers the same events as client rendering for all three tags.\n\n**Verified:**\n- New tests in `ReactDOMEventListener-test.js` compare client-rendered and hydrated elements for all four dialog events, plus `error` and `load` on `embed` and `source`.\n- The four missing cases fail on the old code; all pass now, in dev and prod.\n- The related event, component and server-integration suites and ESLint also pass.\n\n**Not verified:**\n- Real browser behaviour: tests dispatch synthetic events and don't call `showModal()`.\n- Flow and the full test suite weren't run.\n\n**Not changed:** From reading the code, custom elements with `popover` seem to have the reverse gap: toggle events are registered on hydration but not on client render. That needs a separate fix.",
+ "newTokens": 28726
+}

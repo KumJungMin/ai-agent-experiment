@@ -1,0 +1,66 @@
+diff --git a/packages/react-dom-bindings/src/client/ReactDOMComponent.js b/packages/react-dom-bindings/src/client/ReactDOMComponent.js
+index 670f7b7..ca24916 100644
+--- a/packages/react-dom-bindings/src/client/ReactDOMComponent.js
++++ b/packages/react-dom-bindings/src/client/ReactDOMComponent.js
+@@ -3146,6 +3146,8 @@ export function hydrateProperties(
+   // TODO: Make sure that we check isMounted before firing any of these events.
+   switch (tag) {
+     case 'dialog':
++      listenToNonDelegatedEvent('beforetoggle', domElement);
++      listenToNonDelegatedEvent('toggle', domElement);
+       listenToNonDelegatedEvent('cancel', domElement);
+       listenToNonDelegatedEvent('close', domElement);
+       break;
+diff --git a/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js b/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
+index 8361b6f..5b31c17 100644
+--- a/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
++++ b/packages/react-dom/src/__tests__/ReactDOMEventListener-test.js
+@@ -730,6 +730,48 @@ describe('ReactDOMEventListener', () => {
+     }
+   });
+ 
++  it('should dispatch dialog events after hydration', async () => {
++    const container = document.createElement('div');
++    const ref = React.createRef();
++    const log = [];
++    const onEvent = e => log.push(e.type + ' ' + e.currentTarget.tagName);
++    const tree = (
++      <div onBeforeToggle={onEvent} onToggle={onEvent}>
++        <dialog
++          ref={ref}
++          onBeforeToggle={onEvent}
++          onToggle={onEvent}
++          onCancel={onEvent}
++          onClose={onEvent}
++        />
++      </div>
++    );
++    document.body.appendChild(container);
++    try {
++      container.innerHTML = ReactDOMServer.renderToString(tree);
++      const dialog = container.querySelector('dialog');
++      await act(() => {
++        ReactDOMClient.hydrateRoot(container, tree);
++      });
++      // Make sure we're testing the hydrated element, not a client-rendered one.
++      expect(ref.current).toBe(dialog);
++      await act(() => {
++        dialog.dispatchEvent(new Event('beforetoggle', {bubbles: false}));
++        dialog.dispatchEvent(new Event('toggle', {bubbles: false}));
++        dialog.dispatchEvent(new Event('cancel', {bubbles: false}));
++        dialog.dispatchEvent(new Event('close', {bubbles: false}));
++      });
++      expect(log).toEqual([
++        'beforetoggle DIALOG',
++        'toggle DIALOG',
++        'cancel DIALOG',
++        'close DIALOG',
++      ]);
++    } finally {
++      document.body.removeChild(container);
++    }
++  });
++
+   it('should bubble non-native bubbling cancel/close events', async () => {
+     const container = document.createElement('div');
+     const ref = React.createRef();

@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49683",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 68,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.5167229,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 45581,
+  "cache_read_input_tokens": 104112,
+  "output_tokens": 6547
+ },
+ "denials": 0,
+ "report": "**Cause:** `SwipeableDrawer` listens for touches on `document`. There, `event.target` for a touch inside a shadow root is the shadow host, so the swipe area, paper and backdrop checks all failed.\n\n**Change** (`SwipeableDrawer.js`):\n- Touch start and move now use the existing `getEventTarget` helper, which returns the real target.\n- The native-scroll check now crosses shadow boundaries, so scrollable content still scrolls.\n\n**Verified:**\n- I added seven shadow DOM tests. Four fail on the old code: opening from the swipe area, opening from children, closing from the paper, and closing from the backdrop.\n- The other three are regression guards that also pass on the old code: outside touches, scroll containers, and a swipe area that hosts a shadow root.\n- The `Drawer` and `SwipeableDrawer` suites and ESLint pass.\n\n**Not verified:** real browsers or devices, the linked sandbox, and the layout-dependent tests jsdom skips.\n\n**Remaining gap:** `allowSwipeInChildren` callbacks still see the shadow host as `event.target`; use `event.composedPath()[0]` instead.",
+ "newTokens": 52138
+}

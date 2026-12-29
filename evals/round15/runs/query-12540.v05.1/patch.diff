@@ -1,0 +1,133 @@
+diff --git a/.changeset/query-core-select-error-render-loop.md b/.changeset/query-core-select-error-render-loop.md
+new file mode 100644
+index 0000000..d3da247
+--- /dev/null
++++ b/.changeset/query-core-select-error-render-loop.md
+@@ -0,0 +1,5 @@
++---
++'@tanstack/query-core': patch
++---
++
++Keep `errorUpdatedAt` stable for a memoized `select` error, so a throwing inline `select` no longer causes an infinite render loop.
+diff --git a/packages/query-core/src/__tests__/queryObserver.test.tsx b/packages/query-core/src/__tests__/queryObserver.test.tsx
+index 5717e9e..f57a527 100644
+--- a/packages/query-core/src/__tests__/queryObserver.test.tsx
++++ b/packages/query-core/src/__tests__/queryObserver.test.tsx
+@@ -534,6 +534,38 @@ describe('queryObserver', () => {
+     })
+   })
+ 
++  it('should only update errorUpdatedAt when a throwing selector runs again', () => {
++    const key = createKey()
++    queryClient.setQueryData(key, { count: 1 })
++    const select = vi.fn((): number => {
++      throw new Error('selector error')
++    })
++    const observer = new QueryObserver(queryClient, {
++      queryKey: key,
++      enabled: false,
++      select,
++    })
++    const result = observer.getCurrentResult()
++    const errorUpdatedAt = Date.now()
++
++    expect(result).toMatchObject({ status: 'error', errorUpdatedAt })
++
++    vi.advanceTimersByTime(10)
++    observer.updateResult()
++
++    expect(select).toHaveBeenCalledTimes(1)
++    expect(observer.getCurrentResult()).toBe(result)
++
++    queryClient.setQueryData(key, { count: 2 })
++    observer.updateResult()
++
++    expect(select).toHaveBeenCalledTimes(2)
++    expect(observer.getCurrentResult()).toMatchObject({
++      status: 'error',
++      errorUpdatedAt: errorUpdatedAt + 10,
++    })
++  })
++
+   it('should not have isPlaceholderData true when selector throws on placeholder data', () => {
+     const key = createKey()
+     const queryFn = () => sleep(10).then(() => ({ count: 1 }))
+diff --git a/packages/query-core/src/queryObserver.ts b/packages/query-core/src/queryObserver.ts
+index d46c910..1ef05b0 100644
+--- a/packages/query-core/src/queryObserver.ts
++++ b/packages/query-core/src/queryObserver.ts
+@@ -73,6 +73,7 @@ export class QueryObserver<
+     TQueryKey
+   >
+   #selectError: TError | null
++  #selectErrorUpdatedAt = 0
+   #selectFn?: (data: TQueryData) => TData
+   #selectResult?: TData
+   // This property keeps track of the last query with defined data.
+@@ -699,6 +700,7 @@ export class QueryObserver<
+           this.#selectError = null
+         } catch (selectError) {
+           this.#selectError = selectError as TError
++          this.#selectErrorUpdatedAt = Date.now()
+         }
+       }
+     } else if (data === undefined) {
+@@ -710,7 +712,7 @@ export class QueryObserver<
+     if (this.#selectError) {
+       error = this.#selectError
+       data = this.#selectResult
+-      errorUpdatedAt = Date.now()
++      errorUpdatedAt = this.#selectErrorUpdatedAt
+       status = 'error'
+       isPlaceholderData = false
+     }
+diff --git a/packages/react-query/src/__tests__/useQuery.test.tsx b/packages/react-query/src/__tests__/useQuery.test.tsx
+index d658d43..9730e2d 100644
+--- a/packages/react-query/src/__tests__/useQuery.test.tsx
++++ b/packages/react-query/src/__tests__/useQuery.test.tsx
+@@ -771,6 +771,45 @@ describe('useQuery', () => {
+     expect(runs).toBe(2)
+   })
+ 
++  it('should not cause an infinite render loop when an inline select throws and time passes before effects run', async () => {
++    const key = createKey()
++    let renders = 0
++
++    function SlowChild() {
++      React.useLayoutEffect(() => {
++        // simulate a slow commit; bounded so that a regression can't hang the test
++        if (renders < 20) {
++          vi.setSystemTime(Date.now() + 1)
++        }
++      })
++      return null
++    }
++
++    function Page() {
++      renders++
++      const state = useQuery({
++        queryKey: key,
++        queryFn: () => sleep(10).then((): { result?: Array<number> } => ({})),
++        select: (data) => data.result!.map((item) => item),
++      })
++
++      return (
++        <div>
++          <div>status: {state.status}</div>
++          <SlowChild />
++        </div>
++      )
++    }
++
++    const rendered = renderWithClient(queryClient, <Page />)
++
++    await vi.advanceTimersByTimeAsync(11)
++
++    expect(rendered.getByText('status: error')).toBeInTheDocument()
++    // pending, then error (which re-runs the inline select once)
++    expect(renders).toBeLessThanOrEqual(3)
++  })
++
+   it('should track properties and only re-render when a tracked property changes', async () => {
+     const key = createKey()
+     const states: Array<UseQueryResult<string>> = []

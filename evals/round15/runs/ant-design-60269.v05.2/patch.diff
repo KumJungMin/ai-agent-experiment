@@ -1,0 +1,128 @@
+diff --git a/components/form/Form.tsx b/components/form/Form.tsx
+index c002379..8ae8857 100644
+--- a/components/form/Form.tsx
++++ b/components/form/Form.tsx
+@@ -23,7 +23,7 @@ import type { FormContextProps } from './context';
+ import { FormContext, FormProvider, NoFormStyle, VariantContext } from './context';
+ import type { FeedbackIcons } from './FormItem';
+ import type { FormTooltipProps } from './FormItemLabel';
+-import useForm from './hooks/useForm';
++import useForm, { sortFieldsByDOM } from './hooks/useForm';
+ import type { FormInstance } from './hooks/useForm';
+ import useFormWarning from './hooks/useFormWarning';
+ import type { FormLabelAlign, ScrollFocusOptions } from './interface';
+@@ -241,7 +241,8 @@ const InternalForm: React.ForwardRefRenderFunction<FormRef, FormProps> = (props,
+     }
+   };
+ 
+-  const onInternalFinishFailed = (errorInfo: ValidateErrorEntity) => {
++  const onInternalFinishFailed = (info: ValidateErrorEntity) => {
++    const errorInfo = { ...info, errorFields: sortFieldsByDOM(info.errorFields, wrapForm) };
+     onFinishFailed?.(errorInfo);
+     if (errorInfo.errorFields.length) {
+       const fieldName = errorInfo.errorFields[0].name;
+diff --git a/components/form/__tests__/index.test.tsx b/components/form/__tests__/index.test.tsx
+index ab7434e..b3afd36 100644
+--- a/components/form/__tests__/index.test.tsx
++++ b/components/form/__tests__/index.test.tsx
+@@ -754,6 +754,65 @@ describe('Form', () => {
+       expect(inputNode).toHaveFocus();
+     });
+ 
++    it('should follow the page order when fields are inserted dynamically', async () => {
++      const onFinishFailed = jest.fn();
++
++      const renderForm = (names: string[]) => (
++        <Form scrollToFirstError onFinishFailed={onFinishFailed}>
++          {names.map((name) => (
++            <Form.Item key={name} name={name} rules={[{ required: true }]}>
++              <Input />
++            </Form.Item>
++          ))}
++        </Form>
++      );
++
++      const { container, rerender } = render(renderForm(['a', 'b', 'c']));
++      rerender(renderForm(['d', 'b', 'c']));
++
++      fireEvent.submit(container.querySelector('form')!);
++      await waitFakeTimer();
++
++      const { errorFields } = onFinishFailed.mock.calls[0][0];
++      expect(errorFields.map(({ name }: any) => name)).toEqual([['d'], ['b'], ['c']]);
++      expect(scrollIntoView).toHaveBeenCalledTimes(1);
++      expect((scrollIntoView as any).mock.calls[0][0]).toBe(container.querySelector('#d'));
++    });
++
++    it('should skip fields without DOM node', async () => {
++      const Empty: React.FC = () => null;
++      const onFinishFailed = jest.fn();
++
++      const { container } = render(
++        <Form scrollToFirstError onFinishFailed={onFinishFailed}>
++          <Form.Item name="empty1" rules={[{ required: true }]}>
++            <Empty />
++          </Form.Item>
++          <Form.Item name="a" rules={[{ required: true }]}>
++            <Input />
++          </Form.Item>
++          <Form.Item name="empty2" rules={[{ required: true }]}>
++            <Empty />
++          </Form.Item>
++          <Form.Item name="b" rules={[{ required: true }]}>
++            <Input />
++          </Form.Item>
++        </Form>,
++      );
++
++      fireEvent.submit(container.querySelector('form')!);
++      await waitFakeTimer();
++
++      const { errorFields } = onFinishFailed.mock.calls[0][0];
++      expect(errorFields.map(({ name }: any) => name)).toEqual([
++        ['a'],
++        ['b'],
++        ['empty1'],
++        ['empty2'],
++      ]);
++      expect((scrollIntoView as any).mock.calls[0][0]).toBe(container.querySelector('#a'));
++    });
++
+     // https://github.com/ant-design/ant-design/issues/28869
+     it('should work with Upload', async () => {
+       const uploadRef = React.createRef<any>();
+diff --git a/components/form/hooks/useForm.ts b/components/form/hooks/useForm.ts
+index 97ee8b6..f9486b2 100644
+--- a/components/form/hooks/useForm.ts
++++ b/components/form/hooks/useForm.ts
+@@ -38,6 +38,30 @@ function getFieldDOMNode(name: NamePath, wrapForm: FormInstance) {
+   if (fieldId) {
+     return document.getElementById(fieldId);
+   }
++
++  return null;
++}
++
++/**
++ * Fields are registered in mount order, which differs from the page order once items are
++ * inserted dynamically. Sort by DOM position, fields without a DOM node go last.
++ */
++export function sortFieldsByDOM<T extends { name: InternalNamePath }>(
++  fields: T[],
++  wrapForm: FormInstance,
++): T[] {
++  return fields
++    .map((field) => ({ field, node: getFieldDOMNode(field.name, wrapForm) }))
++    .sort(({ node: a }, { node: b }) => {
++      if (a === b) {
++        return 0;
++      }
++      if (!a || !b) {
++        return a ? -1 : 1;
++      }
++      return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
++    })
++    .map(({ field }) => field);
+ }
+ 
+ export default function useForm<Values = any>(form?: FormInstance<Values>): [FormInstance<Values>] {

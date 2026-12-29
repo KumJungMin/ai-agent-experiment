@@ -1,0 +1,174 @@
+diff --git a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx
+index 56642aad..22dbb110 100644
+--- a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx
++++ b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx
+@@ -1,6 +1,8 @@
+ import { describe, beforeEach, afterEach, it, expect } from 'vitest';
+ import * as React from 'react';
+ import * as ReactDOM from 'react-dom';
++import { spy } from 'sinon';
++import type { SinonSpy } from 'sinon';
+ import { act, createRenderer, fireEvent, reactMajor, screen } from '@mui/internal-test-utils';
+ import FocusTrap from '@mui/material/Unstable_TrapFocus';
+ import Portal from '@mui/material/Portal';
+@@ -466,6 +468,110 @@ describe('<FocusTrap />', () => {
+     expect(screen.getByTestId('root')).toHaveFocus();
+   });
+ 
++  describe('scroll', () => {
++    function Test(props: GenericProps) {
++      return (
++        <FocusTrap open {...props}>
++          <div tabIndex={-1} data-testid="root">
++            <button type="button">Inside</button>
++          </div>
++        </FocusTrap>
++      );
++    }
++
++    let focusSpy: SinonSpy<[options?: FocusOptions], void>;
++
++    beforeEach(() => {
++      focusSpy = spy(HTMLElement.prototype, 'focus');
++    });
++
++    afterEach(() => {
++      focusSpy.restore();
++    });
++
++    function getFocusOptions(element: HTMLElement | null) {
++      return focusSpy
++        .getCalls()
++        .filter((call) => call.thisValue === element)
++        .map((call) => call.args[0]);
++    }
++
++    it('does not scroll when moving focus inside on open', () => {
++      render(<Test />, { strictEffects: false });
++
++      const root = screen.getByTestId('root');
++      expect(root).toHaveFocus();
++      expect(getFocusOptions(root)).to.deep.equal([{ preventScroll: true }]);
++    });
++
++    it('does not scroll when restoring focus on close', () => {
++      const { setProps } = render(<Test />, { strictEffects: false });
++
++      setProps({ open: false });
++
++      expect(initialFocus).toHaveFocus();
++      expect(getFocusOptions(initialFocus)).to.deep.equal([{ preventScroll: true }]);
++    });
++
++    it('does not scroll when restoring focus on unmount', () => {
++      const { unmount } = render(<Test />, { strictEffects: false });
++
++      unmount();
++
++      expect(initialFocus).toHaveFocus();
++      expect(getFocusOptions(initialFocus)).to.deep.equal([{ preventScroll: true }]);
++    });
++
++    it('does not scroll when returning an escaped focus to the root', async () => {
++      render(<Test />, { strictEffects: false });
++      focusSpy.resetHistory();
++
++      await act(async () => {
++        initialFocus!.focus();
++      });
++
++      const root = screen.getByTestId('root');
++      expect(root).toHaveFocus();
++      expect(getFocusOptions(root)).to.deep.equal([{ preventScroll: true }]);
++    });
++
++    it.skipIf(!('Activity' in React))(
++      'does not scroll when <Activity> gives focus back to the last focused element',
++      () => {
++        function ActivityHarness(props: { mode: 'hidden' | 'visible' }) {
++          return (
++            <React.Activity mode={props.mode}>
++              <Test />
++            </React.Activity>
++          );
++        }
++
++        const { setProps } = render(<ActivityHarness mode="visible" />, { strictEffects: false });
++        const button = screen.getByRole('button', { name: 'Inside' });
++        act(() => {
++          button.focus();
++        });
++        setProps({ mode: 'hidden' });
++        focusSpy.resetHistory();
++
++        setProps({ mode: 'visible' });
++
++        expect(button).toHaveFocus();
++        expect(getFocusOptions(button)).to.deep.equal([{ preventScroll: true }]);
++      },
++    );
++
++    it('lets the browser scroll to the focused element on Tab navigation', () => {
++      render(<Test />, { strictEffects: false });
++
++      fireEvent.keyDown(screen.getByTestId('root'), { key: 'Tab' });
++
++      const button = screen.getByRole('button', { name: 'Inside' });
++      expect(button).toHaveFocus();
++      expect(getFocusOptions(button)).to.deep.equal([undefined]);
++    });
++  });
++
+   describe('interval', () => {
+     clock.withFakeTimers();
+ 
+diff --git a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx
+index b81d8419..425d6a48 100644
+--- a/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx
++++ b/packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx
+@@ -123,6 +123,12 @@ function defaultIsEnabled(): boolean {
+   return true;
+ }
+ 
++// For focus moves that the user didn't ask for (open, contain, restore). They must not scroll the page.
++// Tab navigation uses a regular `focus()` so that the newly focused element is scrolled into view.
++function focusWithoutScroll(element: HTMLElement) {
++  element.focus({ preventScroll: true });
++}
++
+ /**
+  * @ignore - internal component.
+  */
+@@ -200,12 +206,12 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
+       // When the effect re-runs (Strict Mode, `<Activity>`), give focus back to the
+       // element that the cleanup moved it from.
+       if (previousNode && contains(root, previousNode)) {
+-        previousNode.focus();
++        focusWithoutScroll(previousNode);
+       }
+ 
+       // `focus()` does nothing if that element became disabled or hidden.
+       if (activated.current && !contains(root, getActiveElement(doc))) {
+-        focusTarget.focus();
++        focusWithoutScroll(focusTarget);
+       }
+     }
+ 
+@@ -218,7 +224,7 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
+           nodeBeforeRestore.current = focusedNode as HTMLElement;
+         }
+         ignoreNextEnforceFocus.current = true;
+-        (nodeToRestore.current as HTMLElement).focus();
++        focusWithoutScroll(nodeToRestore.current as HTMLElement);
+         nodeToRestore.current = null;
+       }
+     };
+@@ -365,7 +371,7 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
+         }
+         // no tabbable elements in the trap focus or the focus was outside of the focus trap
+       } else {
+-        rootElement.focus();
++        focusWithoutScroll(rootElement);
+       }
+     };
+ 

@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-49896",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 45,
+ "turns": 4,
+ "stop": "success",
+ "cost": 0.1153026,
+ "usage": {
+  "input_tokens": 6,
+  "cache_creation_input_tokens": 9024,
+  "cache_read_input_tokens": 18823,
+  "output_tokens": 1954
+ },
+ "denials": 0,
+ "report": "Fixed: `maxWidth` now works without a theme and with a theme that has no breakpoint unit.\n\n**Cause:** The check `props.theme?.breakpoints?.unit !== 'px'` is true when the unit is missing. The code then read `props.theme.breakpoints.unit` directly, so it either threw or appended `undefined`.\n\n**Change:** In `packages/mui-system/src/sizing/sizing.ts`, the unit now defaults to `'px'`. Themes with an explicit unit behave as before.\n\n**Verified:**\n- All 5 tests in `sizing.test.js` pass, including the existing `rem` case. New tests cover no theme (single and responsive values), an empty theme, and a theme with values but no unit.\n- Prettier, ESLint on the sizing folder, and the `mui-system` type check are clean.\n\n**Not verified:**\n- I confirmed the original failure by reading the code, not by running the tests before the fix.\n- I didn't run the full test suite or browser tests.\n- `createContainer.tsx` also appends `theme.breakpoints.unit` without a fallback. I left it alone as outside this issue.",
+ "newTokens": 10984
+}

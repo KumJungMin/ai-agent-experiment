@@ -1,0 +1,56 @@
+diff --git a/packages/toolkit/src/query/fetchBaseQuery.ts b/packages/toolkit/src/query/fetchBaseQuery.ts
+index e226c20..9578a3b 100644
+--- a/packages/toolkit/src/query/fetchBaseQuery.ts
++++ b/packages/toolkit/src/query/fetchBaseQuery.ts
+@@ -316,11 +316,15 @@ export function fetchBaseQuery({
+       }
+ 
+       if (params) {
+-        const divider = ~url.indexOf('?') ? '&' : '?'
++        // Params belong to the query string, which ends at the first `#`
++        const hashIndex = url.indexOf('#')
++        const fragment = ~hashIndex ? url.slice(hashIndex) : ''
++        const urlWithoutFragment = ~hashIndex ? url.slice(0, hashIndex) : url
++        const divider = ~urlWithoutFragment.indexOf('?') ? '&' : '?'
+         const query = paramsSerializer
+           ? paramsSerializer(params)
+           : new URLSearchParams(stripUndefined(params))
+-        url += divider + query
++        url = urlWithoutFragment + divider + query + fragment
+       }
+ 
+       url = joinUrls(baseUrl, url)
+diff --git a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+index ade47e5..e6f5cb2 100644
+--- a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
++++ b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+@@ -672,6 +672,29 @@ describe('fetchBaseQuery', () => {
+       )
+     })
+ 
++    describe.each([
++      ['the default serializer', undefined, 'a=1'],
++      ['a custom paramsSerializer', () => 'custom[]=1', 'custom[]=1'],
++    ])('url fragments with %s', (_, paramsSerializer, query) => {
++      test.each([
++        ['/echo#section', `/echo?${query}#section`],
++        [`${baseUrl}/echo#section`, `/echo?${query}#section`],
++        ['/echo?old=value#section', `/echo?old=value&${query}#section`],
++        ['/echo#section?tab=x', `/echo?${query}#section?tab=x`],
++        ['/echo?old=value#one?x#two', `/echo?old=value&${query}#one?x#two`],
++      ])('adds params to %s before the fragment', async (url, expected) => {
++        const baseQuery = fetchBaseQuery({ baseUrl, paramsSerializer })
++
++        const { meta } = await baseQuery(
++          { url, params: { a: 1 } },
++          commonBaseQueryApi,
++          {},
++        )
++
++        expect(meta?.request.url).toBe(`${baseUrl}${expected}`)
++      })
++    })
++
+     it('should supports a custom isJsonContentType function', async () => {
+       const testBody = {
+         i_should_be_stringified: true,

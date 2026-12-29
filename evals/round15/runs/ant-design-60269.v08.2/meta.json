@@ -1,0 +1,20 @@
+{
+ "id": "ant-design-60269",
+ "arm": "v08",
+ "rep": "2",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 211,
+ "turns": 13,
+ "stop": "success",
+ "cost": 0.5151017999999999,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 41348,
+  "cache_read_input_tokens": 137748,
+  "output_tokens": 7824
+ },
+ "denials": 0,
+ "report": "**Cause:** The issue is valid. `@rc-component/form` stores fields in mount order, so an inserted item goes last. `errorFields[0]`, which `scrollToFirstError` uses, may then not be the first error on the page.\n\n**Change:** `errorFields` is now sorted by DOM position (`components/form/hooks/useForm.ts`, `Form.tsx`). This covers:\n- submit: `onFinishFailed` and `scrollToFirstError`\n- `form.validateFields()` rejections, which had the same problem\n\nFields with no DOM node, such as controls without `ref` or `id`, keep their slot.\n\n**Verified:** The three new tests fail on the old code and pass now. All form and modal tests, `tsc` and ESLint pass. I temporarily generated the git-ignored `version.ts` to run Jest and `tsc`.\n\n**Not verified or changed:**\n- No real browser check, `Form.List`-specific test or full test suite run.\n- `getFieldsError()` and `onFieldsChange` still use mount order.\n- CSS-only reordering isn't considered.\n- If the first error has no DOM node, nothing scrolls, as before.",
+ "newTokens": 49184
+}

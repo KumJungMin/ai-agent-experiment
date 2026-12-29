@@ -1,0 +1,355 @@
+diff --git a/packages/runtime-core/__tests__/directives.spec.ts b/packages/runtime-core/__tests__/directives.spec.ts
+index 8d99825..e4044af 100644
+--- a/packages/runtime-core/__tests__/directives.spec.ts
++++ b/packages/runtime-core/__tests__/directives.spec.ts
+@@ -1,6 +1,7 @@
+ import {
+   type DirectiveBinding,
+   type DirectiveHook,
++  Suspense,
+   type VNode,
+   defineComponent,
+   h,
+@@ -441,4 +442,130 @@ describe('directives', () => {
+     render(h(App), root)
+     expect(d1.mounted).toHaveBeenCalled()
+   })
++
++  describe('element patched before mounted hooks are flushed', () => {
++    function setup(asyncDep?: Promise<any>) {
++      const calls: string[] = []
++      const log =
++        (name: string): DirectiveHook =>
++        (el, { value, oldValue }) => {
++          calls.push(`${name} ${value} ${oldValue}`)
++        }
++      const dir = {
++        mounted: log('mounted'),
++        beforeUpdate: log('beforeUpdate'),
++        updated: log('updated'),
++      }
++      const show = ref(false)
++      const val = ref('a')
++      const Child = {
++        setup() {
++          val.value = 'b'
++          return () => null
++        },
++      }
++      const AsyncChild = {
++        async setup() {
++          await asyncDep
++          return () => null
++        },
++      }
++      const Parent = {
++        render: () =>
++          h('div', [
++            withDirectives(h('input'), [[dir, val.value]]),
++            h(Child),
++            asyncDep ? h(AsyncChild) : null,
++          ]),
++      }
++      return { calls, show, val, Parent }
++    }
++
++    test('should call mounted before beforeUpdate', async () => {
++      const { calls, show, val, Parent } = setup()
++      const root = nodeOps.createElement('div')
++      render(h({ render: () => (show.value ? h(Parent) : null) }), root)
++      show.value = true
++      await nextTick()
++      expect(calls).toEqual([
++        'mounted a undefined',
++        'beforeUpdate b a',
++        'updated b a',
++      ])
++
++      calls.length = 0
++      val.value = 'c'
++      await nextTick()
++      expect(calls).toEqual(['beforeUpdate c b', 'updated c b'])
++    })
++
++    test('should call mounted before beforeUpdate in resolved suspense', async () => {
++      const { calls, show, Parent } = setup()
++      const root = nodeOps.createElement('div')
++      render(
++        h({
++          render: () =>
++            show.value ? h(Suspense, null, { default: () => h(Parent) }) : null,
++        }),
++        root,
++      )
++      show.value = true
++      await nextTick()
++      expect(calls).toEqual([
++        'mounted a undefined',
++        'beforeUpdate b a',
++        'updated b a',
++      ])
++    })
++
++    test('should defer mounted with latest binding in pending suspense', async () => {
++      let resolve!: () => void
++      const dep = new Promise<void>(r => (resolve = r))
++      const { calls, val, Parent } = setup(dep)
++      const root = nodeOps.createElement('div')
++      render(h(Suspense, null, { default: () => h(Parent) }), root)
++      await nextTick()
++      val.value = 'c'
++      await nextTick()
++      expect(calls.some(c => c.startsWith('mounted'))).toBe(false)
++
++      resolve()
++      await new Promise(r => setTimeout(r))
++      expect(calls.filter(c => c.startsWith('mounted'))).toEqual([
++        'mounted c b',
++      ])
++    })
++
++    test('should not track mounted hooks in the render effect', async () => {
++      const show = ref(false)
++      const val = ref('a')
++      const other = ref(0)
++      const renderSpy = vi.fn()
++      const Child = {
++        setup() {
++          val.value = 'b'
++          return () => null
++        },
++      }
++      const Parent = {
++        render() {
++          renderSpy()
++          return h('div', [
++            withDirectives(h('input', { onVnodeMounted: () => other.value }), [
++              [{}, val.value],
++            ]),
++            h(Child),
++          ])
++        },
++      }
++      const root = nodeOps.createElement('div')
++      render(h({ render: () => (show.value ? h(Parent) : null) }), root)
++      show.value = true
++      await nextTick()
++      expect(renderSpy).toHaveBeenCalledTimes(2)
++      other.value++
++      await nextTick()
++      expect(renderSpy).toHaveBeenCalledTimes(2)
++    })
++  })
+ })
+diff --git a/packages/runtime-core/src/directives.ts b/packages/runtime-core/src/directives.ts
+index 36ff26f..9035d67 100644
+--- a/packages/runtime-core/src/directives.ts
++++ b/packages/runtime-core/src/directives.ts
+@@ -24,6 +24,7 @@ import { ErrorCodes, callWithAsyncErrorHandling } from './errorHandling'
+ import type { ComponentPublicInstance } from './componentPublicInstance'
+ import { mapCompatDirectiveHook } from './compat/customDirective'
+ import { pauseTracking, resetTracking, traverse } from '@vue/reactivity'
++import { type SchedulerJob, flushPendingPostFlushCb } from './scheduler'
+ 
+ export interface DirectiveBinding<
+   Value = any,
+@@ -198,3 +199,51 @@ export function invokeDirectiveHook(
+     }
+   }
+ }
++
++interface PendingMount {
++  job: SchedulerJob
++  // the vnode the element was last patched with
++  vnode: VNode
++}
++
++// Elements with directives whose mounted hooks have not been called yet, keyed
++// by both the vnode they were mounted with and the latest one.
++const pendingMounts: WeakMap<VNode, PendingMount> = /*@__PURE__*/ new WeakMap()
++
++export function trackPendingMount(vnode: VNode, job: SchedulerJob): void {
++  pendingMounts.set(vnode, { job, vnode })
++}
++
++export function invokeDirectiveMounted(
++  vnode: VNode,
++  instance: ComponentInternalInstance | null,
++): void {
++  const pending = pendingMounts.get(vnode)
++  if (pending) {
++    pendingMounts.delete(vnode)
++    pendingMounts.delete(pending.vnode)
++    // use the latest bindings if the element was patched in the meantime
++    vnode = pending.vnode
++  }
++  invokeDirectiveHook(vnode, null, instance, 'mounted')
++}
++
++/**
++ * An element can be patched before its mounted hooks are flushed, e.g. when a
++ * child changes parent state during setup. Call them now so that they
++ * precede beforeUpdate. If the element is still held by a suspense boundary it
++ * isn't really mounted, so only carry over the latest vnode instead.
++ */
++export function flushPendingMount(n1: VNode, n2: VNode): void {
++  const pending = pendingMounts.get(n1)
++  if (pending) {
++    // the hooks must not be tracked by the running render effect
++    pauseTracking()
++    const flushed = flushPendingPostFlushCb(pending.job)
++    resetTracking()
++    if (!flushed) {
++      pending.vnode = n2
++      pendingMounts.set(n2, pending)
++    }
++  }
++}
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 0a88f63..6ad8e63 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -10,9 +10,13 @@ import {
+   invokeVNodeHook,
+   normalizeVNode,
+ } from './vnode'
+-import { flushPostFlushCbs } from './scheduler'
++import { type SchedulerJob, flushPostFlushCbs } from './scheduler'
+ import type { ComponentInternalInstance } from './component'
+-import { invokeDirectiveHook } from './directives'
++import {
++  invokeDirectiveHook,
++  invokeDirectiveMounted,
++  trackPendingMount,
++} from './directives'
+ import { warn } from './warning'
+ import {
+   PatchFlags,
+@@ -577,11 +581,13 @@ export function createHydrationFunctions(
+         dirs ||
+         needCallTransitionHooks
+       ) {
+-        queueEffectWithSuspense(() => {
++        const job: SchedulerJob = () => {
+           vnodeHooks && invokeVNodeHook(vnodeHooks, parentComponent, vnode)
+           needCallTransitionHooks && transition!.enter(el)
+-          dirs && invokeDirectiveHook(vnode, null, parentComponent, 'mounted')
+-        }, parentSuspense)
++          dirs && invokeDirectiveMounted(vnode, parentComponent)
++        }
++        dirs && trackPendingMount(vnode, job)
++        queueEffectWithSuspense(job, parentSuspense)
+       }
+     }
+ 
+diff --git a/packages/runtime-core/src/renderer.ts b/packages/runtime-core/src/renderer.ts
+index 44c7ea5..715dd5a 100644
+--- a/packages/runtime-core/src/renderer.ts
++++ b/packages/runtime-core/src/renderer.ts
+@@ -79,7 +79,12 @@ import {
+   unregisterHMR,
+ } from './hmr'
+ import { type RootHydrateFunction, createHydrationFunctions } from './hydration'
+-import { invokeDirectiveHook } from './directives'
++import {
++  flushPendingMount,
++  invokeDirectiveHook,
++  invokeDirectiveMounted,
++  trackPendingMount,
++} from './directives'
+ import { endMeasure, startMeasure } from './profiling'
+ import {
+   devtoolsComponentAdded,
+@@ -757,17 +762,19 @@ function baseCreateRenderer(
+       dirs
+     ) {
+       const isHmr = __DEV__ && isHmrUpdating
+-      queuePostRenderEffect(() => {
++      const job: SchedulerJob = () => {
+         let prev
+         if (__DEV__) prev = setHmrUpdating(isHmr)
+         try {
+           vnodeHook && invokeVNodeHook(vnodeHook, parentComponent, vnode)
+           needCallTransitionHooks && transition!.enter(el)
+-          dirs && invokeDirectiveHook(vnode, null, parentComponent, 'mounted')
++          dirs && invokeDirectiveMounted(vnode, parentComponent)
+         } finally {
+           if (__DEV__) setHmrUpdating(prev!)
+         }
+-      }, parentSuspense)
++      }
++      dirs && trackPendingMount(vnode, job)
++      queuePostRenderEffect(job, parentSuspense)
+     }
+   }
+ 
+@@ -863,6 +870,10 @@ function baseCreateRenderer(
+     const newProps = n2.props || EMPTY_OBJ
+     let vnodeHook: VNodeHook | undefined | null
+ 
++    if (dirs) {
++      flushPendingMount(n1, n2)
++    }
++
+     // disable recurse in beforeUpdate hooks
+     parentComponent && toggleRecurse(parentComponent, false)
+     if ((vnodeHook = newProps.onVnodeBeforeUpdate)) {
+diff --git a/packages/runtime-core/src/scheduler.ts b/packages/runtime-core/src/scheduler.ts
+index 93c928c..914fbc4 100644
+--- a/packages/runtime-core/src/scheduler.ts
++++ b/packages/runtime-core/src/scheduler.ts
+@@ -146,6 +146,21 @@ export function queuePostFlushCb(cb: SchedulerJobs): void {
+   queueFlush()
+ }
+ 
++/**
++ * Run a pending post cb ahead of the flush. Returns false if it isn't in the
++ * queue, e.g. because it is still buffered by a suspense boundary.
++ */
++export function flushPendingPostFlushCb(cb: SchedulerJob): boolean {
++  const i = pendingPostFlushCbs.indexOf(cb)
++  if (i < 0) {
++    return false
++  }
++  pendingPostFlushCbs.splice(i, 1)
++  cb.flags! &= ~SchedulerJobFlags.QUEUED
++  cb()
++  return true
++}
++
+ export function flushPreFlushCbs(
+   instance?: ComponentInternalInstance,
+   // root mount: only flush the jobs of the components it created
+diff --git a/packages/runtime-dom/__tests__/directives/vModel.spec.ts b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+index 867d4b6..4c45a04 100644
+--- a/packages/runtime-dom/__tests__/directives/vModel.spec.ts
++++ b/packages/runtime-dom/__tests__/directives/vModel.spec.ts
+@@ -2011,4 +2011,28 @@ describe('vModel', () => {
+     expect(number.selected).toBe(false)
+     expect(string.selected).toBe(true)
+   })
++
++  it('should keep the latest value when updated before mounted', async () => {
++    const show = ref(false)
++    const val = ref('bug')
++    const Child = {
++      setup() {
++        val.value = 'ok'
++        return () => null
++      },
++    }
++    const Parent = {
++      render: () => [
++        withVModel(
++          h('input', { 'onUpdate:modelValue': (v: string) => (val.value = v) }),
++          val.value,
++        ),
++        h(Child),
++      ],
++    }
++    render(h({ render: () => (show.value ? h(Parent) : null) }), root)
++    show.value = true
++    await nextTick()
++    expect(root.querySelector('input')!.value).toBe('ok')
++  })
+ })

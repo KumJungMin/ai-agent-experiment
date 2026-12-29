@@ -1,0 +1,82 @@
+diff --git a/packages/runtime-core/__tests__/hydration.spec.ts b/packages/runtime-core/__tests__/hydration.spec.ts
+index 042f1a7..d359b57 100644
+--- a/packages/runtime-core/__tests__/hydration.spec.ts
++++ b/packages/runtime-core/__tests__/hydration.spec.ts
+@@ -3360,6 +3360,57 @@ describe('SSR hydration', () => {
+     `)
+   })
+ 
++  test('transition appear with cached static child (prod)', async () => {
++    __DEV__ = false
++    try {
++      const beforeEnter = vi.fn()
++      const enter = vi.fn()
++      const text = ref('foo')
++      const App = {
++        setup: () => ({ beforeEnter, enter, text }),
++        template:
++          `<section><Transition appear @before-enter="beforeEnter" @enter="enter">` +
++          `<p class="static">static</p>` +
++          `</Transition><span>{{ text }}</span></section>`,
++      }
++      const container = document.createElement('div')
++      container.innerHTML = await renderToString(h(App))
++      expect(container.innerHTML).toBe(
++        `<section><template><p class="static">static</p></template><span>foo</span></section>`,
++      )
++      const p = container.querySelector('template')!.content.firstChild
++
++      createSSRApp(App).mount(container)
++      expect(container.innerHTML).toBe(
++        `<section><p class="static v-enter-from v-enter-active">static</p><span>foo</span></section>`,
++      )
++      expect(container.querySelector('p')).toBe(p)
++      expect(beforeEnter).toHaveBeenCalledTimes(1)
++      expect(enter).toHaveBeenCalledTimes(1)
++
++      text.value = 'bar'
++      await nextTick()
++      expect(container.querySelector('p')).toBe(p)
++      expect(container.querySelector('span')!.textContent).toBe('bar')
++      expect(enter).toHaveBeenCalledTimes(1)
++    } finally {
++      __DEV__ = true
++    }
++  })
++
++  test('should not unwrap cached native template element (prod)', () => {
++    __DEV__ = false
++    try {
++      const html = `<div><template><p>foo</p></template></div>`
++      const container = document.createElement('div')
++      container.innerHTML = html
++      createSSRApp({ template: html }).mount(container)
++      expect(container.innerHTML).toBe(html)
++    } finally {
++      __DEV__ = true
++    }
++  })
++
+   test('Suspense + transition appear', async () => {
+     const { vnode, container } = mountWithHydration(
+       `<template><div>foo</div></template>`,
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 6a72356..628ca70 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -406,11 +406,14 @@ export function createHydrationFunctions(
+     const hasDynamicProps = !!dynamicProps
+     // skip props & children if this is hoisted static nodes
+     // #5405 in dev, always hydrate children for HMR
++    // cached nodes in <transition appear> still need to be unwrapped from the
++    // server-rendered <template>
+     if (
+       __DEV__ ||
+       forcePatch ||
+       hasDynamicProps ||
+-      patchFlag !== PatchFlags.CACHED
++      patchFlag !== PatchFlags.CACHED ||
++      (transition && isTemplateNode(el))
+     ) {
+       if (dirs) {
+         invokeDirectiveHook(vnode, null, parentComponent, 'created')

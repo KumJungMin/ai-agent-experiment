@@ -1,0 +1,271 @@
+diff --git a/packages/runtime-core/src/compat/instance.ts b/packages/runtime-core/src/compat/instance.ts
+index f2cf479..710a531 100644
+--- a/packages/runtime-core/src/compat/instance.ts
++++ b/packages/runtime-core/src/compat/instance.ts
+@@ -6,9 +6,11 @@ import {
+   looseToNumber,
+   toDisplayString,
+ } from '@vue/shared'
+-import type {
+-  ComponentPublicInstance,
+-  PublicPropertiesMap,
++import type { ComponentInternalInstance } from '../component'
++import {
++  type ComponentPublicInstance,
++  type PublicPropertiesMap,
++  getPublicInstance,
+ } from '../componentPublicInstance'
+ import { getCompatChildren } from './instanceChildren'
+ import {
+@@ -37,7 +39,10 @@ import {
+ } from './renderHelpers'
+ import { resolveFilter } from '../helpers/resolveAssets'
+ import type { Slots } from '../componentSlots'
+-import { resolveMergedOptions } from '../componentOptions'
++import {
++  type MergedComponentOptions,
++  resolveMergedOptions,
++} from '../componentOptions'
+ 
+ export type LegacyPublicInstance = ComponentPublicInstance &
+   LegacyPublicProperties
+@@ -62,6 +67,44 @@ export interface LegacyPublicProperties {
+   $listeners: Record<string, Function | Function[]>
+ }
+ 
++/**
++ * Inject additional properties into $options for compat,
++ * e.g. vuex needs this.$options.parent
++ * These are instance-specific, so they must not be stored on the merged options
++ * which are cached per component type for the lifetime of the app.
++ */
++export function resolveCompatOptions(
++  i: ComponentInternalInstance,
++): MergedComponentOptions {
++  if (!isCompatEnabled(DeprecationTypes.PRIVATE_APIS, i)) {
++    return resolveMergedOptions(i)
++  }
++  if (i.resolvedOptions) {
++    return i.resolvedOptions
++  }
++  const res = (i.resolvedOptions = extend({}, resolveMergedOptions(i)))
++  Object.defineProperties(res, {
++    parent: {
++      configurable: true,
++      enumerable: true,
++      get() {
++        warnDeprecation(DeprecationTypes.PRIVATE_APIS, i, '$options.parent')
++        // i.proxy is not available yet when accessed in props default functions
++        return getPublicInstance(i.parent)
++      },
++    },
++    propsData: {
++      configurable: true,
++      enumerable: true,
++      get() {
++        warnDeprecation(DeprecationTypes.PRIVATE_APIS, i, '$options.propsData')
++        return i.vnode.props
++      },
++    },
++  })
++  return res
++}
++
+ export function installCompatInstanceProperties(
+   map: PublicPropertiesMap,
+ ): void {
+@@ -124,36 +167,7 @@ export function installCompatInstanceProperties(
+     $children: getCompatChildren,
+     $listeners: getCompatListeners,
+ 
+-    // inject additional properties into $options for compat
+-    // e.g. vuex needs this.$options.parent
+-    $options: i => {
+-      if (!isCompatEnabled(DeprecationTypes.PRIVATE_APIS, i)) {
+-        return resolveMergedOptions(i)
+-      }
+-      if (i.resolvedOptions) {
+-        return i.resolvedOptions
+-      }
+-      const res = (i.resolvedOptions = extend({}, resolveMergedOptions(i)))
+-      Object.defineProperties(res, {
+-        parent: {
+-          get() {
+-            warnDeprecation(DeprecationTypes.PRIVATE_APIS, i, '$options.parent')
+-            return i.proxy!.$parent
+-          },
+-        },
+-        propsData: {
+-          get() {
+-            warnDeprecation(
+-              DeprecationTypes.PRIVATE_APIS,
+-              i,
+-              '$options.propsData',
+-            )
+-            return i.vnode.props
+-          },
+-        },
+-      })
+-      return res
+-    },
++    $options: resolveCompatOptions,
+   } as PublicPropertiesMap)
+ 
+   const privateAPIs = {
+diff --git a/packages/runtime-core/src/compat/props.ts b/packages/runtime-core/src/compat/props.ts
+index 3d79be6..d0afdd0 100644
+--- a/packages/runtime-core/src/compat/props.ts
++++ b/packages/runtime-core/src/compat/props.ts
+@@ -1,11 +1,9 @@
+ import { isArray } from '@vue/shared'
+ import { inject } from '../apiInject'
+ import type { ComponentInternalInstance, Data } from '../component'
+-import {
+-  type ComponentOptions,
+-  resolveMergedOptions,
+-} from '../componentOptions'
++import type { ComponentOptions } from '../componentOptions'
+ import { DeprecationTypes, warnDeprecation } from './compatConfig'
++import { resolveCompatOptions } from './instance'
+ 
+ export function createPropsDefaultThis(
+   instance: ComponentInternalInstance,
+@@ -20,7 +18,7 @@ export function createPropsDefaultThis(
+           warnDeprecation(DeprecationTypes.PROPS_DEFAULT_THIS, null, propKey)
+         // $options
+         if (key === '$options') {
+-          return resolveMergedOptions(instance)
++          return resolveCompatOptions(instance)
+         }
+         // props
+         if (key in rawProps) {
+diff --git a/packages/runtime-core/src/componentOptions.ts b/packages/runtime-core/src/componentOptions.ts
+index 617d294..873efdb 100644
+--- a/packages/runtime-core/src/componentOptions.ts
++++ b/packages/runtime-core/src/componentOptions.ts
+@@ -941,16 +941,7 @@ export function resolveMergedOptions(
+   if (cached) {
+     resolved = cached
+   } else if (!globalMixins.length && !mixins && !extendsOptions) {
+-    if (
+-      __COMPAT__ &&
+-      isCompatEnabled(DeprecationTypes.PRIVATE_APIS, instance)
+-    ) {
+-      resolved = extend({}, base) as MergedComponentOptions
+-      resolved.parent = instance.parent && instance.parent.proxy
+-      resolved.propsData = instance.vnode.props
+-    } else {
+-      resolved = base as MergedComponentOptions
+-    }
++    resolved = base as MergedComponentOptions
+   } else {
+     resolved = {}
+     if (globalMixins.length) {
+diff --git a/packages/runtime-core/src/componentPublicInstance.ts b/packages/runtime-core/src/componentPublicInstance.ts
+index 8a8a5d9..ed23b54 100644
+--- a/packages/runtime-core/src/componentPublicInstance.ts
++++ b/packages/runtime-core/src/componentPublicInstance.ts
+@@ -352,7 +352,7 @@ export type PublicPropertiesMap = Record<
+  * they exist in the internal parent chain. For code that relies on traversing
+  * public $parent chains, skip functional ones and go to the parent instead.
+  */
+-const getPublicInstance = (
++export const getPublicInstance = (
+   i: ComponentInternalInstance | null,
+ ): ComponentPublicInstance | ComponentInternalInstance['exposed'] | null => {
+   if (!i) return null
+diff --git a/packages/vue-compat/__tests__/instance.spec.ts b/packages/vue-compat/__tests__/instance.spec.ts
+index 04b44a6..e06cefc 100644
+--- a/packages/vue-compat/__tests__/instance.spec.ts
++++ b/packages/vue-compat/__tests__/instance.spec.ts
+@@ -10,6 +10,7 @@ import {
+   toggleDeprecationWarning,
+ } from '../../runtime-core/src/compat/compatConfig'
+ import type { LegacyPublicInstance } from '../../runtime-core/src/compat/instance'
++import { createApp } from '../src/esm-index'
+ 
+ beforeEach(() => {
+   toggleDeprecationWarning(true)
+@@ -443,6 +444,82 @@ test('$options mutation', () => {
+   }).$mount()
+ })
+ 
++describe('$options instance-specific properties', () => {
++  test.each([false, true])(
++    'should not be retained in options cache (global mixin: %s)',
++    withMixin => {
++      const Child = { props: ['id'], template: '<div/>' }
++      const app = createApp({
++        components: { Child },
++        template: '<Child id="1"/>',
++      })
++      if (withMixin) app.mixin({})
++      app.mount(document.createElement('div'))
++
++      const cached = app._context.optionsCache.get(Child) as any
++      expect(cached).toBeDefined()
++      expect(cached.parent).toBeUndefined()
++      expect(cached.propsData).toBeUndefined()
++      app.unmount()
++    },
++  )
++
++  test.each([false, true])(
++    'should resolve per instance (global mixin: %s)',
++    withMixin => {
++      const inDefault: any[] = []
++      const inCreated: any[] = []
++      const read = ({ $options }: any) => ({
++        parent: $options.parent.name,
++        id: $options.propsData.id,
++        keys: Object.keys($options).filter(
++          key => key === 'parent' || key === 'propsData',
++        ),
++      })
++      const Child = {
++        props: {
++          id: null,
++          foo: {
++            default(this: any) {
++              inDefault.push(read(this))
++            },
++          },
++        },
++        template: '<div/>',
++        created(this: any) {
++          inCreated.push(read(this))
++        },
++      }
++      const createParent = (name: string) => ({
++        components: { Child },
++        data: () => ({ name }),
++        template: `<Child id="${name}"/>`,
++      })
++      const app = createApp({
++        components: { A: createParent('a'), B: createParent('b') },
++        template: '<div><A/><B/></div>',
++      })
++      if (withMixin) app.mixin({})
++      app.mount(document.createElement('div'))
++
++      const keys = ['parent', 'propsData']
++      const expected = [
++        { parent: 'a', id: 'a', keys },
++        { parent: 'b', id: 'b', keys },
++      ]
++      expect(inDefault).toEqual(expected)
++      expect(inCreated).toEqual(expected)
++      expect(
++        (
++          deprecationData[DeprecationTypes.PROPS_DEFAULT_THIS]
++            .message as Function
++        )('foo'),
++      ).toHaveBeenWarned()
++      app.unmount()
++    },
++  )
++})
++
+ // #11164
+ test('_setupProxy', () => {
+   const count = ref(1)

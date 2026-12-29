@@ -1,0 +1,79 @@
+diff --git a/packages/toolkit/src/query/fetchBaseQuery.ts b/packages/toolkit/src/query/fetchBaseQuery.ts
+index e226c20..9fe905b 100644
+--- a/packages/toolkit/src/query/fetchBaseQuery.ts
++++ b/packages/toolkit/src/query/fetchBaseQuery.ts
+@@ -316,11 +316,15 @@ export function fetchBaseQuery({
+       }
+ 
+       if (params) {
+-        const divider = ~url.indexOf('?') ? '&' : '?'
++        // Params have to go before the fragment, otherwise they become part of it
++        const hashIndex = url.indexOf('#')
++        const fragment = ~hashIndex ? url.slice(hashIndex) : ''
++        const urlWithoutFragment = ~hashIndex ? url.slice(0, hashIndex) : url
++        const divider = ~urlWithoutFragment.indexOf('?') ? '&' : '?'
+         const query = paramsSerializer
+           ? paramsSerializer(params)
+           : new URLSearchParams(stripUndefined(params))
+-        url += divider + query
++        url = urlWithoutFragment + divider + query + fragment
+       }
+ 
+       url = joinUrls(baseUrl, url)
+diff --git a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+index ade47e5..2b5e2f2 100644
+--- a/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
++++ b/packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx
+@@ -672,6 +672,52 @@ describe('fetchBaseQuery', () => {
+       )
+     })
+ 
++    it.each([
++      ['/echo#section', '/echo?a=1#section'],
++      [`${baseUrl}/echo#section`, '/echo?a=1#section'],
++      ['/echo?old=value#section', '/echo?old=value&a=1#section'],
++      ['/echo#section?tab=1', '/echo?a=1#section?tab=1'],
++      ['/echo?old=value#one?x#two', '/echo?old=value&a=1#one?x#two'],
++      ['/echo#', '/echo?a=1#'],
++      ['#section', '?a=1#section'],
++    ])(
++      'should insert params before the fragment of %s',
++      async (url, expected) => {
++        const paramsSerializer = vi.fn(() => 'custom=1')
++        const fetchFn = vi.fn(async () => HttpResponse.json({}))
++        const args = { url, params: { a: 1 } }
++
++        const { meta } = await fetchBaseQuery({ baseUrl, fetchFn })(
++          args,
++          commonBaseQueryApi,
++          {},
++        )
++        const { meta: customMeta } = await fetchBaseQuery({
++          baseUrl,
++          fetchFn,
++          paramsSerializer,
++        })(args, commonBaseQueryApi, {})
++
++        // `Request` normalizes an empty path to `/`
++        const expectedUrl = new URL(baseUrl + expected).href
++        expect(meta?.request.url).toBe(expectedUrl)
++        expect(customMeta?.request.url).toBe(
++          expectedUrl.replace('a=1', 'custom=1'),
++        )
++        expect(paramsSerializer).toHaveBeenCalledWith(args.params)
++      },
++    )
++
++    it('should leave the fragment alone when there are no params', async () => {
++      const { meta } = await baseQuery(
++        { url: '/echo?old=value#section?tab=1' },
++        commonBaseQueryApi,
++        {},
++      )
++
++      expect(meta?.request.url).toBe(`${baseUrl}/echo?old=value#section?tab=1`)
++    })
++
+     it('should supports a custom isJsonContentType function', async () => {
+       const testBody = {
+         i_should_be_stringified: true,

@@ -1,0 +1,81 @@
+diff --git a/packages/runtime-core/__tests__/hydration.spec.ts b/packages/runtime-core/__tests__/hydration.spec.ts
+index 042f1a7..7e07649 100644
+--- a/packages/runtime-core/__tests__/hydration.spec.ts
++++ b/packages/runtime-core/__tests__/hydration.spec.ts
+@@ -3360,6 +3360,56 @@ describe('SSR hydration', () => {
+     `)
+   })
+ 
++  test.each([
++    [
++      'element',
++      `<Transition appear @enter="onEnter"><div class="foo">foo</div></Transition>`,
++    ],
++    [
++      'element in Suspense',
++      `<Transition appear @enter="onEnter"><Suspense><div class="foo">foo</div></Suspense></Transition>`,
++    ],
++  ])('transition appear with cached %s (prod)', async (_, template) => {
++    __DEV__ = false
++    try {
++      const onEnter = vi.fn()
++      const App = { template, setup: () => ({ onEnter }) }
++      const container: any = document.createElement('div')
++      container.innerHTML = await renderToString(createSSRApp(App))
++      expect(container.innerHTML).toBe(
++        `<template><div class="foo">foo</div></template>`,
++      )
++
++      const app = createSSRApp(App)
++      app.mount(container)
++
++      expect(container.innerHTML).toBe(
++        `<div class="foo v-enter-from v-enter-active">foo</div>`,
++      )
++      expect(container._vnode.el).toBe(container.firstChild)
++      expect(onEnter).toHaveBeenCalledTimes(1)
++      expect(`mismatch`).not.toHaveBeenWarned()
++
++      app.unmount()
++      expect(container.innerHTML).toBe('')
++    } finally {
++      __DEV__ = true
++    }
++  })
++
++  test('should not unwrap cached native template element (prod)', () => {
++    __DEV__ = false
++    try {
++      const html = `<div><template><p>foo</p></template><span>bar</span></div>`
++      const container = document.createElement('div')
++      container.innerHTML = html
++      createSSRApp({ template: html }).mount(container)
++      expect(container.innerHTML).toBe(html)
++    } finally {
++      __DEV__ = true
++    }
++  })
++
+   test('Suspense + transition appear', async () => {
+     const { vnode, container } = mountWithHydration(
+       `<template><div>foo</div></template>`,
+diff --git a/packages/runtime-core/src/hydration.ts b/packages/runtime-core/src/hydration.ts
+index 6a72356..619b826 100644
+--- a/packages/runtime-core/src/hydration.ts
++++ b/packages/runtime-core/src/hydration.ts
+@@ -406,11 +406,14 @@ export function createHydrationFunctions(
+     const hasDynamicProps = !!dynamicProps
+     // skip props & children if this is hoisted static nodes
+     // #5405 in dev, always hydrate children for HMR
++    // a cached <transition appear> child still needs to be unwrapped from its
++    // <template>. Check `transition` to exclude native <template> elements.
+     if (
+       __DEV__ ||
+       forcePatch ||
+       hasDynamicProps ||
+-      patchFlag !== PatchFlags.CACHED
++      patchFlag !== PatchFlags.CACHED ||
++      (transition && isTemplateNode(el))
+     ) {
+       if (dirs) {
+         invokeDirectiveHook(vnode, null, parentComponent, 'created')

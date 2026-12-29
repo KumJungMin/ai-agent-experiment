@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-50171",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 116,
+ "turns": 7,
+ "stop": "success",
+ "cost": 0.3318548,
+ "usage": {
+  "input_tokens": 8,
+  "cache_creation_input_tokens": 30347,
+  "cache_read_input_tokens": 51132,
+  "output_tokens": 3928
+ },
+ "denials": 0,
+ "report": "**Cause:** `FocusTrap` called plain `.focus()` when moving focus, so the browser scrolled the target into view. This happened on open, on close, and when returning escaped focus.\n\n**Change:** In `FocusTrap.tsx`, those moves now use `focus({ preventScroll: true })`. This includes the Strict Mode/`<Activity>` re-focus. Moves made with the Tab key still scroll, so keyboard users can see the focused element.\n\n**Verified:** I added four tests: open, close, returning escaped focus, and Tab. The first three fail without the fix. All 17 related test files pass, including Modal, Menu, Popover, Select, Dialog and Drawer. ESLint, Prettier and the package type check are clean.\n\n**Not verified:**\n- Actual scrolling: there is no browser here, so the tests only check the options passed to `focus()`. The StackBlitz demo needs a manual check.\n- `MenuList`, `autoFocus` children and `Select` make their own focus calls, which I didn't change. They could still scroll in some layouts.",
+ "newTokens": 34283
+}

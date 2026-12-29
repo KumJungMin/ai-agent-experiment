@@ -1,0 +1,419 @@
+[
+ {
+  "id": "ant-design-60261",
+  "use": "pilot",
+  "pr": "https://github.com/ant-design/ant-design/pull/60261",
+  "issues": [
+   "60260"
+  ],
+  "parent": "6f50aa64736908fd650db4fe1becb2236e5bbaea",
+  "sha": "c421f71209823983ce89a3a316079cf3a4452715",
+  "src": [
+   "components/input/style/variants.ts"
+  ],
+  "tests": [
+   "components/input/__tests__/index.test.tsx"
+  ],
+  "issueText": [
+   {
+    "title": "Input 聚焦时从 `borderless` 切换到 `outlined` 会短暂闪现黑色边框",
+    "bodySha256": "3b43b516deafadcd0c3be18407dc756857f18053edf9cc5150ff8b1477891e39"
+   }
+  ]
+ },
+ {
+  "id": "ant-design-60269",
+  "use": "dev",
+  "pr": "https://github.com/ant-design/ant-design/pull/60269",
+  "issues": [
+   "30055"
+  ],
+  "parent": "2c3fdcb71236ee11c0b1efa53d958e6caf075af2",
+  "sha": "960a1c94565ceaf65e5e86ba0145f797f4165868",
+  "src": [
+   "components/form/Form.tsx",
+   "components/form/hooks/useForm.ts"
+  ],
+  "tests": [
+   "components/form/__tests__/index.test.tsx"
+  ],
+  "issueText": [
+   {
+    "title": "Form表单，FormItem 与 fieldEntities 对用不一致，导致validateRules校验时候，被抛出的errorInfo有问题",
+    "bodySha256": "43e806a8f4ddc4545d8f1a6f70cbafab8e55abf6f87d887a32ad9aefeece20b6"
+   }
+  ]
+ },
+ {
+  "id": "core-16121",
+  "use": "pilot",
+  "pr": "https://github.com/vuejs/core/pull/16121",
+  "issues": [
+   "12435",
+   "15294"
+  ],
+  "parent": "64162077e12dc544608c80c1f7810c3c89b84be5",
+  "sha": "b8074de608b241f17ea16a40637722ec720f2aff",
+  "src": [
+   "packages/runtime-core/src/components/Suspense.ts",
+   "packages/runtime-core/src/renderer.ts"
+  ],
+  "tests": [
+   "packages/runtime-core/__tests__/components/Suspense.spec.ts",
+   "packages/vue/__tests__/e2e/Transition.spec.ts"
+  ],
+  "issueText": [
+   {
+    "title": "<Transition appear>, wrapped in another node, doesn't work with Suspense",
+    "bodySha256": "afb54986bb9c92d5bbc039ed5a390df1002dc050c66e0c0ca2a43ac7231ebc13"
+   }
+  ]
+ },
+ {
+  "id": "core-16428",
+  "use": "dev",
+  "pr": "https://github.com/vuejs/core/pull/16428",
+  "issues": [
+   "16427"
+  ],
+  "parent": "56dc688ab7bed1cd600b3196db5abb99d36e48c9",
+  "sha": "bbadb238d9f5bc1f2fbe3412bf2c53df95ead63e",
+  "src": [
+   "packages/runtime-core/src/hydration.ts"
+  ],
+  "tests": [
+   "packages/runtime-core/__tests__/hydration.spec.ts"
+  ],
+  "issueText": [
+   {
+    "title": "Static children inside <Transition appear> remain in <template> after production SSR hydration",
+    "bodySha256": "de4f802b1f8451e0121b002e755ce8777d515e5fc4085546a02cbca470d09c1c"
+   }
+  ]
+ },
+ {
+  "id": "core-16120",
+  "use": "dev",
+  "pr": "https://github.com/vuejs/core/pull/16120",
+  "issues": [
+   "12460",
+   "12482"
+  ],
+  "parent": "716a29eca2e53a51bd2437cfae055c83157d4ca2",
+  "sha": "64162077e12dc544608c80c1f7810c3c89b84be5",
+  "src": [
+   "packages/runtime-core/src/directives.ts"
+  ],
+  "tests": [
+   "packages/runtime-core/__tests__/directives.spec.ts",
+   "packages/runtime-dom/__tests__/directives/vModel.spec.ts"
+  ],
+  "issueText": [
+   {
+    "title": "Directives mounted called *after* beforeUpdate",
+    "bodySha256": "48b7d78fe987db761f8f2f51f8072e23e27833f55365a2437a05bde82f3940c7"
+   }
+  ]
+ },
+ {
+  "id": "core-16629",
+  "use": "dev",
+  "pr": "https://github.com/vuejs/core/pull/16629",
+  "issues": [
+   "16628"
+  ],
+  "parent": "13c67bd85bc1c8205a7c03ac4f2d25d226326596",
+  "sha": "a077f3af44400f1146085215011c2bf2a2bc6c7e",
+  "src": [
+   "packages/runtime-core/src/compat/props.ts",
+   "packages/runtime-core/src/componentOptions.ts"
+  ],
+  "tests": [
+   "packages/vue-compat/__tests__/instance.spec.ts"
+  ],
+  "issueText": [
+   {
+    "title": "compat: options cache leaks the first parent instance of each component type after unmount",
+    "bodySha256": "f659105ae56b9eb645faf53055aab20e352ef1e73607d9d6d5a24a371495a891"
+   }
+  ]
+ },
+ {
+  "id": "material-ui-49469",
+  "use": "pilot",
+  "pr": "https://github.com/mui/material-ui/pull/49469",
+  "issues": [
+   "49468"
+  ],
+  "parent": "f1543e93554159535c93789da4fee0745082c7b6",
+  "sha": "74161dda442d0e0273778778aee9351c62065010",
+  "src": [
+   "packages/mui-utils/src/useRovingTabIndex/useRovingTabIndex.ts"
+  ],
+  "tests": [
+   "packages/mui-material/src/MenuList/MenuList.test.js"
+  ],
+  "issueText": [
+   {
+    "title": "[menu list] Pressing ArrowUp freezes the page when no item is focusable and focus is on another element in the list",
+    "bodySha256": "1987a55137188ad6fb4e7296dd5c1dc3e1f58ee7ac7cb66b653b0a95a07de5fe"
+   }
+  ]
+ },
+ {
+  "id": "material-ui-50171",
+  "use": "dev",
+  "pr": "https://github.com/mui/material-ui/pull/50171",
+  "issues": [
+   "43299"
+  ],
+  "parent": "0f50c2171cc3f6df44863b160e10e6991da9d802",
+  "sha": "a2cab0feeea7123273114b831724c8d01f67b49f",
+  "src": [
+   "packages/mui-material/src/Unstable_TrapFocus/FocusTrap.tsx"
+  ],
+  "tests": [
+   "packages/mui-material/src/Unstable_TrapFocus/FocusTrap.test.tsx"
+  ],
+  "issueText": [
+   {
+    "title": "FocusTrap should not scroll the page",
+    "bodySha256": "6640b757311d0dde7881444cf4a01c6081cc1c489b88340e4e60ccfe49a653f0"
+   }
+  ]
+ },
+ {
+  "id": "material-ui-49896",
+  "use": "dev",
+  "pr": "https://github.com/mui/material-ui/pull/49896",
+  "issues": [
+   "49895"
+  ],
+  "parent": "2935495f78cbd10fcf907e627fd57e9e6561799e",
+  "sha": "e9419363ec8520f9d663c0adc5ed0adc1613f8df",
+  "src": [
+   "packages/mui-system/src/sizing/sizing.ts"
+  ],
+  "tests": [
+   "packages/mui-system/src/sizing/sizing.test.js"
+  ],
+  "issueText": [
+   {
+    "title": "[system] `maxWidth` throws or returns an invalid value when the theme has no breakpoint unit",
+    "bodySha256": "49932d535589940a6e48c0f8bf0fa6b023907818b30481d203db2a347b2664c3"
+   }
+  ]
+ },
+ {
+  "id": "material-ui-49683",
+  "use": "dev",
+  "pr": "https://github.com/mui/material-ui/pull/49683",
+  "issues": [
+   "37639"
+  ],
+  "parent": "c8446d7a22616dcfba6e74767a37f02b3e18a3ec",
+  "sha": "5c39991e207fc8a3d539fac8dbaabe6f350668ab",
+  "src": [
+   "packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.js",
+   "packages/mui-utils/src/contains/contains.ts"
+  ],
+  "tests": [
+   "packages/mui-material/src/SwipeableDrawer/SwipeableDrawer.test.js",
+   "packages/mui-utils/src/contains/contains.test.ts"
+  ],
+  "issueText": [
+   {
+    "title": "[SwipeableDrawer] Portal inside shadow DOM mobile touch event ignored",
+    "bodySha256": "2b564ab68a3af507d7c62d689b913235cb7510351c0fbbc073ca0892a245d09e"
+   }
+  ]
+ },
+ {
+  "id": "query-12906",
+  "use": "pilot",
+  "pr": "https://github.com/TanStack/query/pull/12906",
+  "issues": [
+   "12850",
+   "12851",
+   "12852"
+  ],
+  "parent": "2729d8771db4a75558ecacb68cbf365fdeea5039",
+  "sha": "93928f33f3047c897f295c2e27b0354ed6aeec9f",
+  "src": [
+   "packages/query-persist-client-core/src/createPersister.ts"
+  ],
+  "tests": [
+   "packages/query-persist-client-core/src/__tests__/createPersister.test.ts"
+  ],
+  "issueText": [
+   {
+    "title": "experimental_createQueryPersister can refetch a removed query after restoring it",
+    "bodySha256": "c1125a861979cc4699b6403aaf04ba4ebcd23463670daffabb90f2f58cace3e2"
+   },
+   {
+    "title": "experimental_createQueryPersister can save an optimistic update instead of the fetch result",
+    "bodySha256": "213cca77dccc2952a11824b116cf2e06d4eaae17a5b9a03ee9f3d3465b848db3"
+   }
+  ]
+ },
+ {
+  "id": "query-12540",
+  "use": "dev",
+  "pr": "https://github.com/TanStack/query/pull/12540",
+  "issues": [
+   "12532"
+  ],
+  "parent": "00dc8de8fe04f78ed24405f3ec19f20880b1c9f6",
+  "sha": "b6add891c1b846c1f276a4c0110edb58b62defaa",
+  "src": [
+   "packages/query-core/src/queryObserver.ts"
+  ],
+  "tests": [
+   "packages/query-core/src/__tests__/queryObserver.test.tsx"
+  ],
+  "issueText": [
+   {
+    "title": "Infinite render loop when a select function throws in v5.105.2+",
+    "bodySha256": "78448c30012eb007820c8d0acccf31c85a56beddb58e3829ed137167af48bced"
+   }
+  ]
+ },
+ {
+  "id": "react-38128",
+  "use": "pilot",
+  "pr": "https://github.com/react/react/pull/38128",
+  "issues": [
+   "38105",
+   "38108",
+   "38114"
+  ],
+  "parent": "2363bc2b85edc36889a739f3581a879eb75f4fb8",
+  "sha": "5b6109643a00e2681499234fd328d16c966deae4",
+  "src": [
+   "packages/react-server/src/ReactFlightHooks.js",
+   "packages/react-server/src/ReactFlightServer.js"
+  ],
+  "tests": [
+   "packages/react-server-dom-webpack/src/__tests__/ReactFlightDOM-test.js"
+  ],
+  "issueText": [
+   {
+    "title": "[Flight] Hooks throw in components yielded from an async iterable: no dispatcher is set",
+    "bodySha256": "15646dd99d72ad01fe1cfbc671975e2593d825dd6260f3f4a1200f4889d30907"
+   }
+  ]
+ },
+ {
+  "id": "react-38319",
+  "use": "dev",
+  "pr": "https://github.com/react/react/pull/38319",
+  "issues": [
+   "38318"
+  ],
+  "parent": "63d9c806be677e9c2394696ca4a91f52e01eec6d",
+  "sha": "e04279e76e2703ceb0d99c3599f0b74f01770dd4",
+  "src": [
+   "packages/react/src/jsx/ReactJSXElement.js"
+  ],
+  "tests": [
+   "packages/react-server-dom-webpack/src/__tests__/ReactFlightDOMBrowser-test.js"
+  ],
+  "issueText": [
+   {
+    "title": "Bug: False missing key warning for an outlined Flight element that is a lazy node holding a lazy node",
+    "bodySha256": "e20a9fc4bb9c1be539081614ba69c5996d2d35a2377866ea1de44ab54fff81fd"
+   }
+  ]
+ },
+ {
+  "id": "react-37262",
+  "use": "dev",
+  "pr": "https://github.com/react/react/pull/37262",
+  "issues": [
+   "37261"
+  ],
+  "parent": "9b68ed61e4c2b1723e73693b9ed8525030e214f9",
+  "sha": "b8346a23d1f3d2d9343c87efcae3bd9421cd3047",
+  "src": [
+   "packages/react-dom-bindings/src/client/ReactDOMComponent.js"
+  ],
+  "tests": [
+   "packages/react-dom/src/__tests__/ReactDOMEventListener-test.js"
+  ],
+  "issueText": [
+   {
+    "title": "Bug: hydrated <dialog> never fires onToggle / onBeforeToggle",
+    "bodySha256": "d6fca7eb1932a98b0adcb35e4fb491b4085305291123d2f572fc72e497e0d3a2"
+   }
+  ]
+ },
+ {
+  "id": "redux-toolkit-5660",
+  "use": "pilot",
+  "pr": "https://github.com/reduxjs/redux-toolkit/pull/5660",
+  "issues": [
+   "5659"
+  ],
+  "parent": "8f324d35bd97467f02a5a417108e798758fbf06f",
+  "sha": "c885432ccd85487f5bee347cf9991ba6bcde7487",
+  "src": [
+   "packages/toolkit/src/autoBatchEnhancer.ts"
+  ],
+  "tests": [
+   "packages/toolkit/src/tests/autoBatchEnhancer.test.ts"
+  ],
+  "issueText": [
+   {
+    "title": "autoBatchEnhancer drops independently registered subscriptions",
+    "bodySha256": "469ce91e8a092f993899bcc0ff2bdff76ac97fbca45ec23d63787ce84fa1717d"
+   }
+  ]
+ },
+ {
+  "id": "redux-toolkit-5464",
+  "use": "dev",
+  "pr": "https://github.com/reduxjs/redux-toolkit/pull/5464",
+  "issues": [
+   "5028"
+  ],
+  "parent": "6d845b754d6cefc92c3f90ee092b75d7c47e2d92",
+  "sha": "705e349fcae99430c9117c4ce527fedbe2ff62ad",
+  "src": [
+   "packages/toolkit/src/query/core/buildInitiate.ts",
+   "packages/toolkit/src/query/core/buildSelectors.ts",
+   "packages/toolkit/src/query/core/buildThunks.ts",
+   "packages/toolkit/src/query/utils/skipToken.ts"
+  ],
+  "tests": [
+   "packages/toolkit/src/query/tests/skipTokenInfiniteQuery.test.tsx"
+  ],
+  "issueText": [
+   {
+    "title": "`skipToken` is passed into my `infiniteQuery` as a `queryArg`",
+    "bodySha256": "000e278cbcd299efdae72eec4042afb924f310d094a8e6e761604895abca977c"
+   }
+  ]
+ },
+ {
+  "id": "redux-toolkit-5598",
+  "use": "dev",
+  "pr": "https://github.com/reduxjs/redux-toolkit/pull/5598",
+  "issues": [
+   "5597"
+  ],
+  "parent": "ffc0a44e3b077c9b662a18c7415033d46dc6b18c",
+  "sha": "7da30847f6bb3c6578d8203397f5cd85d4d6b5e4",
+  "src": [
+   "packages/toolkit/src/query/fetchBaseQuery.ts"
+  ],
+  "tests": [
+   "packages/toolkit/src/query/tests/fetchBaseQuery.test.tsx"
+  ],
+  "issueText": [
+   {
+    "title": "`fetchBaseQuery` appends params after URL fragments, dropping them from the query",
+    "bodySha256": "2c42f5e6b3a5133e110a0ceeeb8d9f31bed8e01a46e25babe15106c03d2318a7"
+   }
+  ]
+ }
+]

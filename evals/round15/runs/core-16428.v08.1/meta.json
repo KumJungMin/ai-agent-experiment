@@ -1,0 +1,20 @@
+{
+ "id": "core-16428",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 134,
+ "turns": 12,
+ "stop": "success",
+ "cost": 0.607637,
+ "usage": {
+  "input_tokens": 14,
+  "cache_creation_input_tokens": 47796,
+  "cache_read_input_tokens": 182037,
+  "output_tokens": 9425
+ },
+ "denials": 0,
+ "report": "**Cause:** The issue's hypothesis is right. In production, `hydrateElement` skips `CACHED` vnodes entirely, including the code that unwraps the SSR `<template>` and runs the appear hooks. Dev builds never skip, which hid the bug.\n\n**Change:** In `packages/runtime-core/src/hydration.ts`, a cached vnode is no longer skipped when its DOM node is a `<template>` but the vnode isn't. Genuine static `<template>` elements are still left alone.\n\n**Verified:**\n- The new regression test (compiled template, SSR, production-mode hydration) fails on the old code and passes now.\n- A guard test covers native `<template>` elements. It passes on the old code but fails without the `type` check.\n- The runtime-core, runtime-dom and server-renderer tests, type check, lint and formatting pass.\n- Forwarded slots and stringified static content don't hit this bug.\n\n**Not verified:** The Nuxt reproduction, a real browser or a built production bundle; tests use jsdom with `__DEV__ = false`.\n\n**Not fixed:** From reading the code, non-cached native `<template>` elements still appear to be unwrapped during hydration.",
+ "newTokens": 57235
+}

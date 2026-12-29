@@ -1,0 +1,20 @@
+{
+ "id": "core-16629",
+ "arm": "none",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 181,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.31794789999999995,
+ "usage": {
+  "input_tokens": 10,
+  "cache_creation_input_tokens": 26120,
+  "cache_read_input_tokens": 76249,
+  "output_tokens": 4668
+ },
+ "denials": 0,
+ "report": "The leak is fixed: `Child`'s cached options no longer reference the unmounted `Parent`.\n\n**Cause:** without mixins or extends, compat's `resolveMergedOptions` wrote the first instance's `parent` and `propsData` onto the options object cached per component type.\n\n**Change**\n- `componentOptions.ts`: removed those writes. `this.$options` already adds both properties per instance.\n- `compat/props.ts`: `this.$options` inside prop `default()` functions relied on them, so it now returns a copy with that instance's own values. Previously every instance saw the first one's. Both properties now also appear there when mixins are used.\n\n**Verified:** I added two tests, one for the cache after unmount and one for prop defaults. Both fail without the fix and pass with it. The full unit suite, type check, ESLint and Prettier pass.\n\n**Not verified:** I didn't run the playground reproduction, production builds, e2e tests or a heap snapshot. The leak test checks the cache entry, not actual garbage collection. Nothing is committed.",
+ "newTokens": 30798
+}

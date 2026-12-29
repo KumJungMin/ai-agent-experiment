@@ -1,0 +1,20 @@
+{
+ "id": "material-ui-50171",
+ "arm": "v08",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 171,
+ "turns": 8,
+ "stop": "success",
+ "cost": 0.4332537,
+ "usage": {
+  "input_tokens": 12,
+  "cache_creation_input_tokens": 38385,
+  "cache_read_input_tokens": 132966,
+  "output_tokens": 4962
+ },
+ "denials": 0,
+ "report": "**Cause:** `FocusTrap` moved focus with plain `.focus()` calls, which make the browser scroll the target into view. Restoring focus on close therefore scrolled the page back to the offscreen trigger.\n\n**Change (`FocusTrap.tsx`):** these moves now use `focus({ preventScroll: true })`:\n- restoring focus on close\n- initial focus on open\n- pulling escaped focus back to the root\n- refocusing when the effect re-runs (Strict Mode, `<Activity>`)\n\nTab navigation still scrolls, so keyboard users can see the focused control. The API is unchanged.\n\n**Verified:** I added five tests. The four `preventScroll` tests fail on the old code; the fifth guards Tab scrolling and passes on both. FocusTrap, Modal, Dialog, Drawer, Menu, Popover and Select suites pass, as do lint and formatting; type checking shows no FocusTrap errors.\n\n**Not verified:** Real scrolling in a browser; jsdom tests only check the `focus()` options. `MenuList`/`MenuItem` still focus normally on open, so selected items scroll into view. I didn't test whether that can scroll the page.",
+ "newTokens": 43359
+}

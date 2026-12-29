@@ -1,0 +1,20 @@
+{
+ "id": "redux-toolkit-5464",
+ "arm": "v05",
+ "rep": "1",
+ "rc": 0,
+ "timeout": false,
+ "seconds": 114,
+ "turns": 12,
+ "stop": "success",
+ "cost": 0.4930997,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 38365,
+  "cache_read_input_tokens": 201947,
+  "output_tokens": 7274
+ },
+ "denials": 0,
+ "report": "**Cause:** Mounting with `skipToken` or `skip: true` was already safe on this checkout, contrary to the report. The bug is in `fetchNextPage()` and `fetchPreviousPage()`: while skipped, they passed `skipToken` to the endpoint as `queryArg` and sent a request.\n\n**Change:** In `react/buildHooks.ts`, the infinite query trigger now returns early for `skipToken`. Nothing is dispatched, and the promise resolves to an `uninitialized` result. I chose this over throwing, so scroll handlers don't crash. `refetch()` still throws while skipped. I also added a line to the `skip` option's JSDoc.\n\n**Verified:** New tests cover both skip styles in both directions, plus unskipping and skipping again. All four failed before the fix. `buildHooks.test.tsx` and `infiniteQueries.test.ts` pass (127 tests), and the type check is clean.\n\n**Not verified:** I didn't run the full test suite, a build, or the reporter's Next.js app. Prettier flagged both files, but seemingly because it wasn't using the repo's quote and semicolon style, so formatting is unconfirmed.",
+ "newTokens": 45655
+}
