@@ -1,14 +1,15 @@
-const GERMAN = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+const UNITS = ['B', 'KB', 'MB', 'GB'];
 
-function slugify(title) {
-  return title
-    .normalize('NFC')
-    .toLowerCase()
-    .replace(/[äöüß]/g, (letter) => GERMAN[letter])
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+function formatBytes(bytes, decimals) {
+  if (arguments.length > 2) decimals = undefined;
+  if (!Number.isFinite(bytes) || bytes < 0) return '-';
+  let unit = 0;
+  while (bytes >= 1024 && unit < UNITS.length - 1) {
+    bytes /= 1024;
+    unit++;
+  }
+  const text = decimals === undefined ? Math.round(bytes) : bytes.toFixed(decimals);
+  return text + ' ' + UNITS[unit];
 }
 
-module.exports = { slugify };
+module.exports = { formatBytes };

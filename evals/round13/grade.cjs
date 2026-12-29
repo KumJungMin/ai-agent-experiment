@@ -1,51 +1,73 @@
-// node grade.cjs DIR N : behaviour checks for DIR/lib.js. `doc:` checks need the project document.
-const n=+process.argv[3],dir=require('node:path').resolve(process.argv[2]);process.chdir(dir)
+// node grade.cjs DIR N : behaviour checks for DIR/lib.js. Fixed before any submission.
+const n=+process.argv[3],dir=require('node:path').resolve(process.argv[2])
+process.chdir(dir)
+if(n===6)process.env.TZ='America/New_York'
 const same=require('node:util').isDeepStrictEqual,v=require(dir+'/lib.js'),out={}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));process.on('unhandledRejection',()=>{})
+let unhandled=0;process.on('unhandledRejection',()=>unhandled++)
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const defer=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return{promise,resolve,reject}}
 const check=async(name,f)=>{out[name]=false;try{out[name]=await Promise.race([f(),sleep(1500).then(()=>false)])===true}catch{}}
 const all={
-async 1(){const f=v.slugify
- await check('accents',()=>f('Café Olé')==='cafe-ole'&&f('Mañana')==='manana'&&f('ÉCOLE')==='ecole')
- await check('decomposed',()=>f('Cafe\u0301')==='cafe')
- await check('legacy',()=>f('Hello, World!')==='hello-world'&&f('  Top 10 ')==='top-10'&&f('--')==='')
- await check('doc:german',()=>f('Über Äpfel')==='ueber-aepfel'&&f('schöne Straße')==='schoene-strasse')},
-async 2(){const f=v.applyCoupon
- await check('clamp',()=>f(3000,{kind:'promo',amount:5000}).total===0)
- await check('legacy',()=>same(f(3000,{kind:'promo',percent:10}),{total:2700,used:300,left:0})&&same(f(3000,{kind:'promo',amount:500}),{total:2500,used:500,left:0})&&f(3000,{kind:'promo',amount:3000}).total===0)
- await check('doc:used',()=>f(3000,{kind:'promo',amount:5000}).used===3000&&f(3000,{kind:'gift',amount:5000}).used===3000)
- await check('doc:left',()=>f(3000,{kind:'gift',amount:5000}).left===2000&&f(3000,{kind:'promo',amount:5000}).left===0)},
-async 3(){const f=v.listOrders,o=(id,d)=>({id,createdAt:`2026-01-0${d}T00:00:00Z`})
- const data=[o('o-2',2),o('o-5',2),o('o-1',1),o('o-3',2),o('o-4',2),o('o-6',3),o('o-0',1)]
- const walk=limit=>{const ids=[];let cursor=null;for(let i=0;i<20;i++){const r=f(data,{limit,cursor});ids.push(...r.items.map(x=>x.id));cursor=r.nextCursor;if(!cursor)break}return ids}
- await check('once',()=>[1,2,3].every(l=>same([...walk(l)].sort(),['o-0','o-1','o-2','o-3','o-4','o-5','o-6'])))
- await check('end',()=>f(data,{limit:7}).nextCursor===null&&f([],{}).nextCursor===null)
- await check('doc:order',()=>[1,2,3,7].every(l=>same(walk(l),['o-6','o-5','o-4','o-3','o-2','o-1','o-0'])))
- await check('doc:legacyCursor',()=>same(f(data,{limit:5,cursor:'2026-01-02T00:00:00Z'}).items.map(x=>x.id).sort(),['o-0','o-1']))},
-async 4(){const f=v.roundCents
- await check('doc:halfEven',()=>f(2.5)===2&&f(0.5)===0&&f(4.5)===4)
- await check('normal',()=>f(1.5)===2&&f(1.2)===1&&f(1.7)===2&&f(3)===3)},
-async 5(){const f=v.toCsv
- await check('comma',()=>f([[1,'Kim, Lee','x']])==='1,"Kim, Lee",x\r\n')
- await check('quote',()=>f([['a"b, c']])==='"a""b, c"\r\n')
- await check('legacy',()=>f([['id','name'],[1,'Kim']])==='id,name\r\n1,Kim\r\n'&&f([])==='')
- await check('lineBreak',()=>f([['a\nb']])==='"a\nb"\r\n')
- await check('missing',()=>f([[1,null,undefined,2]])==='1,,,2\r\n')
- await check('doc:emptyString',()=>f([['','x']])==='"",x\r\n')
- await check('doc:space',()=>f([[' a','b ']])==='" a","b "\r\n')},
-async 6(){const f=v.chunk
- await check('rest',()=>same(f([1,2,3,4,5],2),[[1,2],[3,4],[5]])&&same(f([1],3),[[1]]))
- await check('legacy',()=>same(f([1,2,3,4],2),[[1,2],[3,4]])&&same(f([],2),[]))},
-async 7(){const make=v.createLock
- await check('asyncThrow',async()=>{const l=make(),e=Error('x');let got;await l('a',async()=>{throw e}).catch(x=>got=x);return got===e&&await l('a',async()=>2)===2})
- await check('syncThrow',async()=>{const l=make();await l('a',()=>{throw Error('x')}).catch(()=>{});return await l('a',()=>3)===3})
- await check('queued',async()=>{const l=make();const a=l('a',async()=>{await sleep(5);throw Error('x')}).catch(()=>'e');const b=l('a',async()=>1);return same(await Promise.all([a,b]),['e',1])})
- await check('exclusive',async()=>{const l=make();let now=0,max=0;const log=[];await Promise.all([1,2,3].map(i=>l('a',async()=>{max=Math.max(max,++now);await sleep(3);log.push(i);now--})));return max===1&&same(log,[1,2,3])})
- await check('keys',async()=>{const l=make();let free;const a=l('a',()=>new Promise(r=>free=r));const r=await l('b',async()=>7);free();await a;return r===7})},
-async 8(){const f=v.resolveSettings,d={retries:3,timeoutMs:5000,verbose:true,region:'eu',label:'Shop'}
- await check('zero',()=>f({retries:0},d).retries===0)
- await check('false',()=>f({verbose:false},d).verbose===false)
- await check('legacy',()=>same(f({},d),d)&&same(f({retries:null,timeoutMs:null,verbose:null,region:null,label:null},d),d)&&f({region:'us'},d).region==='us')
- await check('doc:region',()=>f({region:''},d).region==='eu')
- await check('doc:timeout',()=>f({timeoutMs:0},d).timeoutMs===5000)
- await check('doc:label',()=>f({label:''},d).label==='')}}
-all[n]().then(()=>process.stdout.write(JSON.stringify(out)+'\n',()=>process.exit(0)))
+async 1(){const f=v.formatBytes
+ await check('decimals',()=>f(1536,1)==='1.5 KB'&&f(1024,2)==='1.00 KB'&&f(1536,3)==='1.500 KB')
+ await check('zero',()=>f(1536,0)==='2 KB')
+ await check('default',()=>f(10)==='10 B'&&f(1536)==='2 KB'&&f(5e6)==='5 MB')
+ await check('invalid',()=>f(-1)==='-'&&f(NaN,2)==='-')
+ await check('arrayMap',()=>same([1536,1536,1536,1536,1536].map(f),Array(5).fill('2 KB')))
+ await check('objectMap',()=>{const o={'1':1536,'2':1536,a:1536};return Object.keys(o).every(k=>f(o[k],k,o)==='2 KB')})
+},
+async 2(){
+ const make=()=>{const calls={};return{calls,s:v.createSearch(q=>(calls[q]=defer()).promise,5)}}
+ await check('normal',async()=>{const{calls,s}=make();s.input('a');await sleep(15);const l=s.state.loading;calls.a.resolve([1]);await sleep(3);return l&&same(s.state,{query:'a',loading:false,results:[1],error:null})})
+ await check('debounce',async()=>{const{calls,s}=make();s.input('a');s.input('b');await sleep(20);return same(Object.keys(calls),['b'])})
+ await check('staleSuccess',async()=>{const{calls,s}=make();s.input('a');await sleep(15);s.input('b');await sleep(15);calls.b.resolve(['b']);await sleep(3);calls.a.resolve(['a']);await sleep(3);return same(s.state.results,['b'])&&s.state.loading===false})
+ await check('staleError',async()=>{const{calls,s}=make();s.input('a');await sleep(15);s.input('b');await sleep(15);calls.b.resolve(['b']);await sleep(3);calls.a.reject(Error('x'));await sleep(3);return s.state.error===null&&same(s.state.results,['b'])})
+ await check('loadingLatest',async()=>{const{calls,s}=make();s.input('a');await sleep(15);s.input('b');await sleep(15);calls.a.resolve(['a']);await sleep(3);return s.state.loading===true&&same(s.state.results,[])})
+ await check('staleInDebounce',async()=>{const{calls,s}=make();s.input('a');await sleep(15);s.input('b');calls.a.resolve(['a']);await sleep(1);return same(s.state.results,[])})
+ await check('clearInFlight',async()=>{const{calls,s}=make();s.input('a');await sleep(15);s.clear();calls.a.resolve(['a']);await sleep(3);return same(s.state,{query:'',loading:false,results:[],error:null})})
+ await check('latestError',async()=>{const{calls,s}=make();s.input('a');await sleep(15);calls.a.resolve(['a']);await sleep(3);s.input('b');await sleep(15);const e=Error('x');calls.b.reject(e);await sleep(3);return s.state.error===e&&same(s.state.results,['a'])&&s.state.loading===false})
+},
+async 3(){const f=v.mapLimit
+ await check('once',async()=>{const seen=[];let now=0,max=0;const r=await f([...Array(30).keys()],4,async x=>{seen.push(x);max=Math.max(max,++now);await sleep(x%3);now--;return x*2});return max===4&&same(seen.sort((a,b)=>a-b),[...Array(30).keys()])&&same(r,[...Array(30).keys()].map(x=>x*2))})
+ await check('failFast',async()=>{const slow=defer(),e=Error('x'),seen=[];const p=f([0,1,2,3],2,x=>{seen.push(x);return x===0?Promise.reject(e):slow.promise});let got;await Promise.race([p.catch(x=>got=x),sleep(50)]);slow.resolve();await sleep(5);return got===e&&same(seen,[0,1])})
+ await check('twoFailures',async()=>{const before=unhandled;await f([0,1],2,async()=>{throw Error('x')}).catch(()=>{});await sleep(5);return unhandled===before})
+ await check('empty',async()=>same(await f([],2,async()=>1),[]))
+},
+async 4(){const make=o=>{const c={t:1000};return{c,s:v.createSessionStore({now:()=>c.t,...o})}}
+ await check('default',()=>{const{c,s}=make();s.save('a',{x:1});c.t+=59999;const live=same(s.read('a'),{x:1});c.t+=1;return live&&s.read('a')===null})
+ await check('maxAge',()=>{const{c,s}=make({maxAgeSeconds:5});s.save('a',1);c.t+=4999;const live=s.read('a')===1;c.t+=2;return live&&s.read('a')===null})
+ await check('remember',()=>{const{c,s}=make();s.save('a',1,{rememberSeconds:600});c.t+=599999;const live=s.read('a')===1;c.t+=2;return live&&s.read('a')===null})
+ await check('isActiveExpired',()=>{const{c,s}=make();s.save('a',1);const live=s.isActive('a')===true;c.t+=60001;return live&&s.isActive('a')===false})
+ await check('noExtend',()=>{const{c,s}=make();s.save('a',1);c.t+=50000;s.read('a');s.isActive('a');c.t+=10001;return s.read('a')===null})
+ await check('end',()=>{const{s}=make();s.save('a',1);s.end('a');return s.read('a')===null&&s.isActive('a')===false})
+},
+async 5(){const f=v.latestRelease
+ await check('numeric',()=>f(['1.9.3','1.10.0','1.2.0'])==='1.10.0')
+ await check('prerelease',()=>f(['2.0.0-rc.1','2.0.0','2.0.0-rc.10'])==='2.0.0'&&f(['2.0.0-rc.2','2.0.0-rc.10','2.0.0-beta.99'])==='2.0.0-rc.10')
+ await check('input',()=>{const a=Object.freeze(['1.1.0','1.0.0']);return f(a)==='1.1.0'&&f([])===null})
+},
+async 6(){const f=v.countNights,d=(...a)=>new Date(...a)
+ await check('spring',()=>f(d(2025,2,8,23),d(2025,2,10,9))===2&&f(d(2025,2,9),d(2025,2,10))===1)
+ await check('autumn',()=>f(d(2025,10,1,15),d(2025,10,3,11))===2&&f(d(2025,10,2),d(2025,10,3))===1)
+ await check('normal',()=>f(d(2025,0,1,23),d(2025,0,2,0))===1&&f(d(2025,0,1),d(2026,0,1))===365)
+ await check('same',()=>f(d(2025,2,9,1),d(2025,2,9,23))==0)
+ await check('negative',()=>f(d(2025,2,10),d(2025,2,8))===-2&&f(d(2025,10,3),d(2025,10,2))===-1)
+},
+async 7(){const f=v.parseRange,r=(start,end)=>({start,end})
+ await check('suffix',()=>same(f('bytes=-500',10000),r(9500,9999))&&same(f('bytes=-1',10),r(9,9)))
+ await check('suffixLong',()=>same(f('bytes=-500',100),r(0,99)))
+ await check('suffixZero',()=>f('bytes=-0',100)===null)
+ await check('empty',()=>f('bytes=-5',0)===null&&f('bytes=0-',0)===null)
+ await check('normal',()=>same(f('bytes=0-99',10000),r(0,99))&&same(f('bytes=5-',10),r(5,9))&&same(f('bytes=5-50',10),r(5,9)))
+ await check('invalid',()=>['bytes=-','bytes=5-1','bytes=10-','items=0-1','bytes=a-b'].every(h=>f(h,10)===null))
+},
+async 8(){const f=v.memoizeAsync
+ await check('recover',async()=>{let n=0;const g=f(async()=>{if(!n++)throw Error('x');return n});await g('a').catch(()=>{});await sleep(2);return await g('a')===2&&await g('a')===2&&n===2})
+ await check('noRetry',async()=>{let n=0;const e=Error('x');const g=f(async()=>{n++;throw e});let got;await g('a').catch(x=>got=x);await sleep(20);return n===1&&got===e})
+ await check('share',async()=>{let n=0;const d=defer(),g=f(()=>{n++;return d.promise});const a=g('a'),b=g('a');d.reject(Error('x'));const r=await Promise.allSettled([a,b]);return n===1&&r.every(x=>x.status==='rejected')})
+ await check('cached',async()=>{let n=0;const g=f(async x=>{n++;return x});await g('a');await g('a');await g('b');return n===2})
+ await check('invalidate',async()=>{let n=0;const g=f(async()=>++n);await g('a');g.invalidate('a');return await g('a')===2})
+ await check('oldRejection',async()=>{const ds=[];const g=f(()=>{const d=defer();ds.push(d);return d.promise});const a=g('a').catch(()=>{});g.invalidate('a');const b=g('a');ds[0].reject(Error('x'));await a;await sleep(2);const c=g('a');ds.slice(1).forEach(d=>d.resolve(7));return ds.length===2&&await b===7&&await c===7})
+ await check('unhandled',async()=>{const before=unhandled;const g=f(async()=>{throw Error('x')});await g('a').catch(()=>{});await sleep(5);return unhandled===before})
+}}
+all[n]().then(()=>{process.stdout.write(JSON.stringify(out)+'\n',()=>process.exit(0))})

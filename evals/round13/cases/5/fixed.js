@@ -1,11 +1,8 @@
-function cell(value) {
-  if (value === null || value === undefined) return '';
-  const text = String(value);
-  return text === '' || /[",\r\n]|^\s|\s$/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+const { compare } = require('./dep.js'); // ver-order
+
+function latestRelease(versions) {
+  if (versions.length === 0) return null;
+  return [...versions].sort(compare).at(-1);
 }
 
-function toCsv(rows) {
-  return rows.map((row) => row.map(cell).join(',') + '\r\n').join('');
-}
-
-module.exports = { toCsv };
+module.exports = { latestRelease };

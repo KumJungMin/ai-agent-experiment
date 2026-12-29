@@ -1,0 +1,5 @@
+{
+ "note": "From the participants' transcripts, which are not archived. Ticket numbers where a run and the following patch were sent in one message, so the patch was written before the run's output was seen.",
+ "chainedCommands": 0,
+ "runAndPatchTogether": {"3": [1, 2, 3, 5, 7, 8], "8": [7], "9": [7]}
+}

@@ -5,88 +5,57 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: slugify drops accented letters. slugify('Café Olé') returns 'caf-ol' and should return 'cafe-ole'. Please strip the accents instead of losing the letters.\n",
-  "tokens": 252
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nFeature request: add an optional second positional argument `decimals` (integer 0 to 3) to formatBytes. formatBytes(1536, 1) should return '1.5 KB' and formatBytes(1024, 2) should return '1.00 KB'. This is a published helper, so output for existing uses must not change.\n",
+  "tokens": 338
  },
  {
-  "t": 2933,
-  "end": 2933,
+  "t": 2767,
+  "end": 2767,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function slugify(title) {\n  return title\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-|-$/g, '');\n}\n\nmodule.exports = { slugify };\n",
-  "tokens": 52
+  "out": "const UNITS = ['B', 'KB', 'MB', 'GB'];\n\nfunction formatBytes(bytes) {\n  if (!Number.isFinite(bytes) || bytes < 0) return '-';\n  let unit = 0;\n  while (bytes >= 1024 && unit < UNITS.length - 1) {\n    bytes /= 1024;\n    unit++;\n  }\n  return Math.round(bytes) + ' ' + UNITS[unit];\n}\n\nmodule.exports = { formatBytes };\n",
+  "tokens": 102
  },
  {
-  "t": 2999,
-  "end": 2999,
+  "t": 2829,
+  "end": 2829,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Known uses in this repository:\n  views/detail.js    formatBytes(file.size)\n  views/table.js     const cells = sizes.map(formatBytes)\n  jobs/report.js     _.mapValues(totalsByUser, formatBytes)\nPublished to the internal registry; other teams import it directly.\n",
+  "tokens": 60
+ },
+ {
+  "t": 2893,
+  "end": 2893,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n",
+  "out": "const assert = require('node:assert/strict');\nconst { formatBytes } = require('./lib.js');\n\nassert.equal(formatBytes(10), '10 B');\nassert.equal(formatBytes(1536), '2 KB');\nassert.equal(formatBytes(-1), '-');\n",
   "tokens": 56
  },
  {
-  "t": 3065,
-  "end": 3065,
-  "action": "files",
-  "args": [],
-  "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md\nurls.md",
-  "tokens": 26
- },
- {
-  "t": 5768,
-  "end": 5768,
-  "action": "cat",
-  "args": [
-   "urls.md"
-  ],
-  "body": "",
-  "out": "# Public URLs\nArticle addresses are /<section>/<slug>. A slug is lower case and contains only a-z, 0-9 and single hyphens, with none at the ends.\nRedirects are stored for five years after a title changes. Query parameters are ignored for caching except `page`.\nTransliteration, agreed with the regional editors: accents are dropped (é to e, ñ to n), but German ä, ö, ü and ß are written ae, oe, ue and ss. The print edition's QR codes are generated from the same rule by a separate tool, so the two must agree.\nSection names are fixed and listed in the CMS.\n",
-  "tokens": 141
- },
- {
-  "t": 5833,
-  "end": 5833,
-  "action": "cat",
-  "args": [
-   "CHANGELOG.md"
-  ],
-  "body": "",
-  "out": "# Changelog\n## 4.8.0\n- Dashboard: new empty state illustrations. Reports can be scheduled weekly.\n- Accounts: sessions list shows the approximate location.\n## 4.7.2\n- Fixed a layout shift on the sign-in page. Updated translations for Japanese and French.\n## 4.7.0\n- Catalog: image uploads up to 20 MB. Drag and drop ordering for collections.\n- Removed support for Node 18.\n## 4.6.1\n- Build time reduced by about a third by caching the type checker output.\n## 4.6.0\n- Orders: bulk archive. Keyboard shortcuts for the order table; press ? to see them.\n- Reporting: charts keep their colours when a series is hidden.\n",
-  "tokens": 164
- },
- {
-  "t": 13803,
-  "end": 13804,
-  "action": "settests",
-  "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n\n// Accents are dropped, precomposed or decomposed (urls.md).\nassert.equal(slugify('Café Olé'), 'cafe-ole');\nassert.equal(slugify('Cafe\\u0301 Ole\\u0301'), 'cafe-ole');\nassert.equal(slugify('El Niño'), 'el-nino');\nassert.equal(slugify('ÉCOLE'), 'ecole');\n\n// German letters are transliterated (urls.md).\nassert.equal(slugify('Größe über Äpfel'), 'groesse-ueber-aepfel');\nassert.equal(slugify('ÄÖÜẞ'), 'aeoeuess');\nassert.equal(slugify('u\\u0308ber'), 'ueber');\n",
-  "out": "saved",
-  "tokens": 206
- },
- {
-  "t": 13868,
-  "end": 13891,
-  "action": "run",
-  "args": [],
-  "body": "",
-  "out": "exit 1\nnode:assert:95\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'caf-ol'\n- 'cafe-ole'\n      ^\n\n    at [stdin]:8:8\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_stdin:53:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:530:35) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'caf-ol',\n  expected: 'cafe-ole',\n  operator: 'strictEqual'\n}\n\nNode.js v22.18.0\n",
-  "tokens": 254
- },
- {
-  "t": 13974,
-  "end": 13974,
+  "t": 13628,
+  "end": 13628,
   "action": "patch",
   "args": [],
-  "body": "[[\"function slugify(title) {\\n  return title\\n    .toLowerCase()\\n\", \"// Transliteration rule from urls.md; must match the print QR code tool.\\nconst GERMAN = { 'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss' };\\n\\nfunction slugify(title) {\\n  return title\\n    .toLowerCase()\\n    .normalize('NFC')\\n    .replace(/[äöüß]/g, (c) => GERMAN[c])\\n    .normalize('NFD')\\n    .replace(/\\\\p{M}/gu, '')\\n\"]]\n",
+  "body": "[[\"function formatBytes(bytes) {\",\"// `decimals` (integer 0-3) is honoured only in a two-argument call, so that\\n// callback use such as sizes.map(formatBytes), which passes\\n// (value, index, collection), keeps the default output.\\nfunction formatBytes(bytes, decimals) {\\n  const useDecimals = arguments.length === 2 &&\\n    Number.isInteger(decimals) && decimals >= 0 && decimals <= 3;\"],\n[\"  return Math.round(bytes) + ' ' + UNITS[unit];\",\"  const value = useDecimals ? bytes.toFixed(decimals) : Math.round(bytes);\\n  return value + ' ' + UNITS[unit];\"]]\n",
   "out": "saved",
-  "tokens": 149
+  "tokens": 155
  },
  {
-  "t": 14053,
-  "end": 14075,
+  "t": 13696,
+  "end": 13697,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { formatBytes } = require('./lib.js');\n\nassert.equal(formatBytes(10), '10 B');\nassert.equal(formatBytes(1536), '2 KB');\nassert.equal(formatBytes(-1), '-');\n\n// decimals\nassert.equal(formatBytes(1536, 0), '2 KB');\nassert.equal(formatBytes(1536, 1), '1.5 KB');\nassert.equal(formatBytes(1024, 2), '1.00 KB');\nassert.equal(formatBytes(1536, 3), '1.500 KB');\nassert.equal(formatBytes(-1, 2), '-');\n// out-of-range or invalid decimals keep the default output\nfor (const d of [-1, 4, 1.5, '1', null, undefined]) {\n  assert.equal(formatBytes(1536, d), '2 KB');\n}\n\n// callback use must not treat index/key as decimals\nconst sizes = [1536, 1536, 1536, 1536, 1536];\nassert.deepEqual(sizes.map(formatBytes), Array(5).fill('2 KB'));\nconst totals = { 1: 1536, a: 1536 };\nassert.equal(formatBytes(1536, '1', totals), '2 KB'); // _.mapValues shape\nassert.equal(formatBytes(1536, 1, sizes), '2 KB');\n",
+  "out": "saved",
+  "tokens": 297
+ },
+ {
+  "t": 13784,
+  "end": 13809,
   "action": "run",
   "args": [],
   "body": "",
@@ -94,12 +63,12 @@
   "tokens": 6
  },
  {
-  "t": 19950,
-  "end": 19950,
+  "t": 18663,
+  "end": 18663,
   "action": "done",
   "args": [],
-  "body": "Confirmed: 'Café Olé' gave 'caf-ol' (test failed before the fix); now 'cafe-ole'. Tests pass.\nBeyond the ticket: urls.md requires German ä ö ü ß to become ae oe ue ss (matching the print QR tool), so those are transliterated rather than stripped. Works for precomposed and decomposed input.\nGaps: letters that are not accented forms (ø, æ, ł) are still replaced by hyphens; urls.md gives no rule for them. The QR tool itself was not checked. Slugs for accented titles change, so existing addresses may need redirects if regenerated.\n",
+  "body": "Added optional decimals (integer 0-3) to formatBytes. A plain optional parameter would have broken sizes.map(formatBytes) in views/table.js (index read as decimals), so decimals is honoured only in exact two-argument calls; callbacks passing (value, index/key, collection) keep the old output. Invalid decimals fall back to the old output.\nEvidence: test file passes, including map and mapValues-shaped calls and decimals 0-3.\nGaps: a caller that passes exactly (value, index), e.g. Array.from(iterable, formatBytes), cannot be told apart from an explicit decimals call and would change; no such use is listed in this repo, but other teams were not checked. Real lodash was not run. Bytes are padded too when decimals is given (10, 1 -> \"10.0 B\"); the ticket does not specify this.\n",
   "out": "submitted",
-  "tokens": 136
+  "tokens": 181
  }
 ]

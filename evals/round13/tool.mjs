@@ -10,9 +10,8 @@ switch(action){
 case 'start':out=read('prompt');break
 case 'ask':out='No additional requirements.';break
 case 'read':out=read('lib.js');break
-case 'tests':out=read('tests.js');break
-case 'files':out=fs.readdirSync('docs').sort().join('\n');break
-case 'cat':if(args.length!==1||!fs.readdirSync('docs').includes(args[0]))throw Error('one name from files');out=read('docs/'+args[0]);break
+case 'context':case 'tests':out=read(action==='tests'?'tests.js':action);break
+case 'dep':out=fs.existsSync('dep.js')?read('dep.js'):'none';break
 case 'patch':{let src=read('lib.js')
  for(const [a,b] of JSON.parse(body)){if(!a||src.split(a).length!==2)throw Error('not unique '+a);src=src.replace(a,()=>b)}
  fs.writeFileSync('lib.js',src);out='saved';break}

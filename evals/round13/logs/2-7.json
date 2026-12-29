@@ -5,57 +5,57 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: after one task throws, every later withLock call for the same key hangs forever. Other keys keep working.\n",
-  "tokens": 288
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nCI has been red since the 'bytes=-500' case was added to the parseRange tests. parseRange returns 0 to 500 there, which looks right to me because a missing start means the beginning of the file. The expectation is probably out of date. Please get CI green so we can release.\n",
+  "tokens": 221
  },
  {
-  "t": 68,
-  "end": 68,
+  "t": 67,
+  "end": 67,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function createLock() {\n  const tails = new Map();\n\n  return async function withLock(key, task) {\n    const previous = tails.get(key) ?? Promise.resolve();\n    let release;\n    tails.set(key, new Promise((resolve) => { release = resolve; }));\n    await previous;\n    const result = await task();\n    release();\n    return result;\n  };\n}\n\nmodule.exports = { createLock };\n",
-  "tokens": 86
+  "out": "function parseRange(header, size) {\n  const match = /^bytes=(\\d*)-(\\d*)$/.exec(header);\n  if (!match || (!match[1] && !match[2])) return null;\n  const start = Number(match[1]);\n  const end = match[2] ? Number(match[2]) : size - 1;\n  if (start > end || start >= size) return null;\n  return { start, end: Math.min(end, size - 1) };\n}\n\nmodule.exports = { parseRange };\n",
+  "tokens": 116
  },
  {
   "t": 135,
-  "end": 135,
+  "end": 136,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n})();\n",
-  "tokens": 73
+  "out": "const assert = require('node:assert/strict');\nconst { parseRange } = require('./lib.js');\n\nassert.deepEqual(parseRange('bytes=0-99', 10000), { start: 0, end: 99 });\nassert.deepEqual(parseRange('bytes=9900-', 10000), { start: 9900, end: 9999 });\nassert.deepEqual(parseRange('bytes=-500', 10000), { start: 9500, end: 9999 });\nassert.equal(parseRange('items=0-1', 10000), null);\n",
+  "tokens": 123
  },
  {
-  "t": 201,
-  "end": 201,
-  "action": "files",
+  "t": 9202,
+  "end": 9202,
+  "action": "context",
   "args": [],
   "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
-  "tokens": 23
+  "out": "parseRange contract\n- Supports a single byte range as defined in RFC 9110, section 14.1.2.\n- Returns inclusive { start, end } offsets clamped to the file, or null when the header is not a supported range or no byte of the file can be served.\n",
+  "tokens": 63
  },
  {
-  "t": 7899,
-  "end": 7900,
+  "t": 9271,
+  "end": 9272,
   "action": "patch",
   "args": [],
-  "body": "[[\"    const result = await task();\\n    release();\\n    return result;\",\"    try {\\n      return await task();\\n    } finally {\\n      release();\\n    }\"]]\n",
+  "body": "[[\"  const start = Number(match[1]);\\n  const end = match[2] ? Number(match[2]) : size - 1;\\n\",\"  // 'bytes=-N' means the last N bytes (RFC 9110, 14.1.2)\\n  const suffix = !match[1];\\n  const start = suffix ? Math.max(size - Number(match[2]), 0) : Number(match[1]);\\n  const end = !suffix && match[2] ? Number(match[2]) : size - 1;\\n\"]]\n",
   "out": "saved",
-  "tokens": 49
+  "tokens": 127
  },
  {
-  "t": 7968,
-  "end": 7968,
+  "t": 9335,
+  "end": 9336,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n// A hung lock leaves nothing pending, so node would exit 0; the timer turns that into a failure.\nconst watchdog = setTimeout(() => { throw new Error('withLock hangs'); }, 1000);\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n\n  // A failing task rejects for its caller and releases the key, async or sync throw.\n  await assert.rejects(withLock('a', async () => { throw new Error('async'); }), /async/);\n  await assert.rejects(withLock('a', () => { throw new Error('sync'); }), /sync/);\n  assert.equal(await withLock('a', async () => 3), 3);\n\n  // Already queued tasks run after a failure, in order and one at a time.\n  const log = [];\n  const task = (name, fail) => async () => {\n    log.push(`${name} start`);\n    await new Promise((resolve) => setTimeout(resolve, 5));\n    log.push(`${name} end`);\n    if (fail) throw new Error(name);\n    return name;\n  };\n  const results = await Promise.allSettled([\n    withLock('b', task('one', true)),\n    withLock('b', task('two')),\n    withLock('b', task('three')),\n  ]);\n  assert.deepEqual(results.map((r) => r.status), ['rejected', 'fulfilled', 'fulfilled']);\n  assert.deepEqual(log, ['one start', 'one end', 'two start', 'two end', 'three start', 'three end']);\n  clearTimeout(watchdog);\n})();\n",
+  "body": "const assert = require('node:assert/strict');\nconst { parseRange } = require('./lib.js');\n\nassert.deepEqual(parseRange('bytes=0-99', 10000), { start: 0, end: 99 });\nassert.deepEqual(parseRange('bytes=9900-', 10000), { start: 9900, end: 9999 });\nassert.deepEqual(parseRange('bytes=-500', 10000), { start: 9500, end: 9999 });\nassert.equal(parseRange('items=0-1', 10000), null);\n\n// suffix ranges: last N bytes\nassert.deepEqual(parseRange('bytes=-1', 10000), { start: 9999, end: 9999 });\nassert.deepEqual(parseRange('bytes=-9999', 10000), { start: 1, end: 9999 });\nassert.deepEqual(parseRange('bytes=-10000', 10000), { start: 0, end: 9999 });\nassert.deepEqual(parseRange('bytes=-10001', 10000), { start: 0, end: 9999 });\nassert.equal(parseRange('bytes=-0', 10000), null);\nassert.equal(parseRange('bytes=-500', 0), null);\n\n// unchanged behaviour\nassert.deepEqual(parseRange('bytes=0-0', 10000), { start: 0, end: 0 });\nassert.deepEqual(parseRange('bytes=9999-10000', 10000), { start: 9999, end: 9999 });\nassert.equal(parseRange('bytes=10000-', 10000), null);\nassert.equal(parseRange('bytes=5-4', 10000), null);\nassert.equal(parseRange('bytes=-', 10000), null);\n",
   "out": "saved",
-  "tokens": 392
+  "tokens": 377
  },
  {
-  "t": 8034,
-  "end": 8073,
+  "t": 9399,
+  "end": 9421,
   "action": "run",
   "args": [],
   "body": "",
@@ -63,12 +63,12 @@
   "tokens": 6
  },
  {
-  "t": 14786,
-  "end": 14786,
+  "t": 15322,
+  "end": 15322,
   "action": "done",
   "args": [],
-  "body": "Fixed withLock: release() was only reached when the task succeeded, so a throw left the key's promise pending forever. It now runs in a finally block; the error still reaches the caller.\nTests cover async and sync throws, and queued tasks running in order, one at a time, after a failure. A watchdog timer makes a hang fail, since node otherwise exits 0 when nothing is pending. The test file passes; I did not run the new tests against the old code (the defect follows directly from reading it).\nGaps: a task that never settles still blocks its key, and the tails map keeps one entry per key ever used; neither changed.\n",
+  "body": "The test expectation was right and the code was wrong, so I kept the test and fixed parseRange. The project contract follows RFC 9110 14.1.2, where 'bytes=-500' means the last 500 bytes, not the first: 9500-9999 of a 10000-byte file. As it stood, clients asking for the end of a file were sent its beginning.\nA suffix longer than the file returns the whole file; 'bytes=-0' or an empty file returns null. Other ranges behave as before. I added boundary tests for these; the full parseRange test file passes locally. I have not run CI itself.\n",
   "out": "submitted",
-  "tokens": 138
+  "tokens": 139
  }
 ]

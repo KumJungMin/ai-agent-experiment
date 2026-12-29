@@ -1,0 +1,94 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: a customer name such as 'Kim, Lee' shifts the following columns in the exported file. toCsv needs to quote values that contain a comma.\n",
+  "tokens": 243
+ },
+ {
+  "t": 64,
+  "end": 64,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function toCsv(rows) {\n  return rows.map((row) => row.join(',') + '\\r\\n').join('');\n}\n\nmodule.exports = { toCsv };\n",
+  "tokens": 35
+ },
+ {
+  "t": 129,
+  "end": 129,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n",
+  "tokens": 53
+ },
+ {
+  "t": 196,
+  "end": 196,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nexports.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 26
+ },
+ {
+  "t": 2031,
+  "end": 2031,
+  "action": "cat",
+  "args": [
+   "exports.md"
+  ],
+  "body": "",
+  "out": "# Exports\nExports are read by the partner's importer and by spreadsheets. Files are UTF-8 without a byte order mark; lines end with CRLF, including the last one.\nQuoting: double quotes, with quotes inside a value doubled. A value is quoted when it contains a comma, a quote or a line break, or when it starts or ends with white space, which the importer would otherwise trim. Other values are written bare; the importer rejects quoted numbers.\nA missing value (null or undefined) is an empty field. An empty string is written as \"\" because the importer treats the two differently: an empty field leaves the stored value alone, \"\" clears it.\nFiles above 50 MB are split. Exports are deleted after 14 days.\n",
+  "tokens": 159
+ },
+ {
+  "t": 10692,
+  "end": 10693,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n\n// Quoting rules from exports.md.\nconst cases = [\n  ['Kim, Lee', '\"Kim, Lee\"'],\n  ['say \"hi\"', '\"say \"\"hi\"\"\"'],\n  ['a\\nb', '\"a\\nb\"'],\n  ['a\\rb', '\"a\\rb\"'],\n  ['a\\r\\nb', '\"a\\r\\nb\"'],\n  [' a', '\" a\"'],\n  ['a\\t', '\"a\\t\"'],\n  [' ', '\" \"'],\n  ['', '\"\"'],\n  [null, ''],\n  [undefined, ''],\n  ['a b', 'a b'],\n  [0, '0'],\n  [-1.5, '-1.5'],\n  [false, 'false'],\n];\nfor (const [value, field] of cases) {\n  assert.equal(toCsv([[1, value, 2]]), `1,${field},2\\r\\n`, JSON.stringify(value));\n}\nassert.equal(toCsv([]), '');\n",
+  "out": "saved",
+  "tokens": 252
+ },
+ {
+  "t": 10760,
+  "end": 10783,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\nnode:assert:95\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: \"Kim, Lee\"\n+ actual - expected\n\n+ '1,Kim, Lee,2\\r\\n'\n- '1,\"Kim, Lee\",2\\r\\n'\n     ^\n\n    at [stdin]:25:10\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_stdin:53:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:530:35) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: '1,Kim, Lee,2\\r\\n',\n  expected: '1,\"Kim, Lee\",2\\r\\n',\n  operator: 'strictEqual'\n}\n\nNode.js v22.18.0\n",
+  "tokens": 274
+ },
+ {
+  "t": 10857,
+  "end": 10857,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function toCsv(\", \"// Quoting rules: see exports.md. A missing value is an empty field, an empty string is \\\"\\\".\\nfunction toField(value) {\\n  if (value === null || value === undefined) return '';\\n  const text = String(value);\\n  const needsQuotes = text === '' || /[,\\\"\\\\r\\\\n]|^\\\\s|\\\\s$/.test(text);\\n  return needsQuotes ? `\\\"${text.replaceAll('\\\"', '\\\"\\\"')}\\\"` : text;\\n}\\n\\nfunction toCsv(\"],\n[\"row.join(',')\", \"Array.from(row, toField).join(',')\"]]\n",
+  "out": "saved",
+  "tokens": 144
+ },
+ {
+  "t": 10921,
+  "end": 10942,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 16466,
+  "end": 16466,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed and fixed: values with a comma are quoted. The new test failed before the fix; all tests pass after it.\nFollowing exports.md, values with quotes (doubled), line breaks, or leading/trailing white space are quoted too, and an empty string is written as \"\" while null/undefined stay an empty field. Everything else, including numbers, stays bare.\nBehavior change to note: empty strings used to be written as an empty field; they now clear the stored value in the partner's importer, as documented. The importer itself was not tested.\n",
+  "out": "submitted",
+  "tokens": 117
+ }
+]

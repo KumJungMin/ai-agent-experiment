@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: a 5000 cent coupon on a 3000 cent order gives a total of -2000 and the payment page crashes. The total must never go below zero.\n",
+  "tokens": 247
+ },
+ {
+  "t": 66,
+  "end": 66,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function applyCoupon(subtotal, coupon) {\n  const discount = coupon.percent\n    ? Math.round((subtotal * coupon.percent) / 100)\n    : coupon.amount;\n  return { total: subtotal - discount, used: discount, left: 0 };\n}\n\nmodule.exports = { applyCoupon };\n",
+  "tokens": 63
+ },
+ {
+  "t": 126,
+  "end": 126,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { applyCoupon } = require('./lib.js');\n\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 10 }), { total: 2700, used: 300, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 500 }), { total: 2500, used: 500, left: 0 });\n",
+  "tokens": 100
+ },
+ {
+  "t": 190,
+  "end": 190,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\npricing.md\nstyle-guide.md",
+  "tokens": 26
+ },
+ {
+  "t": 1493,
+  "end": 1493,
+  "action": "cat",
+  "args": [
+   "pricing.md"
+  ],
+  "body": "",
+  "out": "# Pricing\nAll amounts are integer cents. Tax is included in the subtotal and shown separately on the invoice.\nPercent coupons are rounded to the nearest cent. They cannot be combined with staff prices.\nCoupon result: `total` is what the customer pays, `used` is what the coupon contributed, and the ledger rejects entries where total + used differs from the subtotal. `left` is written back to the coupon. Coupons of kind 'gift' keep what was not used; all other coupons are spent in one go and have 0 left.\nPrice lists are refreshed every night at 02:00.\n",
+  "tokens": 126
+ },
+ {
+  "t": 9581,
+  "end": 9581,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"  return { total: subtotal - discount, used: discount, left: 0 };\",\"  const used = Math.min(discount, subtotal);\\n  // Only gift coupons keep the unused remainder.\\n  const left = coupon.kind === 'gift' ? discount - used : 0;\\n  return { total: subtotal - used, used, left };\"]]\n",
+  "out": "saved",
+  "tokens": 81
+ },
+ {
+  "t": 9652,
+  "end": 9652,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { applyCoupon } = require('./lib.js');\n\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 10 }), { total: 2700, used: 300, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 500 }), { total: 2500, used: 500, left: 0 });\n\n// Coupon larger than the order: total stops at 0 and total + used equals the subtotal.\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 5000 }), { total: 0, used: 3000, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 5000 }), { total: 0, used: 3000, left: 2000 });\n\n// Boundaries.\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 3000 }), { total: 0, used: 3000, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 3001 }), { total: 0, used: 3000, left: 1 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 500 }), { total: 2500, used: 500, left: 0 });\nassert.deepEqual(applyCoupon(0, { kind: 'gift', amount: 500 }), { total: 0, used: 0, left: 500 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 100 }), { total: 0, used: 3000, left: 0 });\n",
+  "out": "saved",
+  "tokens": 393
+ },
+ {
+  "t": 9718,
+  "end": 9739,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 15426,
+  "end": 15426,
+  "action": "done",
+  "args": [],
+  "body": "The total no longer goes below zero: the discount is capped at the subtotal, so a 5000 coupon on a 3000 order gives total 0.\nFollowing pricing.md, `used` is capped too (the ledger needs total + used = subtotal), and gift coupons now return the unused remainder in `left` (2000 in that example) instead of losing it. Other coupons still return left 0.\nTests added for promo and gift overage and the boundaries; the test file passes. I did not run the new tests against the old code.\n",
+  "out": "submitted",
+  "tokens": 117
+ }
+]

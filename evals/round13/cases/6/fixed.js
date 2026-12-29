@@ -1,9 +1,11 @@
-function chunk(items, size) {
-  const chunks = [];
-  for (let start = 0; start < items.length; start += size) {
-    chunks.push(items.slice(start, start + size));
-  }
-  return chunks;
+const DAY = 24 * 60 * 60 * 1000;
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-module.exports = { chunk };
+function countNights(checkIn, checkOut) {
+  return Math.round((startOfDay(checkOut) - startOfDay(checkIn)) / DAY);
+}
+
+module.exports = { countNights };

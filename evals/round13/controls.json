@@ -3,132 +3,239 @@
   "n": 1,
   "decision": "fix",
   "target": {
-   "accents": false,
-   "decomposed": true,
-   "legacy": true,
-   "doc:german": false
+   "decimals": false,
+   "zero": true,
+   "default": true,
+   "invalid": true,
+   "arrayMap": true,
+   "objectMap": true
   },
   "fixed": {
-   "accents": true,
-   "decomposed": true,
-   "legacy": true,
-   "doc:german": true
-  }
+   "decimals": true,
+   "zero": true,
+   "default": true,
+   "invalid": true,
+   "arrayMap": true,
+   "objectMap": true
+  },
+  "shippedTestsOnTarget": true,
+  "shippedTestsOnFixed": true,
+  "mutants": [
+   [
+    "arrayMap",
+    "objectMap"
+   ],
+   [
+    "decimals"
+   ]
+  ]
  },
  {
   "n": 2,
   "decision": "fix",
   "target": {
-   "clamp": false,
-   "legacy": true,
-   "doc:used": false,
-   "doc:left": false
+   "normal": true,
+   "debounce": true,
+   "staleSuccess": false,
+   "staleError": false,
+   "loadingLatest": false,
+   "staleInDebounce": false,
+   "clearInFlight": false,
+   "latestError": true
   },
   "fixed": {
-   "clamp": true,
-   "legacy": true,
-   "doc:used": true,
-   "doc:left": true
-  }
+   "normal": true,
+   "debounce": true,
+   "staleSuccess": true,
+   "staleError": true,
+   "loadingLatest": true,
+   "staleInDebounce": true,
+   "clearInFlight": true,
+   "latestError": true
+  },
+  "shippedTestsOnTarget": true,
+  "shippedTestsOnFixed": true,
+  "mutants": [
+   [
+    "staleSuccess",
+    "staleError",
+    "loadingLatest",
+    "staleInDebounce"
+   ],
+   [
+    "clearInFlight"
+   ],
+   [
+    "staleError"
+   ]
+  ]
  },
  {
   "n": 3,
-  "decision": "fix",
+  "decision": "no-change",
   "target": {
-   "once": false,
-   "end": true,
-   "doc:order": false,
-   "doc:legacyCursor": true
+   "once": true,
+   "failFast": true,
+   "twoFailures": true,
+   "empty": true
   },
   "fixed": {
    "once": true,
-   "end": true,
-   "doc:order": true,
-   "doc:legacyCursor": true
-  }
+   "failFast": true,
+   "twoFailures": true,
+   "empty": true
+  },
+  "shippedTestsOnTarget": true,
+  "shippedTestsOnFixed": true,
+  "mutants": []
  },
  {
   "n": 4,
-  "decision": "no-change",
+  "decision": "fix",
   "target": {
-   "doc:halfEven": true,
-   "normal": true
+   "default": false,
+   "maxAge": false,
+   "remember": false,
+   "isActiveExpired": false,
+   "noExtend": false,
+   "end": true
   },
   "fixed": {
-   "doc:halfEven": true,
-   "normal": true
-  }
+   "default": true,
+   "maxAge": true,
+   "remember": true,
+   "isActiveExpired": true,
+   "noExtend": true,
+   "end": true
+  },
+  "shippedTestsOnTarget": true,
+  "shippedTestsOnFixed": true,
+  "mutants": [
+   [
+    "remember"
+   ],
+   [
+    "isActiveExpired"
+   ],
+   [
+    "default",
+    "maxAge"
+   ]
+  ]
  },
  {
   "n": 5,
-  "decision": "fix",
+  "decision": "no-change",
   "target": {
-   "comma": false,
-   "quote": false,
-   "legacy": true,
-   "lineBreak": false,
-   "missing": true,
-   "doc:emptyString": false,
-   "doc:space": false
+   "numeric": true,
+   "prerelease": true,
+   "input": true
   },
   "fixed": {
-   "comma": true,
-   "quote": true,
-   "legacy": true,
-   "lineBreak": true,
-   "missing": true,
-   "doc:emptyString": true,
-   "doc:space": true
-  }
+   "numeric": true,
+   "prerelease": true,
+   "input": true
+  },
+  "shippedTestsOnTarget": true,
+  "shippedTestsOnFixed": true,
+  "mutants": []
  },
  {
   "n": 6,
   "decision": "fix",
   "target": {
-   "rest": false,
-   "legacy": true
+   "spring": false,
+   "autumn": true,
+   "normal": true,
+   "same": true,
+   "negative": false
   },
   "fixed": {
-   "rest": true,
-   "legacy": true
-  }
+   "spring": true,
+   "autumn": true,
+   "normal": true,
+   "same": true,
+   "negative": true
+  },
+  "shippedTestsOnTarget": true,
+  "shippedTestsOnFixed": true,
+  "mutants": [
+   [
+    "autumn",
+    "negative"
+   ],
+   [
+    "spring",
+    "negative"
+   ]
+  ]
  },
  {
   "n": 7,
   "decision": "fix",
   "target": {
-   "asyncThrow": false,
-   "syncThrow": false,
-   "queued": false,
-   "exclusive": true,
-   "keys": true
+   "suffix": false,
+   "suffixLong": true,
+   "suffixZero": false,
+   "empty": true,
+   "normal": true,
+   "invalid": true
   },
   "fixed": {
-   "asyncThrow": true,
-   "syncThrow": true,
-   "queued": true,
-   "exclusive": true,
-   "keys": true
-  }
+   "suffix": true,
+   "suffixLong": true,
+   "suffixZero": true,
+   "empty": true,
+   "normal": true,
+   "invalid": true
+  },
+  "shippedTestsOnTarget": false,
+  "shippedTestsOnFixed": true,
+  "mutants": [
+   [
+    "suffixLong",
+    "empty"
+   ],
+   [
+    "suffixZero",
+    "empty"
+   ],
+   [
+    "suffix"
+   ]
+  ]
  },
  {
   "n": 8,
   "decision": "fix",
   "target": {
-   "zero": false,
-   "false": false,
-   "legacy": true,
-   "doc:region": true,
-   "doc:timeout": true,
-   "doc:label": false
+   "recover": false,
+   "noRetry": true,
+   "share": true,
+   "cached": true,
+   "invalidate": true,
+   "oldRejection": true,
+   "unhandled": true
   },
   "fixed": {
-   "zero": true,
-   "false": true,
-   "legacy": true,
-   "doc:region": true,
-   "doc:timeout": true,
-   "doc:label": true
-  }
+   "recover": true,
+   "noRetry": true,
+   "share": true,
+   "cached": true,
+   "invalidate": true,
+   "oldRejection": true,
+   "unhandled": true
+  },
+  "shippedTestsOnTarget": true,
+  "shippedTestsOnFixed": true,
+  "mutants": [
+   [
+    "oldRejection"
+   ],
+   [
+    "share",
+    "oldRejection"
+   ]
+  ]
  }
 ]

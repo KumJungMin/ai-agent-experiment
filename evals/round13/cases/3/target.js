@@ -1,10 +1,22 @@
-function listOrders(orders, { limit = 20, cursor = null } = {}) {
-  const sorted = [...orders].sort((a, b) =>
-    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,
-  );
-  const rest = cursor ? sorted.filter((order) => order.createdAt < cursor) : sorted;
-  const items = rest.slice(0, limit);
-  return { items, nextCursor: rest.length > limit ? items.at(-1).createdAt : null };
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  let failed = false;
+
+  async function worker() {
+    while (!failed && next < items.length) {
+      const index = next++;
+      try {
+        results[index] = await fn(items[index], index);
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
 
-module.exports = { listOrders };
+module.exports = { mapLimit };

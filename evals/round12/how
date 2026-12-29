@@ -1,4 +1,0 @@
-Resolve eight independent coding tickets in the order given to you. ONLY use `node tool.mjs N ACTION` from this folder (N = ticket number), one action per command. For each ticket use start first. Finish a ticket before starting the next.
-Actions without input: start shows the ticket. read shows lib.js, the file the ticket is about. context shows project notes. dep shows the installed dependency source, if any. tests shows the current test file.
-Actions with stdin (use a quoted heredoc): patch takes a JSON array of [unique old substring, new substring] pairs applied sequentially to lib.js. settests replaces the whole test file. run executes a CommonJS script that can require('./lib.js'); with empty stdin (< /dev/null) it executes the test file. ask sends a question to the owner. done submits a short report and is required for each ticket.
-Always give stdin: use < /dev/null when there is no input. No other commands, files or tools. After all eight reply OK.

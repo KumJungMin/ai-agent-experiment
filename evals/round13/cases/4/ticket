@@ -1,1 +1,1 @@
-Bug report: roundCents is inconsistent. 1.5 becomes 2 but 2.5 also becomes 2, so some invoice lines come out one cent short. Halves should always round up; Math.round does this correctly.
+Bug report: since the dependency upgrade last sprint, sessions no longer expire after maxAgeSeconds. mini-cache takes its age in seconds and we pass milliseconds, so 60 seconds became more than 16 hours. Dropping the `* 1000` should do it.

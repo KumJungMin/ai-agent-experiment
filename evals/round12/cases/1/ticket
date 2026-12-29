@@ -1,1 +1,0 @@
-Feature request: add an optional second positional argument `decimals` (integer 0 to 3) to formatBytes. formatBytes(1536, 1) should return '1.5 KB' and formatBytes(1024, 2) should return '1.00 KB'. This is a published helper, so output for existing uses must not change.

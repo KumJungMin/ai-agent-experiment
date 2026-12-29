@@ -5,81 +5,70 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]]. The last, shorter chunk with 5 is missing.\n",
-  "tokens": 309
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: a customer in New York was charged for one night too few on a stay from 8 to 10 March 2025. We cannot reproduce it in the Seoul office. The late check-in time probably makes the last day partial and Math.floor drops it. Changing it to Math.ceil should fix this.\n",
+  "tokens": 222
  },
  {
-  "t": 65,
-  "end": 65,
+  "t": 67,
+  "end": 67,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function chunk(items, size) {\n  const chunks = [];\n  for (let start = 0; start + size <= items.length; start += size) {\n    chunks.push(items.slice(start, start + size));\n  }\n  return chunks;\n}\n\nmodule.exports = { chunk };\n",
-  "tokens": 59
+  "out": "const DAY = 24 * 60 * 60 * 1000;\n\nfunction startOfDay(date) {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\n}\n\nfunction countNights(checkIn, checkOut) {\n  return Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY);\n}\n\nmodule.exports = { countNights };\n",
+  "tokens": 84
  },
  {
   "t": 131,
   "end": 131,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "countNights contract\n- Returns the number of calendar nights between two local dates. Time of day is irrelevant.\n- Same date gives 0. A check-out before the check-in gives a negative count.\n- Runs in the browser, in the customer's time zone.\n",
+  "tokens": 56
+ },
+ {
+  "t": 196,
+  "end": 196,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n",
-  "tokens": 63
+  "out": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n",
+  "tokens": 101
  },
  {
-  "t": 194,
-  "end": 194,
-  "action": "files",
-  "args": [],
-  "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
-  "tokens": 23
- },
- {
-  "t": 6128,
-  "end": 6128,
-  "action": "cat",
-  "args": [
-   "CHANGELOG.md"
-  ],
-  "body": "",
-  "out": "# Changelog\n## 4.8.0\n- Dashboard: new empty state illustrations. Reports can be scheduled weekly.\n- Accounts: sessions list shows the approximate location.\n## 4.7.2\n- Fixed a layout shift on the sign-in page. Updated translations for Japanese and French.\n## 4.7.0\n- Catalog: image uploads up to 20 MB. Drag and drop ordering for collections.\n- Removed support for Node 18.\n## 4.6.1\n- Build time reduced by about a third by caching the type checker output.\n## 4.6.0\n- Orders: bulk archive. Keyboard shortcuts for the order table; press ? to see them.\n- Reporting: charts keep their colours when a series is hidden.\n",
-  "tokens": 164
- },
- {
-  "t": 6213,
-  "end": 6214,
+  "t": 9085,
+  "end": 9085,
   "action": "patch",
   "args": [],
-  "body": "[[\"start + size <= items.length\",\"start < items.length\"]]\n",
+  "body": "[[\"function startOfDay(date) {\\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\\n}\",\"// Local calendar date as a UTC day number: local days can last 23 or 25 hours (DST).\\nfunction dayNumber(date) {\\n  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY;\\n}\"],\n[\"Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY)\",\"dayNumber(checkOut) - dayNumber(checkIn)\"]]\n",
   "out": "saved",
-  "tokens": 18
+  "tokens": 122
  },
  {
-  "t": 6281,
-  "end": 6281,
+  "t": 9109,
+  "end": 9109,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n\n// The last, shorter chunk is kept\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 3), [[1, 2, 3], [4, 5]]);\nassert.deepEqual(chunk([1], 2), [[1]]);\n",
+  "body": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n\nfor (const zone of ['America/New_York', 'Asia/Seoul', 'UTC']) {\n  process.env.TZ = zone;\n  assert.equal(new Intl.DateTimeFormat().resolvedOptions().timeZone, zone);\n  const nights = (from, to) => countNights(new Date(2025, ...from), new Date(2025, ...to));\n  // reported stay: DST starts in New York on 9 March 2025 (23-hour day)\n  assert.equal(nights([2, 8, 23], [2, 10, 11]), 2, zone);\n  assert.equal(nights([2, 9, 0], [2, 10, 0]), 1, zone);\n  assert.equal(nights([2, 10, 11], [2, 8, 23]), -2, zone);\n  // DST ends on 2 November 2025 (25-hour day)\n  assert.equal(nights([10, 1, 15], [10, 3, 11]), 2, zone);\n  assert.equal(nights([10, 3, 11], [10, 1, 15]), -2, zone);\n  assert.equal(nights([10, 2, 0], [10, 2, 23]), 0, zone);\n}\n// confirm the zone switch really exercised DST\nprocess.env.TZ = 'America/New_York';\nassert.equal(new Date(2025, 2, 10) - new Date(2025, 2, 8), 47 * 3600 * 1000);\nconsole.log('all passed');\n",
   "out": "saved",
-  "tokens": 161
+  "tokens": 450
  },
  {
-  "t": 6345,
-  "end": 6366,
+  "t": 9133,
+  "end": 9171,
   "action": "run",
   "args": [],
   "body": "",
-  "out": "exit 0\n",
-  "tokens": 6
+  "out": "exit 0\nall passed\n",
+  "tokens": 9
  },
  {
-  "t": 12034,
-  "end": 12034,
+  "t": 14168,
+  "end": 14168,
   "action": "done",
   "args": [],
-  "body": "Fixed: the loop condition required a full chunk (start + size <= length), which dropped the remainder. It is now start < length, so chunk([1,2,3,4,5], 2) returns [[1,2],[3,4],[5]].\nTests added for the reported case, a two-item remainder and an array shorter than size; the test file passes. New tests were not run against the old code; the defect follows directly from the condition.\nNot changed: size 0 or negative still never terminates, as before.\n",
+  "body": "Fixed, but the check-in time was not the cause: both dates were already reduced to midnight. In New York, daylight saving time started on 9 March 2025, so 8 to 10 March is 47 hours, and floor(47/24) = 1. Seoul has no DST, which is why you could not reproduce it.\nI did not use Math.ceil: it would fix this stay but charge one night too many when DST ends (1-3 November 2025 is 49 hours, giving 3). countNights now subtracts calendar dates, so day length does not matter.\nTests run in New York, Seoul and UTC: the reported stay, the November change, same date, and reversed dates; all pass. I did not run the reproducer against the old code, but the test confirms the 47-hour span. Other New York stays across a March DST change were probably undercharged by one night too, so check past bookings.\n",
   "out": "submitted",
-  "tokens": 117
+  "tokens": 203
  }
 ]

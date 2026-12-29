@@ -1,1 +1,1 @@
-Bug report: a 5000 cent coupon on a 3000 cent order gives a total of -2000 and the payment page crashes. The total must never go below zero.
+Bug report: when someone types quickly, the search panel sometimes ends up showing results for an earlier query. The debounce timer is evidently not being cancelled when new input arrives, so both searches run. Please fix the timer handling.

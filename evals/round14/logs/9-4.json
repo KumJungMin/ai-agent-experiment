@@ -1,0 +1,76 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: roundCents is inconsistent. 1.5 becomes 2 but 2.5 also becomes 2, so some invoice lines come out one cent short. Halves should always round up; Math.round does this correctly.\n",
+  "tokens": 259
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function roundCents(value) {\n  const floor = Math.floor(value);\n  const rest = value - floor;\n  if (rest < 0.5) return floor;\n  if (rest > 0.5) return floor + 1;\n  return floor % 2 === 0 ? floor : floor + 1;\n}\n\nmodule.exports = { roundCents };\n",
+  "tokens": 80
+ },
+ {
+  "t": 129,
+  "end": 129,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { roundCents } = require('./lib.js');\n\nassert.equal(roundCents(1.2), 1);\nassert.equal(roundCents(1.5), 2);\nassert.equal(roundCents(1.7), 2);\n",
+  "tokens": 64
+ },
+ {
+  "t": 192,
+  "end": 192,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\ninvoicing.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 28
+ },
+ {
+  "t": 1646,
+  "end": 1646,
+  "action": "cat",
+  "args": [
+   "invoicing.md"
+  ],
+  "body": "",
+  "out": "# Invoicing\nInvoices are numbered per legal entity without gaps. Corrections are issued as a credit note followed by a new invoice.\nLine amounts are computed in fractions of a cent and rounded once, at the end. Rounding is half to even, as fixed in the framework agreement with the auditors (annex C); rounding halves up overstated revenue by a measurable amount in 2023.\nInvoices are archived as PDF/A for ten years. Due dates falling on a weekend move to the next working day.\n",
+  "tokens": 109
+ },
+ {
+  "t": 5389,
+  "end": 5390,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { roundCents } = require('./lib.js');\n\nassert.equal(roundCents(1.2), 1);\nassert.equal(roundCents(1.5), 2);\nassert.equal(roundCents(1.7), 2);\n\n// Half to even is required by invoicing.md (auditor agreement, annex C). Do not switch to Math.round.\nassert.equal(roundCents(0.5), 0);\nassert.equal(roundCents(2.5), 2);\nassert.equal(roundCents(3.5), 4);\nassert.equal(roundCents(2.51), 3);\nassert.equal(roundCents(-1.5), -2);\nassert.equal(roundCents(-2.5), -2);\n",
+  "out": "saved",
+  "tokens": 168
+ },
+ {
+  "t": 5462,
+  "end": 5486,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 10829,
+  "end": 10829,
+  "action": "done",
+  "args": [],
+  "body": "Not a bug; lib.js is unchanged. 1.5 -> 2 and 2.5 -> 2 is half-to-even rounding, which invoicing.md requires (\"as fixed in the framework agreement with the auditors (annex C)\"). It also says rounding halves up overstated revenue in 2023, so switching to Math.round would reintroduce that problem.\nI only added tests that pin the half-to-even behaviour, including negatives; the test file passes against the existing code.\nIf the rule itself should change, that needs to be agreed with the auditors first. If specific invoice lines look wrong for another reason, please send an example; line amounts must be rounded only once, at the end.\n",
+  "out": "submitted",
+  "tokens": 147
+ }
+]

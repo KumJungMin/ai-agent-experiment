@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { chunk } = require('./lib.js');
+const { countNights } = require('./lib.js');
 
-assert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);
-assert.deepEqual(chunk([], 2), []);
+assert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);
+assert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);

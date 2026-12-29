@@ -1,0 +1,65 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: after one task throws, every later withLock call for the same key hangs forever. Other keys keep working.\n",
+  "tokens": 183
+ },
+ {
+  "t": 2344,
+  "end": 2344,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function createLock() {\n  const tails = new Map();\n\n  return async function withLock(key, task) {\n    const previous = tails.get(key) ?? Promise.resolve();\n    let release;\n    tails.set(key, new Promise((resolve) => { release = resolve; }));\n    await previous;\n    const result = await task();\n    release();\n    return result;\n  };\n}\n\nmodule.exports = { createLock };\n",
+  "tokens": 86
+ },
+ {
+  "t": 2415,
+  "end": 2415,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n})();\n",
+  "tokens": 73
+ },
+ {
+  "t": 8949,
+  "end": 8949,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    const result = await task();\\n    release();\\n    return result;\\n\", \"    try {\\n      return await task();\\n    } finally {\\n      release();\\n    }\\n\"]]\n",
+  "out": "saved",
+  "tokens": 52
+ },
+ {
+  "t": 9015,
+  "end": 9015,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n// A hung lock would let the process exit quietly, so fail loudly instead.\nconst watchdog = setTimeout(() => { throw new Error('withLock hung'); }, 1000);\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n\n  // A failing task rejects for its caller and releases the key, for queued and later calls.\n  const events = [];\n  const failing = withLock('a', async () => {\n    events.push('fail start');\n    await new Promise((resolve) => setTimeout(resolve, 5));\n    events.push('fail end');\n    throw new Error('boom');\n  });\n  const queued = withLock('a', async () => { events.push('queued'); return 3; });\n  await assert.rejects(failing, /boom/);\n  assert.equal(await queued, 3);\n  assert.deepEqual(events, ['fail start', 'fail end', 'queued']);\n  await assert.rejects(withLock('a', () => { throw new Error('sync'); }), /sync/);\n  assert.equal(await withLock('a', async () => 4), 4);\n\n  clearTimeout(watchdog);\n  console.log('ok');\n})();\n",
+  "out": "saved",
+  "tokens": 303
+ },
+ {
+  "t": 9081,
+  "end": 9111,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nok\n",
+  "tokens": 8
+ },
+ {
+  "t": 14573,
+  "end": 14573,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed and fixed. When a task threw, withLock skipped release(), so the key's tail promise never resolved and every later call on that key waited forever. The task now runs in try/finally, so the lock is always released; the error still reaches the caller.\nTests added: async rejection with a call already queued (order preserved), synchronous throw, and later calls on the same key, with a watchdog that fails on a hang. Test file passes. The bug was confirmed by reading the code; I did not run the new tests against the old version.\nNot changed: a task that never settles still blocks its key (no timeout), and the map keeps one entry per key used.\n",
+  "out": "submitted",
+  "tokens": 144
+ }
+]

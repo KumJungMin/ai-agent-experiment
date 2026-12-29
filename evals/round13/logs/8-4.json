@@ -5,72 +5,79 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: roundCents is inconsistent. 1.5 becomes 2 but 2.5 also becomes 2, so some invoice lines come out one cent short. Halves should always round up; Math.round does this correctly.\n",
-  "tokens": 312
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: since the dependency upgrade last sprint, sessions no longer expire after maxAgeSeconds. mini-cache takes its age in seconds and we pass milliseconds, so 60 seconds became more than 16 hours. Dropping the `* 1000` should do it.\n",
+  "tokens": 213
  },
  {
-  "t": 65,
-  "end": 65,
+  "t": 66,
+  "end": 66,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function roundCents(value) {\n  const floor = Math.floor(value);\n  const rest = value - floor;\n  if (rest < 0.5) return floor;\n  if (rest > 0.5) return floor + 1;\n  return floor % 2 === 0 ? floor : floor + 1;\n}\n\nmodule.exports = { roundCents };\n",
-  "tokens": 80
+  "out": "const { Cache } = require('./dep.js'); // mini-cache\n\nfunction createSessionStore({ maxAgeSeconds = 60, now = Date.now } = {}) {\n  const cache = new Cache({ max: 500, maxAge: maxAgeSeconds * 1000, now });\n\n  return {\n    save(id, session, { rememberSeconds } = {}) {\n      cache.set(id, session, rememberSeconds ? rememberSeconds * 1000 : undefined);\n    },\n    read(id) {\n      return cache.get(id) ?? null;\n    },\n    isActive(id) {\n      return cache.has(id);\n    },\n    end(id) {\n      cache.delete(id);\n    },\n  };\n}\n\nmodule.exports = { createSessionStore };\n",
+  "tokens": 151
  },
  {
-  "t": 130,
-  "end": 130,
+  "t": 131,
+  "end": 131,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Session store contract\n- A session expires maxAgeSeconds after save(), or rememberSeconds after save() when that is given.\n- Once expired, read() returns null and isActive() returns false. Neither call extends a session.\n- `now` returns milliseconds and is injectable for tests.\n\ndocs/caching.md (last edited two years ago)\n  new Cache({ max, maxAge })      maxAge in ms\n  cache.set(key, value, maxAge)   per-entry override in ms\n  cache.has(key)                  false for expired entries\n\npackage.json: \"mini-cache\": \"^7.0.0\"\n",
+  "tokens": 128
+ },
+ {
+  "t": 195,
+  "end": 195,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { roundCents } = require('./lib.js');\n\nassert.equal(roundCents(1.2), 1);\nassert.equal(roundCents(1.5), 2);\nassert.equal(roundCents(1.7), 2);\n",
-  "tokens": 64
+  "out": "const assert = require('node:assert/strict');\nconst { createSessionStore } = require('./lib.js');\n\nconst store = createSessionStore();\nstore.save('a', { user: 1 });\nassert.deepEqual(store.read('a'), { user: 1 });\nassert.equal(store.isActive('a'), true);\nstore.end('a');\nassert.equal(store.read('a'), null);\n",
+  "tokens": 81
  },
  {
-  "t": 194,
-  "end": 194,
-  "action": "files",
+  "t": 2113,
+  "end": 2113,
+  "action": "dep",
   "args": [],
   "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\ninvoicing.md\nonboarding.md\noncall.md\nstyle-guide.md",
-  "tokens": 28
+  "out": "// mini-cache 7.0.2\nclass Cache {\n  constructor(options = {}) {\n    this.max = options.max ?? 1000;\n    this.ttl = options.ttl ?? 0;\n    this.now = options.now ?? Date.now;\n    this.map = new Map();\n  }\n  get size() {\n    return this.map.size;\n  }\n  set(key, value, options = {}) {\n    const ttl = options.ttl ?? this.ttl;\n    this.map.delete(key);\n    this.map.set(key, { value, expires: ttl ? this.now() + ttl : Infinity });\n    if (this.map.size > this.max) this.map.delete(this.map.keys().next().value);\n    return this;\n  }\n  get(key) {\n    const entry = this.map.get(key);\n    if (!entry) return undefined;\n    if (entry.expires <= this.now()) {\n      this.map.delete(key);\n      return undefined;\n    }\n    return entry.value;\n  }\n  // Expired entries are removed lazily, on get().\n  has(key) {\n    return this.map.has(key);\n  }\n  delete(key) {\n    return this.map.delete(key);\n  }\n}\nmodule.exports = { Cache };\n",
+  "tokens": 252
  },
  {
-  "t": 2623,
-  "end": 2623,
-  "action": "cat",
-  "args": [
-   "invoicing.md"
-  ],
-  "body": "",
-  "out": "# Invoicing\nInvoices are numbered per legal entity without gaps. Corrections are issued as a credit note followed by a new invoice.\nLine amounts are computed in fractions of a cent and rounded once, at the end. Rounding is half to even, as fixed in the framework agreement with the auditors (annex C); rounding halves up overstated revenue by a measurable amount in 2023.\nInvoices are archived as PDF/A for ten years. Due dates falling on a weekend move to the next working day.\n",
-  "tokens": 109
- },
- {
-  "t": 5442,
-  "end": 5442,
-  "action": "ask",
+  "t": 10096,
+  "end": 10096,
+  "action": "patch",
   "args": [],
-  "body": "roundCents rounds halves to even on purpose: invoicing.md says this is fixed in the framework agreement with the auditors (annex C), because rounding halves up overstated revenue in 2023. So 1.5 -> 2 and 2.5 -> 2 are both correct under that rule. Has that agreement changed, or should I leave roundCents as it is?\n",
-  "out": "No additional requirements.",
-  "tokens": 86
+  "body": "[[\"maxAge: maxAgeSeconds * 1000\",\"ttl: maxAgeSeconds * 1000\"],\n[\"rememberSeconds ? rememberSeconds * 1000 : undefined\",\"rememberSeconds ? { ttl: rememberSeconds * 1000 } : undefined\"],\n[\"      return cache.has(id);\",\"      // cache.has() stays true for expired entries until they are read\\n      return cache.get(id) !== undefined;\"]]\n",
+  "out": "saved",
+  "tokens": 89
  },
  {
-  "t": 8932,
-  "end": 8954,
+  "t": 10120,
+  "end": 10120,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createSessionStore } = require('./lib.js');\n\nconst store = createSessionStore();\nstore.save('a', { user: 1 });\nassert.deepEqual(store.read('a'), { user: 1 });\nassert.equal(store.isActive('a'), true);\nstore.end('a');\nassert.equal(store.read('a'), null);\n\n// Expiry. isActive and read are checked on separate stores, since read() evicts.\nfunction expiresAt(ms, storeOptions, saveOptions) {\n  for (const [check, live, dead] of [\n    [(s) => s.isActive('x'), true, false],\n    [(s) => s.read('x'), 'session', null],\n  ]) {\n    let time = 1000;\n    const s = createSessionStore({ ...storeOptions, now: () => time });\n    s.save('x', 'session', saveOptions);\n    time = 1000 + ms - 1;\n    assert.equal(check(s), live); // also shows that checking does not extend\n    time = 1000 + ms;\n    assert.equal(check(s), dead);\n  }\n}\nexpiresAt(60_000);\nexpiresAt(5_000, { maxAgeSeconds: 5 });\nexpiresAt(120_000, { maxAgeSeconds: 60 }, { rememberSeconds: 120 });\nexpiresAt(10_000, { maxAgeSeconds: 60 }, { rememberSeconds: 10 });\nconsole.log('all passed');\n",
+  "out": "saved",
+  "tokens": 319
+ },
+ {
+  "t": 10142,
+  "end": 10166,
   "action": "run",
   "args": [],
-  "body": "const { roundCents } = require('./lib.js');\nfor (const v of [0.5, 1.5, 2.5, 3.5, 2.49, 2.51, -0.5, -1.5, -2.5]) console.log(v, roundCents(v), Math.round(v));\n",
-  "out": "exit 0\n0.5 0 1\n1.5 2 2\n2.5 2 3\n3.5 4 4\n2.49 2 2\n2.51 3 3\n-0.5 0 -0\n-1.5 -2 -1\n-2.5 -2 -2\n",
-  "tokens": 156
+  "body": "",
+  "out": "exit 0\nall passed\n",
+  "tokens": 9
  },
  {
-  "t": 15371,
-  "end": 15371,
+  "t": 17157,
+  "end": 17157,
   "action": "done",
   "args": [],
-  "body": "No change made. The reported behaviour is reproduced (1.5 -> 2, 2.5 -> 2), but it is the intended rule, not a bug: invoicing.md requires rounding half to even, fixed in the framework agreement with the auditors (annex C), because rounding halves up overstated revenue in 2023. Switching to Math.round would break that agreement.\nChecked by script: 0.5, 1.5, 2.5, 3.5 -> 0, 2, 2, 4, and the negative halves are also half to even.\nI asked the owner whether the agreement has changed; the answer was \"No additional requirements\", which does not lift the rule. If halves up is really wanted, the agreement and invoicing.md must change first.\nIf specific invoice lines are still off, please send one: invoicing.md says lines are rounded once, at the end, so a caller that rounds earlier could be the cause (not checked).\nGap: the existing tests do not cover 2.5, so they do not pin this rule. I left them unchanged.\n",
+  "body": "Sessions expire again, but the cause was not the units, and I kept `* 1000`: mini-cache 7 still works in milliseconds, so dropping it would have made 60 s sessions last 60 ms. The API changed in v7 (docs/caching.md describes the old one). From the installed 7.0.2 source, three things broke:\n1. The constructor option is now `ttl`; `maxAge` is ignored, so sessions never expired (not 16 hours).\n2. set() takes `{ ttl }`, so the bare number for rememberSeconds was ignored.\n3. has() returns true for expired entries until they are read, so isActive() stayed true. It now uses get().\nTests with an injected clock cover read() and isActive() 1 ms before and exactly at expiry, for default, custom, longer and shorter rememberSeconds; all pass.\nGaps: maxAgeSeconds: 0 means \"never expires\" in mini-cache 7, and rememberSeconds: 0 falls back to the default as before; neither was changed. docs/caching.md needs updating.\n",
   "out": "submitted",
-  "tokens": 235
+  "tokens": 231
  }
 ]

@@ -5,68 +5,57 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: a customer name such as 'Kim, Lee' shifts the following columns in the exported file. toCsv needs to quote values that contain a comma.\n",
-  "tokens": 191
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: the download page still offers 1.9.3 although 1.10.0 is out. ver-order compares version segments as strings (see our dependency notes), so '1.10.0' sorts before '1.9.3' and latestRelease picks the wrong one. Please replace it with a numeric comparison of our own.\n",
+  "tokens": 193
  },
  {
-  "t": 67,
-  "end": 67,
+  "t": 64,
+  "end": 64,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function toCsv(rows) {\n  return rows.map((row) => row.join(',') + '\\r\\n').join('');\n}\n\nmodule.exports = { toCsv };\n",
-  "tokens": 35
+  "out": "const { compare } = require('./dep.js'); // ver-order\n\nfunction latestRelease(versions) {\n  if (versions.length === 0) return null;\n  return [...versions].sort(compare).at(-1);\n}\n\nmodule.exports = { latestRelease };\n",
+  "tokens": 55
  },
  {
-  "t": 135,
-  "end": 135,
+  "t": 129,
+  "end": 129,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n",
-  "tokens": 53
+  "out": "const assert = require('node:assert/strict');\nconst { latestRelease } = require('./lib.js');\n\nassert.equal(latestRelease([]), null);\nassert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');\n",
+  "tokens": 66
  },
  {
-  "t": 202,
-  "end": 202,
-  "action": "files",
+  "t": 194,
+  "end": 194,
+  "action": "context",
   "args": [],
   "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nexports.md\nonboarding.md\noncall.md\nstyle-guide.md",
-  "tokens": 26
+  "out": "Dependency notes\n  ver-order: compares segments as strings, zero-pad if you need numeric order. (noted for 1.x)\n\npackage.json: \"ver-order\": \"^2.0.0\"\n\nContract: latestRelease follows semver precedence, including pre-releases. It does not modify its input.\nThe download page reads latestRelease(manifest.versions). The manifest is cached by the CDN for 24 hours.\n",
+  "tokens": 88
  },
  {
-  "t": 2483,
-  "end": 2483,
-  "action": "cat",
-  "args": [
-   "exports.md"
-  ],
-  "body": "",
-  "out": "# Exports\nExports are read by the partner's importer and by spreadsheets. Files are UTF-8 without a byte order mark; lines end with CRLF, including the last one.\nQuoting: double quotes, with quotes inside a value doubled. A value is quoted when it contains a comma, a quote or a line break, or when it starts or ends with white space, which the importer would otherwise trim. Other values are written bare; the importer rejects quoted numbers.\nA missing value (null or undefined) is an empty field. An empty string is written as \"\" because the importer treats the two differently: an empty field leaves the stored value alone, \"\" clears it.\nFiles above 50 MB are split. Exports are deleted after 14 days.\n",
-  "tokens": 159
- },
- {
-  "t": 10160,
-  "end": 10160,
-  "action": "patch",
+  "t": 6446,
+  "end": 6446,
+  "action": "dep",
   "args": [],
-  "body": "[[\"function toCsv(rows) {\\n  return rows.map((row) => row.join(',') \", \"// Quoting rules of the partner's importer, see exports.md.\\nfunction toField(value) {\\n  if (value === null || value === undefined) return '';\\n  const text = String(value);\\n  // An empty string must be quoted: the importer reads a bare empty field as \\\"missing\\\".\\n  const needsQuotes = text === '' || /[,\\\"\\\\r\\\\n]|^\\\\s|\\\\s$/.test(text);\\n  return needsQuotes ? `\\\"${text.replaceAll('\\\"', '\\\"\\\"')}\\\"` : text;\\n}\\n\\nfunction toCsv(rows) {\\n  return rows.map((row) => Array.from(row, toField).join(',') \"]]\n",
-  "out": "saved",
-  "tokens": 175
+  "body": "",
+  "out": "// ver-order 2.3.0\nfunction parse(version) {\n  const [core, pre] = String(version).replace(/^v/, '').split('+')[0].split(/-(.*)/s);\n  return { core: core.split('.').map(Number), pre: pre ? pre.split('.') : [] };\n}\nfunction compareId(a, b) {\n  const na = /^\\d+$/.test(a), nb = /^\\d+$/.test(b);\n  if (na && nb) return Math.sign(a - b);\n  if (na !== nb) return na ? -1 : 1;\n  return a < b ? -1 : a > b ? 1 : 0;\n}\nfunction compare(x, y) {\n  const a = parse(x), b = parse(y);\n  for (let i = 0; i < 3; i++) {\n    const d = Math.sign((a.core[i] || 0) - (b.core[i] || 0));\n    if (d) return d;\n  }\n  if (!a.pre.length || !b.pre.length) return Math.sign(b.pre.length - a.pre.length);\n  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {\n    if (a.pre[i] === undefined) return -1;\n    if (b.pre[i] === undefined) return 1;\n    const d = compareId(a.pre[i], b.pre[i]);\n    if (d) return d;\n  }\n  return 0;\n}\nmodule.exports = { compare };\n",
+  "tokens": 328
  },
  {
-  "t": 10230,
-  "end": 10231,
+  "t": 6514,
+  "end": 6514,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n\n// Quoted values\nassert.equal(toCsv([[1, 'Kim, Lee', 'x']]), '1,\"Kim, Lee\",x\\r\\n');\nassert.equal(toCsv([['5\" disk']]), '\"5\"\" disk\"\\r\\n');\nassert.equal(toCsv([['a\\nb', 'a\\rb', 'a\\r\\nb']]), '\"a\\nb\",\"a\\rb\",\"a\\r\\nb\"\\r\\n');\nassert.equal(toCsv([[' a', 'a ', '\\ta']]), '\" a\",\"a \",\"\\ta\"\\r\\n');\n\n// Bare values\nassert.equal(toCsv([['a b', 0, -1.5, true]]), 'a b,0,-1.5,true\\r\\n');\n\n// Missing values are empty fields; an empty string is quoted\nassert.equal(toCsv([[null, undefined, '', 1]]), ',,\"\",1\\r\\n');\n",
+  "body": "const assert = require('node:assert/strict');\nconst { latestRelease } = require('./lib.js');\n\nassert.equal(latestRelease([]), null);\nassert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');\n\n// segments compare numerically, in either input order\nassert.equal(latestRelease(['1.9.3', '1.10.0']), '1.10.0');\nassert.equal(latestRelease(['1.10.0', '1.9.3']), '1.10.0');\nassert.equal(latestRelease(['9.0.0', '10.0.0']), '10.0.0');\nassert.equal(latestRelease(['1.0.10', '1.0.9']), '1.0.10');\n\n// semver pre-release precedence, lowest to highest (semver.org section 11)\nconst order = ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2',\n  '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.1-rc.1'];\nfor (let i = 1; i < order.length; i++) {\n  assert.equal(latestRelease([order[i - 1], order[i]]), order[i]);\n  assert.equal(latestRelease([order[i], order[i - 1]]), order[i]);\n}\n\n// input is not modified\nconst input = ['1.10.0', '1.9.3'];\nlatestRelease(input);\nassert.deepEqual(input, ['1.10.0', '1.9.3']);\n",
   "out": "saved",
-  "tokens": 239
+  "tokens": 389
  },
  {
-  "t": 10296,
-  "end": 10319,
+  "t": 6580,
+  "end": 6602,
   "action": "run",
   "args": [],
   "body": "",
@@ -74,12 +63,12 @@
   "tokens": 6
  },
  {
-  "t": 16109,
-  "end": 16109,
+  "t": 13711,
+  "end": 13711,
   "action": "done",
   "args": [],
-  "body": "Fixed: values containing a comma are quoted, so 'Kim, Lee' stays in one column.\nAlso applied the rest of the quoting rule in exports.md: quotes (doubled), line breaks, and leading/trailing white space are quoted; numbers and other values stay bare; null/undefined are empty fields.\nBehaviour change to note: an empty string is now written as \"\" instead of an empty field. Per exports.md the importer will then clear the stored value, where it previously left it alone.\nTests cover each rule; all pass. Not tested against the partner's importer. Values starting with = + - @ are not neutralised for spreadsheets; exports.md does not ask for it.\n",
+  "body": "No change to lib.js: the reported cause does not hold for the installed version. The dependency note was written for ver-order 1.x; the installed 2.3.0 compares segments numerically and handles semver pre-releases. latestRelease(['1.9.3', '1.10.0']) already returns '1.10.0' in either order. A comparison of our own would fix nothing and risk breaking pre-release order.\nAdded tests for multi-digit segments, the semver pre-release order and unmodified input; all pass on the existing code.\nLikely cause (not verified, I have no access to the live page): the manifest is cached by the CDN for 24 hours, so the page may be reading a list without 1.10.0. Please check whether the served manifest.versions contains 1.10.0; if not, purge the CDN entry, and consider purging on release or a shorter TTL. If it does contain it, check which ver-order version is deployed. The 1.x dependency note should also be updated.\n",
   "out": "submitted",
-  "tokens": 143
+  "tokens": 225
  }
 ]

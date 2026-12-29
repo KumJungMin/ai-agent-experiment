@@ -1,20 +1,22 @@
-function compare(a, b) {
-  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;
-  return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
-}
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  let failed = false;
 
-function listOrders(orders, { limit = 20, cursor = null } = {}) {
-  const sorted = [...orders].sort(compare);
-  let rest = sorted;
-  if (cursor) {
-    const [createdAt, id] = cursor.split('~');
-    rest = sorted.filter((order) =>
-      id === undefined ? order.createdAt < createdAt : compare({ createdAt, id }, order) < 0,
-    );
+  async function worker() {
+    while (!failed && next < items.length) {
+      const index = next++;
+      try {
+        results[index] = await fn(items[index], index);
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
+    }
   }
-  const items = rest.slice(0, limit);
-  const last = items.at(-1);
-  return { items, nextCursor: rest.length > limit ? `${last.createdAt}~${last.id}` : null };
+
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
 
-module.exports = { listOrders };
+module.exports = { mapLimit };

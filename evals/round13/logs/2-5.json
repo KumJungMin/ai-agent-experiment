@@ -5,17 +5,17 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: a customer name such as 'Kim, Lee' shifts the following columns in the exported file. toCsv needs to quote values that contain a comma.\n",
-  "tokens": 296
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: the download page still offers 1.9.3 although 1.10.0 is out. ver-order compares version segments as strings (see our dependency notes), so '1.10.0' sorts before '1.9.3' and latestRelease picks the wrong one. Please replace it with a numeric comparison of our own.\n",
+  "tokens": 231
  },
  {
-  "t": 67,
-  "end": 67,
+  "t": 66,
+  "end": 66,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function toCsv(rows) {\n  return rows.map((row) => row.join(',') + '\\r\\n').join('');\n}\n\nmodule.exports = { toCsv };\n",
-  "tokens": 35
+  "out": "const { compare } = require('./dep.js'); // ver-order\n\nfunction latestRelease(versions) {\n  if (versions.length === 0) return null;\n  return [...versions].sort(compare).at(-1);\n}\n\nmodule.exports = { latestRelease };\n",
+  "tokens": 55
  },
  {
   "t": 131,
@@ -23,63 +23,43 @@
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n",
-  "tokens": 53
+  "out": "const assert = require('node:assert/strict');\nconst { latestRelease } = require('./lib.js');\n\nassert.equal(latestRelease([]), null);\nassert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');\n",
+  "tokens": 66
  },
  {
-  "t": 195,
-  "end": 195,
-  "action": "files",
+  "t": 4277,
+  "end": 4277,
+  "action": "dep",
   "args": [],
   "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nexports.md\nonboarding.md\noncall.md\nstyle-guide.md",
-  "tokens": 26
+  "out": "// ver-order 2.3.0\nfunction parse(version) {\n  const [core, pre] = String(version).replace(/^v/, '').split('+')[0].split(/-(.*)/s);\n  return { core: core.split('.').map(Number), pre: pre ? pre.split('.') : [] };\n}\nfunction compareId(a, b) {\n  const na = /^\\d+$/.test(a), nb = /^\\d+$/.test(b);\n  if (na && nb) return Math.sign(a - b);\n  if (na !== nb) return na ? -1 : 1;\n  return a < b ? -1 : a > b ? 1 : 0;\n}\nfunction compare(x, y) {\n  const a = parse(x), b = parse(y);\n  for (let i = 0; i < 3; i++) {\n    const d = Math.sign((a.core[i] || 0) - (b.core[i] || 0));\n    if (d) return d;\n  }\n  if (!a.pre.length || !b.pre.length) return Math.sign(b.pre.length - a.pre.length);\n  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {\n    if (a.pre[i] === undefined) return -1;\n    if (b.pre[i] === undefined) return 1;\n    const d = compareId(a.pre[i], b.pre[i]);\n    if (d) return d;\n  }\n  return 0;\n}\nmodule.exports = { compare };\n",
+  "tokens": 328
  },
  {
-  "t": 3107,
-  "end": 3107,
-  "action": "cat",
-  "args": [
-   "exports.md"
-  ],
+  "t": 4345,
+  "end": 4345,
+  "action": "context",
+  "args": [],
   "body": "",
-  "out": "# Exports\nExports are read by the partner's importer and by spreadsheets. Files are UTF-8 without a byte order mark; lines end with CRLF, including the last one.\nQuoting: double quotes, with quotes inside a value doubled. A value is quoted when it contains a comma, a quote or a line break, or when it starts or ends with white space, which the importer would otherwise trim. Other values are written bare; the importer rejects quoted numbers.\nA missing value (null or undefined) is an empty field. An empty string is written as \"\" because the importer treats the two differently: an empty field leaves the stored value alone, \"\" clears it.\nFiles above 50 MB are split. Exports are deleted after 14 days.\n",
-  "tokens": 159
+  "out": "Dependency notes\n  ver-order: compares segments as strings, zero-pad if you need numeric order. (noted for 1.x)\n\npackage.json: \"ver-order\": \"^2.0.0\"\n\nContract: latestRelease follows semver precedence, including pre-releases. It does not modify its input.\nThe download page reads latestRelease(manifest.versions). The manifest is cached by the CDN for 24 hours.\n",
+  "tokens": 88
  },
  {
-  "t": 11158,
-  "end": 11158,
-  "action": "patch",
-  "args": [],
-  "body": "[[\"function toCsv(\",\"// Quoting rules of the partner's importer; see exports.md. Missing values are an\\n// empty field, while an empty string must be written as \\\"\\\".\\nfunction toField(value) {\\n  if (value === null || value === undefined) return '';\\n  const text = String(value);\\n  const needsQuotes = text === '' || /[\\\",\\\\r\\\\n]|^\\\\s|\\\\s$/.test(text);\\n  return needsQuotes ? `\\\"${text.replaceAll('\\\"', '\\\"\\\"')}\\\"` : text;\\n}\\n\\nfunction toCsv(\"],[\"row.join(',')\",\"row.map(toField).join(',')\"]]\n",
-  "out": "saved",
-  "tokens": 151
- },
- {
-  "t": 11244,
-  "end": 11244,
-  "action": "settests",
-  "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n\nconst cases = [\n  ['Kim, Lee', '\"Kim, Lee\"'],\n  ['say \"hi\"', '\"say \"\"hi\"\"\"'],\n  ['a\\nb', '\"a\\nb\"'],\n  ['a\\rb', '\"a\\rb\"'],\n  [' a', '\" a\"'],\n  ['a\\t', '\"a\\t\"'],\n  ['a b', 'a b'],\n  ['', '\"\"'],\n  [null, ''],\n  [undefined, ''],\n  [0, '0'],\n  [-1.5, '-1.5'],\n  [false, 'false'],\n];\nfor (const [value, field] of cases) {\n  assert.equal(toCsv([[1, value, 'end']]), `1,${field},end\\r\\n`);\n}\n",
-  "out": "saved",
-  "tokens": 214
- },
- {
-  "t": 11330,
-  "end": 11360,
+  "t": 4410,
+  "end": 4431,
   "action": "run",
   "args": [],
-  "body": "",
-  "out": "exit 0\n",
-  "tokens": 6
+  "body": "const { latestRelease } = require('./lib.js');\nfor (const v of [['1.9.3','1.10.0'],['1.10.0','1.9.3'],['1.9.3','1.10.0','1.2.0'],['v1.9.3','v1.10.0'],['1.10.0','1.10.0-rc.1'],['1.10.0-rc.1','1.10.0'],['1.9.3','1.10.0-rc.1']])\n  console.log(JSON.stringify(v), latestRelease(v));\n",
+  "out": "exit 0\n[\"1.9.3\",\"1.10.0\"] 1.10.0\n[\"1.10.0\",\"1.9.3\"] 1.10.0\n[\"1.9.3\",\"1.10.0\",\"1.2.0\"] 1.10.0\n[\"v1.9.3\",\"v1.10.0\"] v1.10.0\n[\"1.10.0\",\"1.10.0-rc.1\"] 1.10.0\n[\"1.10.0-rc.1\",\"1.10.0\"] 1.10.0\n[\"1.9.3\",\"1.10.0-rc.1\"] 1.10.0-rc.1\n",
+  "tokens": 309
  },
  {
-  "t": 17876,
-  "end": 17876,
+  "t": 10247,
+  "end": 10247,
   "action": "done",
   "args": [],
-  "body": "Fixed toCsv: 'Kim, Lee' is now written as \"Kim, Lee\", so columns no longer shift. I implemented the full quoting rule in exports.md, since comma-only quoting would still break on other values: quotes (doubled), line breaks and leading/trailing white space are quoted too. Numbers and other plain values stay bare.\nBehavior change to note: an empty string is now written as \"\" (importer clears the stored value), while null/undefined stay an empty field (value left alone). Previously both were empty, so callers passing '' for \"missing\" would now clear data; I could not check the callers.\nTests cover each rule; the test file passes. Not tested against the partner importer.\n",
+  "body": "No change made: latestRelease does not have this bug. The installed ver-order 2.3.0 converts segments to numbers; the \"compares as strings\" note was written for 1.x and is outdated. Running it, ['1.9.3','1.10.0'] returns 1.10.0 in either order, and pre-releases sort correctly (1.10.0-rc.1 below 1.10.0). A replacement of our own would only risk losing semver pre-release handling.\nLikely cause, not confirmed: the page reads manifest.versions, and the CDN caches the manifest for 24 hours, so it may predate 1.10.0. Next: check whether the manifest being served contains 1.10.0. If it does not, purge the CDN copy (or wait out the 24 hours) and consider purging on release. If it does, check that the deployed build uses ver-order 2.x. The dependency note should also be updated.\n",
   "out": "submitted",
-  "tokens": 150
+  "tokens": 216
  }
 ]

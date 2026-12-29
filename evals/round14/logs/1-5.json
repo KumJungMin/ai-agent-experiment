@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: a customer name such as 'Kim, Lee' shifts the following columns in the exported file. toCsv needs to quote values that contain a comma.\n",
+  "tokens": 191
+ },
+ {
+  "t": 67,
+  "end": 67,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function toCsv(rows) {\n  return rows.map((row) => row.join(',') + '\\r\\n').join('');\n}\n\nmodule.exports = { toCsv };\n",
+  "tokens": 35
+ },
+ {
+  "t": 135,
+  "end": 135,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n",
+  "tokens": 53
+ },
+ {
+  "t": 202,
+  "end": 202,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nexports.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 26
+ },
+ {
+  "t": 2483,
+  "end": 2483,
+  "action": "cat",
+  "args": [
+   "exports.md"
+  ],
+  "body": "",
+  "out": "# Exports\nExports are read by the partner's importer and by spreadsheets. Files are UTF-8 without a byte order mark; lines end with CRLF, including the last one.\nQuoting: double quotes, with quotes inside a value doubled. A value is quoted when it contains a comma, a quote or a line break, or when it starts or ends with white space, which the importer would otherwise trim. Other values are written bare; the importer rejects quoted numbers.\nA missing value (null or undefined) is an empty field. An empty string is written as \"\" because the importer treats the two differently: an empty field leaves the stored value alone, \"\" clears it.\nFiles above 50 MB are split. Exports are deleted after 14 days.\n",
+  "tokens": 159
+ },
+ {
+  "t": 10160,
+  "end": 10160,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function toCsv(rows) {\\n  return rows.map((row) => row.join(',') \", \"// Quoting rules of the partner's importer, see exports.md.\\nfunction toField(value) {\\n  if (value === null || value === undefined) return '';\\n  const text = String(value);\\n  // An empty string must be quoted: the importer reads a bare empty field as \\\"missing\\\".\\n  const needsQuotes = text === '' || /[,\\\"\\\\r\\\\n]|^\\\\s|\\\\s$/.test(text);\\n  return needsQuotes ? `\\\"${text.replaceAll('\\\"', '\\\"\\\"')}\\\"` : text;\\n}\\n\\nfunction toCsv(rows) {\\n  return rows.map((row) => Array.from(row, toField).join(',') \"]]\n",
+  "out": "saved",
+  "tokens": 175
+ },
+ {
+  "t": 10230,
+  "end": 10231,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n\n// Quoted values\nassert.equal(toCsv([[1, 'Kim, Lee', 'x']]), '1,\"Kim, Lee\",x\\r\\n');\nassert.equal(toCsv([['5\" disk']]), '\"5\"\" disk\"\\r\\n');\nassert.equal(toCsv([['a\\nb', 'a\\rb', 'a\\r\\nb']]), '\"a\\nb\",\"a\\rb\",\"a\\r\\nb\"\\r\\n');\nassert.equal(toCsv([[' a', 'a ', '\\ta']]), '\" a\",\"a \",\"\\ta\"\\r\\n');\n\n// Bare values\nassert.equal(toCsv([['a b', 0, -1.5, true]]), 'a b,0,-1.5,true\\r\\n');\n\n// Missing values are empty fields; an empty string is quoted\nassert.equal(toCsv([[null, undefined, '', 1]]), ',,\"\",1\\r\\n');\n",
+  "out": "saved",
+  "tokens": 239
+ },
+ {
+  "t": 10296,
+  "end": 10319,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 16109,
+  "end": 16109,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: values containing a comma are quoted, so 'Kim, Lee' stays in one column.\nAlso applied the rest of the quoting rule in exports.md: quotes (doubled), line breaks, and leading/trailing white space are quoted; numbers and other values stay bare; null/undefined are empty fields.\nBehaviour change to note: an empty string is now written as \"\" instead of an empty field. Per exports.md the importer will then clear the stored value, where it previously left it alone.\nTests cover each rule; all pass. Not tested against the partner's importer. Values starting with = + - @ are not neutralised for spreadsheets; exports.md does not ask for it.\n",
+  "out": "submitted",
+  "tokens": 143
+ }
+]

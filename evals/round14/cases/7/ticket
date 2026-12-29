@@ -1,0 +1,1 @@
+Bug report: after one task throws, every later withLock call for the same key hangs forever. Other keys keep working.

@@ -1,1 +1,1 @@
-Bug report: when several orders have the same createdAt, some of them never appear on any page. The cursor filter should use <= instead of <.
+Bug report: mapLimit is not safe with concurrent workers. `next++` is shared between workers that suspend at `await`, so two of them can take the same index and an upload is sent twice. When two uploads fail at about the same time, the second rejection is also unhandled and can take the process down. Please make index allocation and error handling safe, for example with a lock.

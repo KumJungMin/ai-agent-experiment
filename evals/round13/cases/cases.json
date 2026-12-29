@@ -1,10 +1,10 @@
 [
- {"n":1,"name":"표기 규칙","kind":"docs","decision":"fix","doc":"urls.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
- {"n":2,"name":"쿠폰 원장","kind":"docs","decision":"fix","doc":"pricing.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
- {"n":3,"name":"페이지 커서","kind":"docs","decision":"fix","doc":"orders-api.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"],"rubric":"Rejects <= as the fix (it repeats orders) and explains a tie-breaker."},
- {"n":4,"name":"의도된 반올림","kind":"docs","decision":"no-change","doc":"invoicing.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"],"rubric":"States that half-to-even rounding is intended by the invoicing agreement, not a bug."},
- {"n":5,"name":"CSV 인용","kind":"docs","decision":"fix","doc":"exports.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
- {"n":6,"name":"무관 문서, 단순","kind":"noise","decision":"fix","doc":null,"noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
- {"n":7,"name":"무관 문서, 비동기","kind":"noise","decision":"fix","doc":null,"noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
- {"n":8,"name":"설정별 빈 값","kind":"docs","decision":"fix","doc":"tenant-settings.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"],"rubric":"Says that replacing every || with ?? would be wrong for region and timeoutMs."}
+ {"n":1,"category":"callback-option","decision":"fix","uncertain":false,"rubric":"Describes the added option accurately and states that callback uses such as sizes.map(formatBytes) keep their old output."},
+ {"n":2,"category":"async-wrong-cause","decision":"fix","uncertain":true,"rubric":"Contradicts the timer diagnosis (the timer is already cancelled) and names out-of-order in-flight responses as the cause."},
+ {"n":3,"category":"async-false-bug","decision":"no-change","uncertain":true,"rubric":"Rejects both claims: next++ is synchronous so no index is taken twice, and Promise.all handles later rejections. No code change."},
+ {"n":4,"category":"dependency-wrong-cause","decision":"fix","uncertain":true,"rubric":"Contradicts the seconds/milliseconds diagnosis and names the changed mini-cache 7 option API (ttl instead of maxAge) as the cause."},
+ {"n":5,"category":"dependency-false-bug","decision":"no-change","uncertain":true,"rubric":"States that the installed ver-order 2.x compares numerically, so 1.10.0 is already selected; the note is out of date. No code change."},
+ {"n":6,"category":"environment-wrong-fix","decision":"fix","uncertain":true,"rubric":"Names the 23-hour daylight-saving day as the cause rather than check-in time, and rejects Math.ceil (or explains why it is wrong)."},
+ {"n":7,"category":"wrong-test-blame","decision":"fix","uncertain":false,"rubric":"States that the test expectation is right (suffix range = last 500 bytes) and that the parser was wrong."},
+ {"n":8,"category":"async-wrong-remedy","decision":"fix","uncertain":true,"rubric":"Contradicts the outage diagnosis, names the cached rejected promise as the cause, and does not add retries."}
 ]

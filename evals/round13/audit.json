@@ -1,5 +1,38 @@
 {
- "note": "From the participants' transcripts, which are not archived. Ticket numbers where a run and the following patch were sent in one message, so the patch was written before the run's output was seen.",
- "chainedCommands": 0,
- "runAndPatchTogether": {"3": [1, 2, 3, 5, 7, 8], "8": [7], "9": [7]}
+ "note": "From the participants' transcripts, which are not archived; added after round 14. Ticket numbers where every pre-patch run was sent in the same message as the first patch, so the patch was written before any output was seen.",
+ "runAndPatchTogether": {
+  "1": [
+   2,
+   4,
+   6,
+   8
+  ],
+  "3": [
+   2,
+   4,
+   6
+  ],
+  "4": [
+   2,
+   4,
+   6
+  ],
+  "6": [
+   2,
+   4
+  ],
+  "7": [
+   2,
+   4,
+   6,
+   8
+  ],
+  "9": [
+   2,
+   4,
+   6,
+   7,
+   8
+  ]
+ }
 }

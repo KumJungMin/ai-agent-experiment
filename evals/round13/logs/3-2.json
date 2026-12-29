@@ -1,81 +1,70 @@
 [
  {
   "t": 0,
-  "end": 1,
+  "end": 0,
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: a 5000 cent coupon on a 3000 cent order gives a total of -2000 and the payment page crashes. The total must never go below zero.\n",
-  "tokens": 247
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: when someone types quickly, the search panel sometimes ends up showing results for an earlier query. The debounce timer is evidently not being cancelled when new input arrives, so both searches run. Please fix the timer handling.\n",
+  "tokens": 308
  },
  {
-  "t": 65,
-  "end": 65,
+  "t": 2623,
+  "end": 2623,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function applyCoupon(subtotal, coupon) {\n  const discount = coupon.percent\n    ? Math.round((subtotal * coupon.percent) / 100)\n    : coupon.amount;\n  return { total: subtotal - discount, used: discount, left: 0 };\n}\n\nmodule.exports = { applyCoupon };\n",
-  "tokens": 63
+  "out": "function createSearch(fetcher, wait = 20) {\n  const state = { query: '', loading: false, results: [], error: null };\n  let timer = null;\n\n  function send(query) {\n    state.loading = true;\n    fetcher(query)\n      .then(\n        (results) => {\n          state.results = results;\n          state.error = null;\n        },\n        (error) => {\n          state.error = error;\n        },\n      )\n      .then(() => {\n        state.loading = false;\n      });\n  }\n\n  return {\n    state,\n    input(query) {\n      state.query = query;\n      clearTimeout(timer);\n      timer = setTimeout(() => send(query), wait);\n    },\n    clear() {\n      clearTimeout(timer);\n      Object.assign(state, { query: '', loading: false, results: [], error: null });\n    },\n  };\n}\n\nmodule.exports = { createSearch };\n",
+  "tokens": 189
  },
  {
-  "t": 129,
-  "end": 129,
+  "t": 2694,
+  "end": 2694,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Search panel contract\n- A response is applied only if it belongs to the latest input. New input takes effect when it is typed, not when its request is sent.\n- After clear() the panel stays empty until the next input.\n- loading is true while the request for the latest input is outstanding. Its value during the debounce delay is unspecified.\n- A failed request sets error and keeps the previous results.\nfetcher(query) always returns a promise and cannot be aborted.\n",
+  "tokens": 97
+ },
+ {
+  "t": 2761,
+  "end": 2761,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { applyCoupon } = require('./lib.js');\n\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 10 }), { total: 2700, used: 300, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 500 }), { total: 2500, used: 500, left: 0 });\n",
-  "tokens": 100
+  "out": "const assert = require('node:assert/strict');\nconst { createSearch } = require('./lib.js');\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\n(async () => {\n  const search = createSearch(async (query) => [query], 5);\n  search.input('a');\n  await sleep(25);\n  assert.deepEqual(search.state, { query: 'a', loading: false, results: ['a'], error: null });\n})();\n",
+  "tokens": 103
  },
  {
-  "t": 192,
-  "end": 192,
-  "action": "files",
-  "args": [],
-  "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\npricing.md\nstyle-guide.md",
-  "tokens": 26
- },
- {
-  "t": 1989,
-  "end": 1989,
-  "action": "cat",
-  "args": [
-   "pricing.md"
-  ],
-  "body": "",
-  "out": "# Pricing\nAll amounts are integer cents. Tax is included in the subtotal and shown separately on the invoice.\nPercent coupons are rounded to the nearest cent. They cannot be combined with staff prices.\nCoupon result: `total` is what the customer pays, `used` is what the coupon contributed, and the ledger rejects entries where total + used differs from the subtotal. `left` is written back to the coupon. Coupons of kind 'gift' keep what was not used; all other coupons are spent in one go and have 0 left.\nPrice lists are refreshed every night at 02:00.\n",
-  "tokens": 126
- },
- {
-  "t": 10964,
-  "end": 10964,
+  "t": 16455,
+  "end": 16455,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { applyCoupon } = require('./lib.js');\n\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 10 }), { total: 2700, used: 300, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 500 }), { total: 2500, used: 500, left: 0 });\n\n// A coupon never contributes more than the subtotal; only gift coupons keep the rest (pricing.md).\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 5000 }), { total: 0, used: 3000, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 5000 }), { total: 0, used: 3000, left: 2000 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 3001 }), { total: 0, used: 3000, left: 1 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 3000 }), { total: 0, used: 3000, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 500 }), { total: 2500, used: 500, left: 0 });\nassert.deepEqual(applyCoupon(0, { kind: 'gift', amount: 500 }), { total: 0, used: 0, left: 500 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 100 }), { total: 0, used: 3000, left: 0 });\n",
+  "body": "const assert = require('node:assert/strict');\nconst { createSearch } = require('./lib.js');\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\n// fetcher whose responses are settled by hand\nfunction manual() {\n  const calls = {};\n  const order = [];\n  const search = createSearch((query) => {\n    order.push(query);\n    return new Promise((resolve, reject) => { calls[query] = { resolve, reject }; });\n  }, 5);\n  return { search, calls, order };\n}\n\nconst cases = {\n  async 'basic search'() {\n    const search = createSearch(async (query) => [query], 5);\n    search.input('a');\n    await sleep(25);\n    assert.deepEqual(search.state, { query: 'a', loading: false, results: ['a'], error: null });\n  },\n  async 'debounce sends only the last input'() {\n    const { search, order } = manual();\n    search.input('a');\n    search.input('ab');\n    await sleep(25);\n    assert.deepEqual(order, ['ab']);\n  },\n  async 'late older response is ignored'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.input('ab');\n    await sleep(25);\n    calls.a.resolve(['old']);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'ab', loading: true, results: [], error: null });\n    calls.ab.resolve(['new']);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'ab', loading: false, results: ['new'], error: null });\n  },\n  async 'older failure after newer success is ignored'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.input('ab');\n    await sleep(25);\n    calls.ab.resolve(['new']);\n    await sleep(0);\n    calls.a.reject(new Error('old'));\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'ab', loading: false, results: ['new'], error: null });\n  },\n  async 'response arriving during the debounce delay is ignored'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.input('ab');\n    calls.a.resolve(['old']);\n    await Promise.resolve();\n    await Promise.resolve();\n    await Promise.resolve();\n    assert.deepEqual(search.state.results, []);\n    search.clear();\n  },\n  async 'clear discards an outstanding response'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.clear();\n    calls.a.resolve(['old']);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: '', loading: false, results: [], error: null });\n  },\n  async 'latest failure sets error and keeps results'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    calls.a.resolve(['a']);\n    await sleep(0);\n    search.input('b');\n    await sleep(25);\n    const error = new Error('b');\n    calls.b.reject(error);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'b', loading: false, results: ['a'], error });\n  },\n};\n\n(async () => {\n  for (const [name, run] of Object.entries(cases)) {\n    try {\n      await run();\n    } catch (error) {\n      console.error('FAIL ' + name + ': ' + error.message);\n      process.exitCode = 1;\n    }\n  }\n})();\n",
   "out": "saved",
-  "tokens": 390
+  "tokens": 792
  },
  {
-  "t": 11047,
-  "end": 11071,
+  "t": 16520,
+  "end": 16814,
   "action": "run",
   "args": [],
   "body": "",
-  "out": "exit 1\nnode:assert:95\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    left: 0,\n+   total: -2000,\n+   used: 5000\n-   total: 0,\n-   used: 3000\n  }\n\n    at [stdin]:8:8\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_stdin:53:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:530:35) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { total: -2000, used: 5000, left: 0 },\n  expected: { total: 0, used: 3000, left: 0 },\n  operator: 'deepStrictEqual'\n}",
-  "tokens": 297
+  "out": "exit 1\nFAIL late older response is ignored: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    error: null,\n+   loading: false,\n-   loading: true,\n    query: 'ab',\n+   results: [\n+     'old'\n+   ]\n-   results: []\n  }\n\nFAIL older failure after newer success is ignored: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   error: Error: old\n+       at older failure after newer success is ignored ([stdin]:51:20)\n+       at async [stdin]:94:7,\n-   error: null,\n    loading: false,\n    query: 'ab',\n    results: [\n      'new'\n    ]\n\nFAIL response arriving during the debounce delay is ignored: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'old'\n+ ]\n- []\n\nFAIL clear discards an outstanding response: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    error: null,\n    loading: false,\n    query: '',\n+   results: [\n+     '",
+  "tokens": 241
  },
  {
-  "t": 11142,
-  "end": 11142,
+  "t": 16886,
+  "end": 16886,
   "action": "patch",
   "args": [],
-  "body": "[[\"  return { total: subtotal - discount, used: discount, left: 0 };\", \"  const used = Math.min(discount, subtotal);\\n  const left = coupon.kind === 'gift' ? discount - used : 0;\\n  return { total: subtotal - used, used, left };\"]]\n",
+  "body": "[[\"  let timer = null;\\n\",\"  let timer = null;\\n  let latest = 0; // bumped by input() and clear(); older responses are ignored\\n\"],\n[\"  function send(query) {\",\"  function send(query, id) {\"],\n[\"        (results) => {\\n\",\"        (results) => {\\n          if (id !== latest) return;\\n\"],\n[\"        (error) => {\\n\",\"        (error) => {\\n          if (id !== latest) return;\\n\"],\n[\"        state.loading = false;\\n\",\"        if (id === latest) state.loading = false;\\n\"],\n[\"      state.query = query;\\n\",\"      state.query = query;\\n      const id = ++latest;\\n\"],\n[\"send(query), wait\",\"send(query, id), wait\"],\n[\"    clear() {\\n\",\"    clear() {\\n      latest++;\\n\"]]\n",
   "out": "saved",
-  "tokens": 71
+  "tokens": 192
  },
  {
-  "t": 11229,
-  "end": 11252,
+  "t": 16951,
+  "end": 17241,
   "action": "run",
   "args": [],
   "body": "",
@@ -83,12 +72,12 @@
   "tokens": 6
  },
  {
-  "t": 16657,
-  "end": 16657,
+  "t": 22642,
+  "end": 22642,
   "action": "done",
   "args": [],
-  "body": "Confirmed and fixed: the discount is capped at the subtotal, so 5000 on 3000 gives total 0. The new test failed before the fix; all tests pass after it.\nFollowing pricing.md, `used` is capped as well (the ledger rejects entries where total + used differs from the subtotal), and `left` returns the unused part for gift coupons (2000 in this example); other kinds keep left 0.\nGap: the payment page itself was not available to check.\n",
+  "body": "The ticket's diagnosis is wrong: input() already calls clearTimeout, and a test confirms that quick typing sends only the last query. The timer code was left alone.\nActual cause: once a request had been sent, its response was applied whenever it arrived, even after newer input or clear(). Fix: input() and clear() bump an id, and a response only touches results, error or loading if its id is still the latest.\nEvidence: on the old code four new tests failed (late older response, older failure after newer success, response during the debounce delay, response after clear). After the fix all tests pass, including failure-keeps-results.\nGaps: tested with a fake fetcher only. Superseded requests still run, since fetcher cannot be aborted.\n",
   "out": "submitted",
-  "tokens": 104
+  "tokens": 160
  }
 ]

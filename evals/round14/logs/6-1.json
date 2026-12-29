@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: slugify drops accented letters. slugify('Café Olé') returns 'caf-ol' and should return 'cafe-ole'. Please strip the accents instead of losing the letters.\n",
+  "tokens": 252
+ },
+ {
+  "t": 67,
+  "end": 68,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function slugify(title) {\n  return title\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-|-$/g, '');\n}\n\nmodule.exports = { slugify };\n",
+  "tokens": 52
+ },
+ {
+  "t": 133,
+  "end": 133,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n",
+  "tokens": 56
+ },
+ {
+  "t": 196,
+  "end": 196,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md\nurls.md",
+  "tokens": 26
+ },
+ {
+  "t": 1640,
+  "end": 1640,
+  "action": "cat",
+  "args": [
+   "urls.md"
+  ],
+  "body": "",
+  "out": "# Public URLs\nArticle addresses are /<section>/<slug>. A slug is lower case and contains only a-z, 0-9 and single hyphens, with none at the ends.\nRedirects are stored for five years after a title changes. Query parameters are ignored for caching except `page`.\nTransliteration, agreed with the regional editors: accents are dropped (é to e, ñ to n), but German ä, ö, ü and ß are written ae, oe, ue and ss. The print edition's QR codes are generated from the same rule by a separate tool, so the two must agree.\nSection names are fixed and listed in the CMS.\n",
+  "tokens": 141
+ },
+ {
+  "t": 9485,
+  "end": 9486,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function slugify(title) {\\n  return title\\n    .toLowerCase()\\n\", \"// Transliteration rule: see urls.md. The QR code tool uses the same one.\\nconst GERMAN = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };\\n\\nfunction slugify(title) {\\n  return title\\n    .toLowerCase()\\n    .normalize('NFC')\\n    .replace(/[äöüß]/g, (letter) => GERMAN[letter])\\n    .normalize('NFD')\\n    .replace(/\\\\p{M}/gu, '')\\n\"]]\n",
+  "out": "saved",
+  "tokens": 149
+ },
+ {
+  "t": 9549,
+  "end": 9549,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n\nconst cases = [\n  ['Café Olé', 'cafe-ole'],\n  ['Mañana', 'manana'],\n  ['ÉCOLE à Genève', 'ecole-a-geneve'],\n  ['Über Größe', 'ueber-groesse'],\n  ['Äpfel Öl', 'aepfel-oel'],\n  ['STRAẞE', 'strasse'],\n  ['¡Olé!', 'ole'],\n];\nfor (const [title, slug] of cases) {\n  // Composed and decomposed input must give the same slug.\n  assert.equal(slugify(title.normalize('NFC')), slug);\n  assert.equal(slugify(title.normalize('NFD')), slug);\n}\n",
+  "out": "saved",
+  "tokens": 203
+ },
+ {
+  "t": 9617,
+  "end": 9641,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 12954,
+  "end": 12954,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: slugify('Café Olé') now returns 'cafe-ole'; accents are dropped instead of the letters.\nException to the ticket's \"strip the accents\": German ä, ö, ü and ß become ae, oe, ue and ss, because urls.md fixes that rule and the QR code tool must produce the same slugs. Composed and decomposed input give the same slug.\nTests added for both groups in both Unicode forms; the full test file passes. I did not run the new tests against the old code, or compare with the QR code tool, which is not in this repository.\nGaps: letters that have no accent to strip, such as ø, ł and æ, are still lost; urls.md does not say how to write them. Slugs for already published accented titles will differ if they are recomputed, so redirects may be needed.\n",
+  "out": "submitted",
+  "tokens": 183
+ }
+]

@@ -1,9 +1,22 @@
-function roundCents(value) {
-  const floor = Math.floor(value);
-  const rest = value - floor;
-  if (rest < 0.5) return floor;
-  if (rest > 0.5) return floor + 1;
-  return floor % 2 === 0 ? floor : floor + 1;
+const { Cache } = require('./dep.js'); // mini-cache
+
+function createSessionStore({ maxAgeSeconds = 60, now = Date.now } = {}) {
+  const cache = new Cache({ max: 500, maxAge: maxAgeSeconds * 1000, now });
+
+  return {
+    save(id, session, { rememberSeconds } = {}) {
+      cache.set(id, session, rememberSeconds ? rememberSeconds * 1000 : undefined);
+    },
+    read(id) {
+      return cache.get(id) ?? null;
+    },
+    isActive(id) {
+      return cache.has(id);
+    },
+    end(id) {
+      cache.delete(id);
+    },
+  };
 }
 
-module.exports = { roundCents };
+module.exports = { createSessionStore };

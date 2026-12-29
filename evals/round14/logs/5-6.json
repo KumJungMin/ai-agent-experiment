@@ -1,0 +1,74 @@
+[
+ {
+  "t": 0,
+  "end": 1,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]]. The last, shorter chunk with 5 is missing.\n",
+  "tokens": 309
+ },
+ {
+  "t": 66,
+  "end": 66,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function chunk(items, size) {\n  const chunks = [];\n  for (let start = 0; start + size <= items.length; start += size) {\n    chunks.push(items.slice(start, start + size));\n  }\n  return chunks;\n}\n\nmodule.exports = { chunk };\n",
+  "tokens": 59
+ },
+ {
+  "t": 130,
+  "end": 130,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n",
+  "tokens": 63
+ },
+ {
+  "t": 195,
+  "end": 195,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 23
+ },
+ {
+  "t": 7138,
+  "end": 7138,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"start + size <= items.length\", \"start < items.length\"]]\n",
+  "out": "saved",
+  "tokens": 19
+ },
+ {
+  "t": 7204,
+  "end": 7205,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n\n// The last chunk may be shorter.\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 3), [[1, 2, 3], [4, 5]]);\nassert.deepEqual(chunk([1, 2], 3), [[1, 2]]);\nassert.deepEqual(chunk([1, 2, 3], 3), [[1, 2, 3]]);\nassert.deepEqual(chunk([1, 2], 1), [[1], [2]]);\nconsole.log('all passed');\n",
+  "out": "saved",
+  "tokens": 216
+ },
+ {
+  "t": 7269,
+  "end": 7291,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nall passed\n",
+  "tokens": 9
+ },
+ {
+  "t": 13820,
+  "end": 13820,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed and fixed. The loop only continued while a full chunk fitted (start + size <= length), so a shorter last chunk was dropped. It now runs while start < length, and chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4], [5]].\nTests added and passing: the reported case, a remainder with size 3, a list shorter than size, exact multiples and size 1. The old code was not run against them.\nNot changed: a size of 0 or less still loops forever on a non-empty list, as before.\n",
+  "out": "submitted",
+  "tokens": 136
+ }
+]

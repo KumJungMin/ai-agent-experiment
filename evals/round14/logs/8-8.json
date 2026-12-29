@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: a tenant that sets retries to 0 still gets the default of 3 retries. The || operators treat 0 as missing. Please replace them with ??.\n",
+  "tokens": 298
+ },
+ {
+  "t": 2440,
+  "end": 2440,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function resolveSettings(tenant, defaults) {\n  return {\n    retries: tenant.retries || defaults.retries,\n    timeoutMs: tenant.timeoutMs || defaults.timeoutMs,\n    verbose: tenant.verbose || defaults.verbose,\n    region: tenant.region || defaults.region,\n    label: tenant.label || defaults.label,\n  };\n}\n\nmodule.exports = { resolveSettings };\n",
+  "tokens": 74
+ },
+ {
+  "t": 2508,
+  "end": 2508,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { resolveSettings } = require('./lib.js');\n\nconst defaults = { retries: 3, timeoutMs: 5000, verbose: false, region: 'eu', label: 'Shop' };\nassert.deepEqual(resolveSettings({}, defaults), defaults);\nassert.equal(resolveSettings({ retries: 5 }, defaults).retries, 5);\n",
+  "tokens": 83
+ },
+ {
+  "t": 2572,
+  "end": 2572,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md\ntenant-settings.md",
+  "tokens": 27
+ },
+ {
+  "t": 3996,
+  "end": 3996,
+  "action": "cat",
+  "args": [
+   "tenant-settings.md"
+  ],
+  "body": "",
+  "out": "# Tenant settings\nTenants override the defaults on the admin page. A setting that was never touched is absent or null and falls back to the default.\n| Setting | Notes |\n|---|---|\n| retries | 0 to 10. 0 turns retries off. |\n| timeoutMs | 100 to 60000. The admin page stores 0 when the field is cleared, which means \"use the default\". |\n| verbose | true or false. |\n| region | Region code. The admin page stores an empty string for \"same as default\". |\n| label | Shown in the header. An empty string hides it. |\nChanges are picked up within a minute. Defaults are owned by the platform team.\n",
+  "tokens": 153
+ },
+ {
+  "t": 11436,
+  "end": 11437,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"tenant.retries ||\",\"tenant.retries ??\"],[\"    timeoutMs: tenant\",\"    // The admin page stores 0 (timeoutMs) and '' (region) for \\\"use the default\\\", so these keep ||.\\n    timeoutMs: tenant\"],[\"tenant.verbose ||\",\"tenant.verbose ??\"],[\"tenant.label ||\",\"tenant.label ??\"]]\n",
+  "out": "saved",
+  "tokens": 76
+ },
+ {
+  "t": 11501,
+  "end": 11501,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { resolveSettings } = require('./lib.js');\n\nconst defaults = { retries: 3, timeoutMs: 5000, verbose: false, region: 'eu', label: 'Shop' };\nassert.deepEqual(resolveSettings({}, defaults), defaults);\nassert.equal(resolveSettings({ retries: 5 }, defaults).retries, 5);\n\n// null means \"never touched\"\nassert.deepEqual(resolveSettings({ retries: null, timeoutMs: null, verbose: null, region: null, label: null }, defaults), defaults);\n\n// Explicit falsy values are kept\nassert.equal(resolveSettings({ retries: 0 }, defaults).retries, 0);\nassert.equal(resolveSettings({ verbose: false }, { ...defaults, verbose: true }).verbose, false);\nassert.equal(resolveSettings({ label: '' }, defaults).label, '');\n\n// Cleared timeoutMs (0) and \"same as default\" region ('') use the default\nassert.equal(resolveSettings({ timeoutMs: 0 }, defaults).timeoutMs, 5000);\nassert.equal(resolveSettings({ region: '' }, defaults).region, 'eu');\nassert.equal(resolveSettings({ timeoutMs: 100 }, defaults).timeoutMs, 100);\nassert.equal(resolveSettings({ region: 'us' }, defaults).region, 'us');\n",
+  "out": "saved",
+  "tokens": 276
+ },
+ {
+  "t": 11567,
+  "end": 11589,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 17535,
+  "end": 17535,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: retries 0 is now kept. Used ?? for retries, verbose and label (tenant-settings.md: 0 turns retries off, false is valid, empty label hides it).\nDeviation from the ticket: timeoutMs and region deliberately keep ||. tenant-settings.md says the admin page stores 0 / '' there to mean \"use the default\"; ?? would have produced a 0 ms timeout and an empty region.\nBehaviour change to note: verbose:false and label:'' now override the defaults too.\nTests added for all five fields, including null; the test file passes. The new tests were not run against the old code; the defect follows directly from the || on retries.\n",
+  "out": "submitted",
+  "tokens": 139
+ }
+]

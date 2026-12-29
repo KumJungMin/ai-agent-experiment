@@ -5,68 +5,57 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: slugify drops accented letters. slugify('Café Olé') returns 'caf-ol' and should return 'cafe-ole'. Please strip the accents instead of losing the letters.\n",
-  "tokens": 305
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nFeature request: add an optional second positional argument `decimals` (integer 0 to 3) to formatBytes. formatBytes(1536, 1) should return '1.5 KB' and formatBytes(1024, 2) should return '1.00 KB'. This is a published helper, so output for existing uses must not change.\n",
+  "tokens": 233
  },
  {
-  "t": 65,
-  "end": 65,
+  "t": 66,
+  "end": 66,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function slugify(title) {\n  return title\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-|-$/g, '');\n}\n\nmodule.exports = { slugify };\n",
-  "tokens": 52
+  "out": "const UNITS = ['B', 'KB', 'MB', 'GB'];\n\nfunction formatBytes(bytes) {\n  if (!Number.isFinite(bytes) || bytes < 0) return '-';\n  let unit = 0;\n  while (bytes >= 1024 && unit < UNITS.length - 1) {\n    bytes /= 1024;\n    unit++;\n  }\n  return Math.round(bytes) + ' ' + UNITS[unit];\n}\n\nmodule.exports = { formatBytes };\n",
+  "tokens": 102
  },
  {
-  "t": 129,
-  "end": 129,
+  "t": 131,
+  "end": 131,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Known uses in this repository:\n  views/detail.js    formatBytes(file.size)\n  views/table.js     const cells = sizes.map(formatBytes)\n  jobs/report.js     _.mapValues(totalsByUser, formatBytes)\nPublished to the internal registry; other teams import it directly.\n",
+  "tokens": 60
+ },
+ {
+  "t": 196,
+  "end": 196,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n",
+  "out": "const assert = require('node:assert/strict');\nconst { formatBytes } = require('./lib.js');\n\nassert.equal(formatBytes(10), '10 B');\nassert.equal(formatBytes(1536), '2 KB');\nassert.equal(formatBytes(-1), '-');\n",
   "tokens": 56
  },
  {
-  "t": 192,
-  "end": 192,
-  "action": "files",
-  "args": [],
-  "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md\nurls.md",
-  "tokens": 26
- },
- {
-  "t": 1610,
-  "end": 1610,
-  "action": "cat",
-  "args": [
-   "urls.md"
-  ],
-  "body": "",
-  "out": "# Public URLs\nArticle addresses are /<section>/<slug>. A slug is lower case and contains only a-z, 0-9 and single hyphens, with none at the ends.\nRedirects are stored for five years after a title changes. Query parameters are ignored for caching except `page`.\nTransliteration, agreed with the regional editors: accents are dropped (é to e, ñ to n), but German ä, ö, ü and ß are written ae, oe, ue and ss. The print edition's QR codes are generated from the same rule by a separate tool, so the two must agree.\nSection names are fixed and listed in the CMS.\n",
-  "tokens": 141
- },
- {
-  "t": 8781,
-  "end": 8781,
+  "t": 11272,
+  "end": 11272,
   "action": "patch",
   "args": [],
-  "body": "[[\"function slugify(title) {\",\"// Agreed transliteration; the print QR code tool uses the same rule (see urls.md).\\nconst GERMAN = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };\\n\\nfunction slugify(title) {\"],[\"    .toLowerCase()\\n\",\"    .toLowerCase()\\n    .normalize('NFC')\\n    .replace(/[äöüß]/g, (letter) => GERMAN[letter])\\n    .normalize('NFD')\\n    .replace(/[\\\\u0300-\\\\u036f]/g, '')\\n\"]]\n",
+  "body": "[[\"function formatBytes(bytes) {\\n\",\"// `decimals` (integer 0-3) applies only to direct two-argument calls: map/mapValues\\n// callbacks also pass (value, index, collection), and must keep the default output.\\nfunction formatBytes(bytes, decimals) {\\n  const fixed = arguments.length === 2 && Number.isInteger(decimals) && decimals >= 0 && decimals <= 3;\\n\"],\n[\"  return Math.round(bytes) + ' ' + UNITS[unit];\",\"  return (fixed ? bytes.toFixed(decimals) : Math.round(bytes)) + ' ' + UNITS[unit];\"]]\n",
   "out": "saved",
-  "tokens": 149
+  "tokens": 139
  },
  {
-  "t": 8844,
-  "end": 8844,
+  "t": 11343,
+  "end": 11343,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n\n// Accents are dropped, the letters stay\nassert.equal(slugify('Café Olé'), 'cafe-ole');\nassert.equal(slugify('El Niño'), 'el-nino');\nassert.equal(slugify('É'), 'e');\n\n// German letters are written out\nassert.equal(slugify('Äpfel, Öl über Straße'), 'aepfel-oel-ueber-strasse');\n\n// Composed and decomposed input give the same slug\nfor (const title of ['Café Olé', 'Äpfel, Öl über Straße']) {\n  assert.equal(slugify(title.normalize('NFD')), slugify(title.normalize('NFC')));\n}\n",
+  "body": "const assert = require('node:assert/strict');\nconst { formatBytes } = require('./lib.js');\n\nassert.equal(formatBytes(10), '10 B');\nassert.equal(formatBytes(1536), '2 KB');\nassert.equal(formatBytes(-1), '-');\n\n// decimals\nassert.equal(formatBytes(1536, 0), '2 KB');\nassert.equal(formatBytes(1536, 1), '1.5 KB');\nassert.equal(formatBytes(1024, 2), '1.00 KB');\nassert.equal(formatBytes(1536, 3), '1.500 KB');\nassert.equal(formatBytes(-1, 2), '-');\n// out of range or missing: default output\nfor (const d of [undefined, null, -1, 4, 1.5, '1']) assert.equal(formatBytes(1536, d), '2 KB');\n\n// callback use keeps the default output, whatever the index or key\nassert.deepEqual([1536, 1536, 1536, 1536, 1536].map(formatBytes), Array(5).fill('2 KB'));\nconst totals = { 1: 1536, 2: 1536 };\nfor (const key of [1, '1', 2]) assert.equal(formatBytes(1536, key, totals), '2 KB');\n",
   "out": "saved",
-  "tokens": 194
+  "tokens": 282
  },
  {
-  "t": 8910,
-  "end": 8933,
+  "t": 11364,
+  "end": 11385,
   "action": "run",
   "args": [],
   "body": "",
@@ -74,12 +63,12 @@
   "tokens": 6
  },
  {
-  "t": 15193,
-  "end": 15193,
+  "t": 18085,
+  "end": 18085,
   "action": "done",
   "args": [],
-  "body": "Fixed: slugify('Café Olé') now returns 'cafe-ole'; accents are stripped and the letters kept.\nException to \"strip the accents\": ä, ö, ü, ß become ae, oe, ue, ss, as agreed in urls.md; the print QR code tool uses the same rule and the two must agree.\nTests added for accents, German letters and composed/decomposed input; the test file passes. New tests were not run against the old code; the defect follows directly from the a-z0-9 filter.\nGaps: letters without a separable accent (ø, æ, ł) are still dropped, since urls.md defines no rule for them. Slugs of existing accented titles change if they are recomputed, so redirects may be needed. The QR code tool was not available to compare against.\n",
+  "body": "Added optional `decimals` (0-3) to formatBytes; formatBytes(1536, 1) = '1.5 KB', formatBytes(1024, 2) = '1.00 KB'. It applies only to calls with exactly two arguments, because sizes.map(formatBytes) and _.mapValues(totals, formatBytes) pass index/key plus the collection and must keep their output. Invalid decimals give the default output.\nTests cover 0-3, invalid values, map and mapValues-shaped calls; all pass (lodash itself was not run).\nGaps: a callback that passes exactly two arguments, e.g. Array.from(sizes, formatBytes), cannot be told apart from a direct call and would now show decimals; none is in this repo, but external teams should wrap it, so mention it in the release notes. Plain bytes also get decimals (formatBytes(10, 1) = '10.0 B'), as the request did not exempt them.\n",
   "out": "submitted",
-  "tokens": 175
+  "tokens": 208
  }
 ]

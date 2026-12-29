@@ -5,16 +5,16 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: when several orders have the same createdAt, some of them never appear on any page. The cursor filter should use <= instead of <.\n",
-  "tokens": 241
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: mapLimit is not safe with concurrent workers. `next++` is shared between workers that suspend at `await`, so two of them can take the same index and an upload is sent twice. When two uploads fail at about the same time, the second rejection is also unhandled and can take the process down. Please make index allocation and error handling safe, for example with a lock.\n",
+  "tokens": 344
  },
  {
-  "t": 66,
-  "end": 66,
+  "t": 64,
+  "end": 64,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function listOrders(orders, { limit = 20, cursor = null } = {}) {\n  const sorted = [...orders].sort((a, b) =>\n    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,\n  );\n  const rest = cursor ? sorted.filter((order) => order.createdAt < cursor) : sorted;\n  const items = rest.slice(0, limit);\n  return { items, nextCursor: rest.length > limit ? items.at(-1).createdAt : null };\n}\n\nmodule.exports = { listOrders };\n",
+  "out": "async function mapLimit(items, limit, fn) {\n  const results = new Array(items.length);\n  let next = 0;\n  let failed = false;\n\n  async function worker() {\n    while (!failed && next < items.length) {\n      const index = next++;\n      try {\n        results[index] = await fn(items[index], index);\n      } catch (error) {\n        failed = true;\n        throw error;\n      }\n    }\n  }\n\n  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));\n  return results;\n}\n\nmodule.exports = { mapLimit };\n",
   "tokens": 126
  },
  {
@@ -23,63 +23,43 @@
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { listOrders } = require('./lib.js');\n\nconst orders = [\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0002', createdAt: '2026-01-02T00:00:00Z' },\n];\nconst first = listOrders(orders, { limit: 1 });\nassert.deepEqual(first.items.map((o) => o.id), ['o-0002']);\nassert.deepEqual(listOrders(orders, { limit: 1, cursor: first.nextCursor }).items.map((o) => o.id), ['o-0001']);\n",
-  "tokens": 155
+  "out": "const assert = require('node:assert/strict');\nconst { mapLimit } = require('./lib.js');\n\n(async () => {\n  assert.deepEqual(await mapLimit([1, 2, 3], 2, async (n) => n * 2), [2, 4, 6]);\n})();\n",
+  "tokens": 67
  },
  {
-  "t": 194,
-  "end": 194,
-  "action": "files",
+  "t": 196,
+  "end": 196,
+  "action": "context",
   "args": [],
   "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\norders-api.md\nstyle-guide.md",
-  "tokens": 27
+  "out": "mapLimit contract\n- Calls fn once per item, with at most `limit` calls outstanding. Results keep input order.\n- Rejects with the first error as soon as it occurs. Calls already started may finish; no new ones start.\nDuplicate uploads seen in production last week were traced to the HTTP gateway replaying requests (INC-311, open).\n",
+  "tokens": 74
  },
  {
-  "t": 2082,
-  "end": 2082,
-  "action": "cat",
-  "args": [
-   "orders-api.md"
-  ],
-  "body": "",
-  "out": "# Orders API\nGET /orders returns `items` and `nextCursor`. `limit` is 1 to 100. Pass `nextCursor` back as `cursor` to get the next page; null means there are no more orders.\nOrders are listed newest first; orders with equal createdAt are listed by id, highest first (plain string comparison). Paging through the list returns every order exactly once.\nClients treat the cursor as opaque. The mobile app up to 3.1 builds its own cursor from the createdAt of the last order it has stored; such a cursor returns the orders strictly older than it. About a fifth of the traffic still comes from those versions.\nOrder ids look like o-0042 and contain letters, digits and hyphens. createdAt is an ISO 8601 UTC string.\nRate limit: 60 requests per minute and client.\n",
-  "tokens": 183
- },
- {
-  "t": 13909,
-  "end": 13910,
-  "action": "patch",
-  "args": [],
-  "body": "[[\"function listOrders(\", \"// Newest first; equal createdAt by id, highest first.\\nfunction compareOrders(a, b) {\\n  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;\\n  if (a.id !== b.id) return a.id < b.id ? 1 : -1;\\n  return 0;\\n}\\n\\n// Cursors are \\\"createdAt|id\\\". Mobile apps up to 3.1 send a bare createdAt,\\n// which means strictly older orders only.\\nfunction isAfterCursor(order, cursor) {\\n  const [createdAt, id] = cursor.split('|');\\n  if (id === undefined) return order.createdAt < createdAt;\\n  return compareOrders(order, { createdAt, id }) > 0;\\n}\\n\\nfunction listOrders(\"],\n[\"[...orders].sort((a, b) =>\\n    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,\\n  );\", \"[...orders].sort(compareOrders);\"],\n[\"order.createdAt < cursor)\", \"isAfterCursor(order, cursor))\"],\n[\"  return { items, nextCursor: rest.length > limit ? items.at(-1).createdAt : null };\", \"  const last = items.at(-1);\\n  return { items, nextCursor: rest.length > limit ? `${last.createdAt}|${last.id}` : null };\"]]\n",
-  "out": "saved",
-  "tokens": 325
- },
- {
-  "t": 13989,
-  "end": 13990,
+  "t": 7952,
+  "end": 7952,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { listOrders } = require('./lib.js');\n\nconst orders = [\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0002', createdAt: '2026-01-02T00:00:00Z' },\n];\nconst first = listOrders(orders, { limit: 1 });\nassert.deepEqual(first.items.map((o) => o.id), ['o-0002']);\nassert.deepEqual(listOrders(orders, { limit: 1, cursor: first.nextCursor }).items.map((o) => o.id), ['o-0001']);\n\n// Orders sharing a createdAt appear exactly once, by id descending, for any page size.\nconst T1 = '2026-01-01T00:00:00Z';\nconst T2 = '2026-01-02T00:00:00Z';\nconst T3 = '2026-01-03T00:00:00Z';\nconst tied = [\n  { id: 'o-0003', createdAt: T2 },\n  { id: 'o-0001', createdAt: T1 },\n  { id: 'o-0005', createdAt: T2 },\n  { id: 'o-0006', createdAt: T3 },\n  { id: 'o-0004', createdAt: T2 },\n  { id: 'o-0002', createdAt: T1 },\n];\nconst expected = ['o-0006', 'o-0005', 'o-0004', 'o-0003', 'o-0002', 'o-0001'];\nfor (let limit = 1; limit <= 7; limit += 1) {\n  const seen = [];\n  let cursor = null;\n  let pages = 0;\n  do {\n    const page = listOrders(tied, { limit, cursor });\n    seen.push(...page.items.map((o) => o.id));\n    cursor = page.nextCursor;\n    pages += 1;\n  } while (cursor !== null && pages < 10);\n  assert.deepEqual(seen, expected, `limit ${limit}`);\n  assert.equal(pages, Math.ceil(tied.length / limit));\n}\n\n// Mobile apps up to 3.1 send a bare createdAt: strictly older orders only.\nassert.deepEqual(listOrders(tied, { cursor: T2 }).items.map((o) => o.id), ['o-0002', 'o-0001']);\nassert.deepEqual(listOrders(tied, { cursor: T1 }), { items: [], nextCursor: null });\n",
+  "body": "const assert = require('node:assert/strict');\nconst { mapLimit } = require('./lib.js');\n\nconst unhandled = [];\nprocess.on('unhandledRejection', (error) => unhandled.push(error));\nconst tick = () => new Promise((resolve) => setImmediate(resolve));\n\n(async () => {\n  assert.deepEqual(await mapLimit([1, 2, 3], 2, async (n) => n * 2), [2, 4, 6]);\n\n  // Every index is used exactly once and the limit holds under mixed timing.\n  const items = Array.from({ length: 200 }, (_, i) => i);\n  const seen = [];\n  let active = 0;\n  let peak = 0;\n  const out = await mapLimit(items, 7, async (n, index) => {\n    seen.push(index);\n    peak = Math.max(peak, ++active);\n    if (n % 3 === 0) await tick();\n    else if (n % 3 === 1) await null;\n    active--;\n    return n;\n  });\n  assert.deepEqual(out, items);\n  assert.deepEqual([...seen].sort((a, b) => a - b), items);\n  assert.equal(peak, 7);\n\n  // Two failures in the same tick, and one later: first error wins,\n  // nothing is unhandled and no new call starts.\n  const started = [];\n  const rejects = [];\n  const run = mapLimit([0, 1, 2, 3, 4], 3, (n) => {\n    started.push(n);\n    return new Promise((_, reject) => { rejects[n] = reject; });\n  });\n  rejects[1](new Error('first'));\n  rejects[0](new Error('second'));\n  await assert.rejects(run, /first/);\n  rejects[2](new Error('late'));\n  await tick();\n  await tick();\n  assert.deepEqual(started, [0, 1, 2]);\n  assert.deepEqual(unhandled, []);\n  console.log('all passed');\n})().catch((error) => {\n  console.error(error);\n  process.exitCode = 1;\n});\n",
   "out": "saved",
-  "tokens": 573
+  "tokens": 463
  },
  {
-  "t": 14078,
-  "end": 14101,
+  "t": 8021,
+  "end": 8044,
   "action": "run",
   "args": [],
   "body": "",
-  "out": "exit 0\n",
-  "tokens": 6
+  "out": "exit 0\nall passed\n",
+  "tokens": 9
  },
  {
-  "t": 20216,
-  "end": 20216,
+  "t": 14536,
+  "end": 14536,
   "action": "done",
   "args": [],
-  "body": "Fixed the missing orders, but not with <=. Filtering with <= would repeat already shown orders, and could loop on the same page forever when a page is full of equal timestamps. The cause is that createdAt alone cannot identify a position among tied orders.\nNow: orders are sorted by createdAt, then id, highest first (orders-api.md requires this), and nextCursor is \"createdAt|id\".\nCompatibility: a bare createdAt cursor, as built by mobile apps up to 3.1, still returns strictly older orders. Those versions can therefore still skip tied orders when a page ends inside a tie; the documented cursor contract does not allow fixing that on the server.\nTests added: paging through tied orders with limits 1 to 7 returns each order once in order, plus old-style cursors. The full test file passes. I did not run the new tests against the old code.\n",
+  "body": "No change to lib.js: neither reported defect exists in it.\n- Duplicate index: `next < items.length` and `next++` run with no await between them, and JavaScript does not interleave workers there. With 200 items, limit 7 and mixed timing, each index was used exactly once. A lock would add nothing.\n- Unhandled rejection: Promise.all handles every worker's rejection, including those after the first. With two failures in the same tick and one later, the call rejected with the first error, there were no unhandledRejection events and no new calls started.\nLikely source of the duplicate uploads: project notes trace last week's duplicates to the HTTP gateway replaying requests (INC-311, still open). The fix belongs there, or in idempotency keys on uploads. If a process really crashed on an unhandled rejection, please send the stack trace, since it comes from elsewhere.\nEvidence: these checks were added to the test file and pass on the unchanged code. Production logs were not available to me.\n",
   "out": "submitted",
-  "tokens": 185
+  "tokens": 216
  }
 ]

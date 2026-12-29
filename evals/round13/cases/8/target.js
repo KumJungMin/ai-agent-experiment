@@ -1,11 +1,17 @@
-function resolveSettings(tenant, defaults) {
-  return {
-    retries: tenant.retries || defaults.retries,
-    timeoutMs: tenant.timeoutMs || defaults.timeoutMs,
-    verbose: tenant.verbose || defaults.verbose,
-    region: tenant.region || defaults.region,
-    label: tenant.label || defaults.label,
+function memoizeAsync(fn, keyOf = String) {
+  const cache = new Map();
+
+  function get(arg) {
+    const key = keyOf(arg);
+    if (!cache.has(key)) cache.set(key, fn(arg));
+    return cache.get(key);
+  }
+
+  get.invalidate = (arg) => {
+    cache.delete(keyOf(arg));
   };
+
+  return get;
 }
 
-module.exports = { resolveSettings };
+module.exports = { memoizeAsync };

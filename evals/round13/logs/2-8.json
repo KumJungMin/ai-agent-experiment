@@ -5,8 +5,8 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: a tenant that sets retries to 0 still gets the default of 3 retries. The || operators treat 0 as missing. Please replace them with ??.\n",
-  "tokens": 298
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: after a single failed config request, every later request for that tenant fails until we restart the service. The config backend apparently stays down for a long time after an error. Please make memoizeAsync retry up to three times so that it rides out these outages.\n",
+  "tokens": 213
  },
  {
   "t": 65,
@@ -14,59 +14,48 @@
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function resolveSettings(tenant, defaults) {\n  return {\n    retries: tenant.retries || defaults.retries,\n    timeoutMs: tenant.timeoutMs || defaults.timeoutMs,\n    verbose: tenant.verbose || defaults.verbose,\n    region: tenant.region || defaults.region,\n    label: tenant.label || defaults.label,\n  };\n}\n\nmodule.exports = { resolveSettings };\n",
-  "tokens": 74
+  "out": "function memoizeAsync(fn, keyOf = String) {\n  const cache = new Map();\n\n  function get(arg) {\n    const key = keyOf(arg);\n    if (!cache.has(key)) cache.set(key, fn(arg));\n    return cache.get(key);\n  }\n\n  get.invalidate = (arg) => {\n    cache.delete(keyOf(arg));\n  };\n\n  return get;\n}\n\nmodule.exports = { memoizeAsync };\n",
+  "tokens": 88
  },
  {
-  "t": 130,
-  "end": 130,
+  "t": 128,
+  "end": 128,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { resolveSettings } = require('./lib.js');\n\nconst defaults = { retries: 3, timeoutMs: 5000, verbose: false, region: 'eu', label: 'Shop' };\nassert.deepEqual(resolveSettings({}, defaults), defaults);\nassert.equal(resolveSettings({ retries: 5 }, defaults).retries, 5);\n",
-  "tokens": 83
+  "out": "const assert = require('node:assert/strict');\nconst { memoizeAsync } = require('./lib.js');\n\n(async () => {\n  let calls = 0;\n  const load = memoizeAsync(async (id) => { calls++; return id; });\n  assert.equal(await load('a'), 'a');\n  assert.equal(await load('a'), 'a');\n  assert.equal(calls, 1);\n})();\n",
+  "tokens": 87
  },
  {
-  "t": 218,
-  "end": 218,
-  "action": "files",
+  "t": 2030,
+  "end": 2030,
+  "action": "context",
   "args": [],
   "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md\ntenant-settings.md",
-  "tokens": 27
+  "out": "memoizeAsync contract\n- Callers that ask for a key while its request is outstanding share that request and its outcome.\n- A successful result stays cached until invalidate(). After invalidate() the next call makes a new request, even if an earlier one is still outstanding.\n- fn runs only in response to a call. Retry policy belongs to the HTTP client, which already retries.\n- fn always returns a promise. Callers handle rejections of the promises they receive.\nBackend status page: no config outage longer than 2 seconds this quarter.\n",
+  "tokens": 111
  },
  {
-  "t": 2213,
-  "end": 2213,
-  "action": "cat",
-  "args": [
-   "tenant-settings.md"
-  ],
-  "body": "",
-  "out": "# Tenant settings\nTenants override the defaults on the admin page. A setting that was never touched is absent or null and falls back to the default.\n| Setting | Notes |\n|---|---|\n| retries | 0 to 10. 0 turns retries off. |\n| timeoutMs | 100 to 60000. The admin page stores 0 when the field is cleared, which means \"use the default\". |\n| verbose | true or false. |\n| region | Region code. The admin page stores an empty string for \"same as default\". |\n| label | Shown in the header. An empty string hides it. |\nChanges are picked up within a minute. Defaults are owned by the platform team.\n",
-  "tokens": 153
- },
- {
-  "t": 9534,
-  "end": 9535,
+  "t": 12121,
+  "end": 12121,
   "action": "patch",
   "args": [],
-  "body": "[[\"function resolveSettings(tenant, defaults) {\\n\",\"// Absent or null always means \\\"use the default\\\". For timeoutMs and region the admin\\n// page also stores 0 / '' for that, so those two keep ||; see tenant-settings.md.\\nfunction resolveSettings(tenant, defaults) {\\n\"],[\"tenant.retries ||\",\"tenant.retries ??\"],[\"tenant.verbose ||\",\"tenant.verbose ??\"],[\"tenant.label ||\",\"tenant.label ??\"]]\n",
+  "body": "[[\"    if (!cache.has(key)) cache.set(key, fn(arg));\\n\",\"    if (!cache.has(key)) {\\n      const request = fn(arg);\\n      cache.set(key, request);\\n      // Do not keep failures, but leave a newer request for the key alone.\\n      request.catch(() => {\\n        if (cache.get(key) === request) cache.delete(key);\\n      });\\n    }\\n\"]]\n",
   "out": "saved",
-  "tokens": 101
+  "tokens": 96
  },
  {
-  "t": 9605,
-  "end": 9605,
+  "t": 12186,
+  "end": 12187,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { resolveSettings } = require('./lib.js');\n\nconst defaults = { retries: 3, timeoutMs: 5000, verbose: false, region: 'eu', label: 'Shop' };\nassert.deepEqual(resolveSettings({}, defaults), defaults);\nassert.equal(resolveSettings({ retries: 5 }, defaults).retries, 5);\n\n// Meaningful falsy values override the default.\nassert.equal(resolveSettings({ retries: 0 }, defaults).retries, 0);\nassert.equal(resolveSettings({ verbose: false }, { ...defaults, verbose: true }).verbose, false);\nassert.equal(resolveSettings({ label: '' }, defaults).label, '');\n\n// The admin page stores these to mean \"use the default\".\nassert.equal(resolveSettings({ timeoutMs: 0 }, defaults).timeoutMs, 5000);\nassert.equal(resolveSettings({ region: '' }, defaults).region, 'eu');\n\nconst untouched = { retries: null, timeoutMs: null, verbose: null, region: null, label: null };\nassert.deepEqual(resolveSettings(untouched, defaults), defaults);\nconst custom = { retries: 1, timeoutMs: 100, verbose: true, region: 'us', label: 'Mine' };\nassert.deepEqual(resolveSettings(custom, defaults), custom);\n",
+  "body": "const assert = require('node:assert/strict');\nconst { memoizeAsync } = require('./lib.js');\n\n(async () => {\n  let calls = 0;\n  const load = memoizeAsync(async (id) => { calls++; return id; });\n  assert.equal(await load('a'), 'a');\n  assert.equal(await load('a'), 'a');\n  assert.equal(calls, 1);\n\n  // Requests settled by hand\n  const manual = () => {\n    const requests = [];\n    const load = memoizeAsync(\n      () => new Promise((resolve, reject) => requests.push({ resolve, reject })),\n    );\n    return { requests, load };\n  };\n\n  // concurrent callers share a failure; it is not retried or cached\n  {\n    const { requests, load } = manual();\n    const first = load('a');\n    const second = load('a');\n    assert.equal(requests.length, 1);\n    requests[0].reject(new Error('down'));\n    await assert.rejects(first, /down/);\n    await assert.rejects(second, /down/);\n    assert.equal(requests.length, 1);\n\n    const third = load('a');\n    assert.equal(requests.length, 2);\n    requests[1].resolve('ok');\n    assert.equal(await third, 'ok');\n    assert.equal(await load('a'), 'ok');\n    assert.equal(requests.length, 2);\n  }\n\n  // a late failure of an invalidated request does not evict the newer one\n  {\n    const { requests, load } = manual();\n    const old = load('a');\n    load.invalidate('a');\n    const fresh = load('a');\n    assert.equal(requests.length, 2);\n    requests[0].reject(new Error('old'));\n    await assert.rejects(old, /old/);\n    const shared = load('a');\n    assert.equal(requests.length, 2);\n    requests[1].resolve('new');\n    assert.equal(await fresh, 'new');\n    assert.equal(await shared, 'new');\n  }\n})();\n",
   "out": "saved",
-  "tokens": 275
+  "tokens": 432
  },
  {
-  "t": 9673,
-  "end": 9695,
+  "t": 12248,
+  "end": 12272,
   "action": "run",
   "args": [],
   "body": "",
@@ -74,12 +63,12 @@
   "tokens": 6
  },
  {
-  "t": 16255,
-  "end": 16255,
+  "t": 16272,
+  "end": 16272,
   "action": "done",
   "args": [],
-  "body": "Fixed: retries 0 is now respected. I replaced || with ?? for retries, verbose and label only, not everywhere as the ticket asked. The same bug affected verbose: false (when the default is true) and label: '' (hides the header label).\ntimeoutMs and region deliberately keep ||: per tenant-settings.md the admin page stores 0 and '' there to mean \"use the default\", so ?? would give those tenants a 0 ms timeout or an empty region.\nTests cover each falsy value, null for every setting, and normal overrides; the test file passes.\nNote: tenants that already stored verbose false or an empty label will see those take effect.\n",
+  "body": "Fixed the tenant lockout, without adding retries. The backend is not staying down (its status page shows no config outage over 2 seconds this quarter): memoizeAsync cached the rejected promise, so one failure was replayed to every later caller until restart. Failed requests are now removed from the cache and the next call makes a new request.\nRetries were left out because the memoizeAsync contract assigns them to the HTTP client, which already retries; retrying here would multiply requests, and would not have fixed a cached failure.\nConcurrent callers still share one request and its outcome, successes stay cached, and a late failure of an invalidated request does not evict the newer one. Tests cover all of these and pass. The old code was not run against them. Calls made during a real outage will still fail, but recover once the backend does.\n",
   "out": "submitted",
-  "tokens": 140
+  "tokens": 174
  }
 ]

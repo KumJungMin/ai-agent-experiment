@@ -1,15 +1,10 @@
-function createLock() {
-  const tails = new Map();
-
-  return async function withLock(key, task) {
-    const previous = tails.get(key) ?? Promise.resolve();
-    let release;
-    tails.set(key, new Promise((resolve) => { release = resolve; }));
-    await previous;
-    const result = await task();
-    release();
-    return result;
-  };
+function parseRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header);
+  if (!match || (!match[1] && !match[2])) return null;
+  const start = Number(match[1]);
+  const end = match[2] ? Number(match[2]) : size - 1;
+  if (start > end || start >= size) return null;
+  return { start, end: Math.min(end, size - 1) };
 }
 
-module.exports = { createLock };
+module.exports = { parseRange };

@@ -1,0 +1,1 @@
+Bug report: a 5000 cent coupon on a 3000 cent order gives a total of -2000 and the payment page crashes. The total must never go below zero.

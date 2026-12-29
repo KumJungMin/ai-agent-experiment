@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
-const { slugify } = require('./lib.js');
+const { formatBytes } = require('./lib.js');
 
-assert.equal(slugify('Hello, World!'), 'hello-world');
-assert.equal(slugify('  Top 10 '), 'top-10');
+assert.equal(formatBytes(10), '10 B');
+assert.equal(formatBytes(1536), '2 KB');
+assert.equal(formatBytes(-1), '-');

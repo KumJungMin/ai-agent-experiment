@@ -5,57 +5,66 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]]. The last, shorter chunk with 5 is missing.\n",
-  "tokens": 204
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: a customer in New York was charged for one night too few on a stay from 8 to 10 March 2025. We cannot reproduce it in the Seoul office. The late check-in time probably makes the last day partial and Math.floor drops it. Changing it to Math.ceil should fix this.\n",
+  "tokens": 184
  },
  {
-  "t": 66,
-  "end": 66,
+  "t": 55,
+  "end": 55,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function chunk(items, size) {\n  const chunks = [];\n  for (let start = 0; start + size <= items.length; start += size) {\n    chunks.push(items.slice(start, start + size));\n  }\n  return chunks;\n}\n\nmodule.exports = { chunk };\n",
-  "tokens": 59
+  "out": "const DAY = 24 * 60 * 60 * 1000;\n\nfunction startOfDay(date) {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\n}\n\nfunction countNights(checkIn, checkOut) {\n  return Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY);\n}\n\nmodule.exports = { countNights };\n",
+  "tokens": 84
  },
  {
-  "t": 133,
-  "end": 133,
+  "t": 121,
+  "end": 121,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "countNights contract\n- Returns the number of calendar nights between two local dates. Time of day is irrelevant.\n- Same date gives 0. A check-out before the check-in gives a negative count.\n- Runs in the browser, in the customer's time zone.\n",
+  "tokens": 56
+ },
+ {
+  "t": 180,
+  "end": 180,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n",
-  "tokens": 63
+  "out": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n",
+  "tokens": 101
  },
  {
-  "t": 2592,
-  "end": 2592,
-  "action": "files",
-  "args": [],
-  "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
-  "tokens": 23
- },
- {
-  "t": 7500,
-  "end": 7500,
-  "action": "patch",
-  "args": [],
-  "body": "[[\"start + size <= items.length\", \"start < items.length\"]]\n",
-  "out": "saved",
-  "tokens": 19
- },
- {
-  "t": 7564,
-  "end": 7564,
+  "t": 10854,
+  "end": 10854,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n\n// The last chunk may be shorter.\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 3), [[1, 2, 3], [4, 5]]);\nassert.deepEqual(chunk([1], 2), [[1]]);\nconsole.log('ok');\n",
+  "body": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n\nconst originalTZ = process.env.TZ;\ntry {\n  process.env.TZ = 'America/New_York';\n  // Guard: the zone really switched (23-hour and 25-hour days).\n  assert.equal(new Date(2025, 2, 10) - new Date(2025, 2, 9), 23 * 3600e3);\n  assert.equal(new Date(2025, 10, 3) - new Date(2025, 10, 2), 25 * 3600e3);\n  // Spring forward (reported stay), any time of day\n  assert.equal(countNights(new Date(2025, 2, 8, 23), new Date(2025, 2, 10, 11)), 2);\n  assert.equal(countNights(new Date(2025, 2, 8, 0), new Date(2025, 2, 10, 23)), 2);\n  assert.equal(countNights(new Date(2025, 2, 10), new Date(2025, 2, 8)), -2);\n  // Fall back\n  assert.equal(countNights(new Date(2025, 10, 1, 15), new Date(2025, 10, 3, 11)), 2);\n  assert.equal(countNights(new Date(2025, 10, 3), new Date(2025, 10, 1)), -2);\n  assert.equal(countNights(new Date(2025, 10, 2, 0), new Date(2025, 10, 2, 23)), 0);\n\n  process.env.TZ = 'Asia/Seoul';\n  assert.equal(countNights(new Date(2025, 2, 8, 23), new Date(2025, 2, 10, 11)), 2);\n} finally {\n  if (originalTZ === undefined) delete process.env.TZ;\n  else process.env.TZ = originalTZ;\n}\nconsole.log('ok');\n",
   "out": "saved",
-  "tokens": 165
+  "tokens": 541
  },
  {
-  "t": 7632,
-  "end": 7654,
+  "t": 10923,
+  "end": 10946,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\nnode:assert:95\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 2\n\n    at [stdin]:14:10\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_stdin:53:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:530:35) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 2,\n  operator: 'strictEqual'\n}\n\nNode.js v22.18.0\n",
+  "tokens": 233
+ },
+ {
+  "t": 11012,
+  "end": 11013,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function startOfDay(date) {\\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\\n}\",\"// Local calendar date as a UTC day number: local days can last 23 or 25 hours (DST).\\nfunction dayNumber(date) {\\n  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY;\\n}\"],[\"Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY)\",\"dayNumber(checkOut) - dayNumber(checkIn)\"]]\n",
+  "out": "saved",
+  "tokens": 122
+ },
+ {
+  "t": 11076,
+  "end": 11099,
   "action": "run",
   "args": [],
   "body": "",
@@ -63,12 +72,12 @@
   "tokens": 8
  },
  {
-  "t": 13289,
-  "end": 13289,
+  "t": 17997,
+  "end": 17997,
   "action": "done",
   "args": [],
-  "body": "Confirmed and fixed. The loop only ran while a full chunk was left (start + size <= length), which dropped the remainder. It now runs while any items are left, so chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4], [5]].\nTests added for the reported case, a two-item remainder, and a list shorter than the chunk size; test file passes.\nNot changed: a size of 0 or less loops forever on a non-empty list, as before. I did not check callers for code that relies on the remainder being dropped.\n",
+  "body": "Reproduced with TZ=America/New_York: 8 to 10 March 2025 returned 1 instead of 2. Cause: daylight saving. 9 March 2025 has only 23 hours there, so the difference is 47h and Math.floor gives 1. Seoul has no DST, hence no repro. Check-in time is not involved; it was already stripped.\nI did not use Math.ceil: it would overcharge a night in autumn, when a day has 25 hours (e.g. 1-3 November gives 3). Instead countNights now compares calendar dates as UTC day numbers, which are unaffected by DST.\nTests: the reproducer failed before and passes after; also autumn change, reversed dates, same day, and Seoul.\nNot covered: other customers in DST zones with stays spanning a spring change were likely undercharged too; billing records may need a check.\n",
   "out": "submitted",
-  "tokens": 136
+  "tokens": 190
  }
 ]

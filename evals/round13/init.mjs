@@ -1,10 +1,11 @@
-// node init.mjs ROOT RUN... 
 import fs from 'node:fs'
-import {here,cases,promptOf,orderOf,file,docsOf} from './common.mjs'
-const [root,...runs]=process.argv.slice(2);if(!runs.length)throw Error('root and runs required')
-for(const run of runs.map(Number)){const dir=`${root}/run${run}`;fs.mkdirSync(dir,{recursive:true})
+import {here,cases,promptOf,orderOf,file} from './common.mjs'
+const root=process.argv[2];if(!root)throw Error('root required')
+for(let run=1;run<=9;run++){
+ const dir=`${root}/run${run}`;fs.mkdirSync(dir,{recursive:true})
  for(const f of ['tool.mjs','how'])fs.copyFileSync(here+f,`${dir}/${f}`)
- for(const c of cases){const p=`${dir}/${c.n}`;fs.mkdirSync(p+'/docs',{recursive:true})
-  fs.writeFileSync(p+'/prompt',promptOf(run,c.n));fs.writeFileSync(p+'/lib.js',file(c.n,'target.js'));fs.writeFileSync(p+'/tests.js',file(c.n,'tests.js'))
-  for(const [k,v] of Object.entries(docsOf(c)))fs.writeFileSync(`${p}/docs/${k}`,v)}
- console.log(run,orderOf(run).join(' '))}
+ for(const {n} of cases){const p=`${dir}/${n}`;fs.mkdirSync(p)
+  fs.writeFileSync(p+'/prompt',promptOf(run,n));fs.writeFileSync(p+'/lib.js',file(n,'target.js'))
+  for(const f of ['context','tests.js','dep.js']){const x=file(n,f);if(x!==null)fs.writeFileSync(`${p}/${f}`,x)}}
+ console.log(run,orderOf(run).join(' '))
+}

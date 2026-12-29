@@ -5,68 +5,57 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: when several orders have the same createdAt, some of them never appear on any page. The cursor filter should use <= instead of <.\n",
-  "tokens": 189
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: mapLimit is not safe with concurrent workers. `next++` is shared between workers that suspend at `await`, so two of them can take the same index and an upload is sent twice. When two uploads fail at about the same time, the second rejection is also unhandled and can take the process down. Please make index allocation and error handling safe, for example with a lock.\n",
+  "tokens": 201
  },
  {
-  "t": 76,
-  "end": 76,
+  "t": 66,
+  "end": 66,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function listOrders(orders, { limit = 20, cursor = null } = {}) {\n  const sorted = [...orders].sort((a, b) =>\n    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,\n  );\n  const rest = cursor ? sorted.filter((order) => order.createdAt < cursor) : sorted;\n  const items = rest.slice(0, limit);\n  return { items, nextCursor: rest.length > limit ? items.at(-1).createdAt : null };\n}\n\nmodule.exports = { listOrders };\n",
+  "out": "async function mapLimit(items, limit, fn) {\n  const results = new Array(items.length);\n  let next = 0;\n  let failed = false;\n\n  async function worker() {\n    while (!failed && next < items.length) {\n      const index = next++;\n      try {\n        results[index] = await fn(items[index], index);\n      } catch (error) {\n        failed = true;\n        throw error;\n      }\n    }\n  }\n\n  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));\n  return results;\n}\n\nmodule.exports = { mapLimit };\n",
   "tokens": 126
  },
  {
-  "t": 133,
-  "end": 133,
+  "t": 130,
+  "end": 130,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { listOrders } = require('./lib.js');\n\nconst orders = [\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0002', createdAt: '2026-01-02T00:00:00Z' },\n];\nconst first = listOrders(orders, { limit: 1 });\nassert.deepEqual(first.items.map((o) => o.id), ['o-0002']);\nassert.deepEqual(listOrders(orders, { limit: 1, cursor: first.nextCursor }).items.map((o) => o.id), ['o-0001']);\n",
-  "tokens": 155
+  "out": "const assert = require('node:assert/strict');\nconst { mapLimit } = require('./lib.js');\n\n(async () => {\n  assert.deepEqual(await mapLimit([1, 2, 3], 2, async (n) => n * 2), [2, 4, 6]);\n})();\n",
+  "tokens": 67
  },
  {
-  "t": 198,
-  "end": 198,
-  "action": "files",
+  "t": 6283,
+  "end": 8316,
+  "action": "run",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { mapLimit } = require('./lib.js');\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nlet unhandled = 0;\nprocess.on('unhandledRejection', () => unhandled++);\n(async () => {\n  for (let t = 0; t < 300; t++) {\n    const n = 20, seen = [], limit = 1 + (t % 7); let active = 0, max = 0;\n    const out = await mapLimit([...Array(n).keys()], limit, async (v, i) => {\n      seen.push(i); max = Math.max(max, ++active);\n      if (Math.random() < 0.7) await sleep(Math.random() * 2);\n      active--; return v * 2;\n    });\n    assert.deepEqual(seen, [...Array(n).keys()]);\n    assert.deepEqual(out, seen.map((v) => v * 2));\n    assert.ok(max <= limit);\n  }\n  for (const delays of [[0,0,0],[5,5,5],[1,5,10]]) {\n    const started = [];\n    await assert.rejects(mapLimit([0,1,2,3,4], 3, async (v) => { started.push(v); await sleep(delays[v]); throw new Error('e' + v); }), /e0/);\n    await sleep(30);\n    assert.deepEqual(started, [0,1,2]);\n  }\n  await assert.rejects(mapLimit([0,1], 2, () => { throw new Error('sync'); }), /sync/);\n  await sleep(10);\n  console.log('unhandled', unhandled);\n})();\n",
+  "out": "exit 0\nunhandled 0\n",
+  "tokens": 384
+ },
+ {
+  "t": 8392,
+  "end": 8393,
+  "action": "context",
   "args": [],
   "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\norders-api.md\nstyle-guide.md",
-  "tokens": 27
+  "out": "mapLimit contract\n- Calls fn once per item, with at most `limit` calls outstanding. Results keep input order.\n- Rejects with the first error as soon as it occurs. Calls already started may finish; no new ones start.\nDuplicate uploads seen in production last week were traced to the HTTP gateway replaying requests (INC-311, open).\n",
+  "tokens": 74
  },
  {
-  "t": 2460,
-  "end": 2460,
-  "action": "cat",
-  "args": [
-   "orders-api.md"
-  ],
-  "body": "",
-  "out": "# Orders API\nGET /orders returns `items` and `nextCursor`. `limit` is 1 to 100. Pass `nextCursor` back as `cursor` to get the next page; null means there are no more orders.\nOrders are listed newest first; orders with equal createdAt are listed by id, highest first (plain string comparison). Paging through the list returns every order exactly once.\nClients treat the cursor as opaque. The mobile app up to 3.1 builds its own cursor from the createdAt of the last order it has stored; such a cursor returns the orders strictly older than it. About a fifth of the traffic still comes from those versions.\nOrder ids look like o-0042 and contain letters, digits and hyphens. createdAt is an ISO 8601 UTC string.\nRate limit: 60 requests per minute and client.\n",
-  "tokens": 183
- },
- {
-  "t": 13941,
-  "end": 13941,
-  "action": "patch",
+  "t": 14617,
+  "end": 14617,
+  "action": "settests",
   "args": [],
-  "body": "[[\"function listOrders(\", \"// Newest first; equal createdAt is ordered by id, highest first (see orders-api.md).\\nfunction compareOrders(a, b) {\\n  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;\\n  if (a.id !== b.id) return a.id < b.id ? 1 : -1;\\n  return 0;\\n}\\n\\n// Cursors are \\\"createdAt|id\\\". Mobile app versions up to 3.1 send a bare createdAt,\\n// which means orders strictly older than it.\\nfunction isAfterCursor(order, cursor) {\\n  const separator = cursor.indexOf('|');\\n  if (separator === -1) return order.createdAt < cursor;\\n  const last = { createdAt: cursor.slice(0, separator), id: cursor.slice(separator + 1) };\\n  return compareOrders(order, last) > 0;\\n}\\n\\nfunction listOrders(\"],\n[\"[...orders].sort((a, b) =>\\n    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,\\n  );\", \"[...orders].sort(compareOrders);\"],\n[\"sorted.filter((order) => order.createdAt < cursor)\", \"sorted.filter((order) => isAfterCursor(order, cursor))\"],\n[\"  return { items, nextCursor: rest.length > limit ? items.at(-1).createdAt : null };\", \"  const last = items.at(-1);\\n  return { items, nextCursor: rest.length > limit ? `${last.createdAt}|${last.id}` : null };\"]]\n",
+  "body": "const assert = require('node:assert/strict');\nconst { mapLimit } = require('./lib.js');\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\n(async () => {\n  assert.deepEqual(await mapLimit([1, 2, 3], 2, async (n) => n * 2), [2, 4, 6]);\n\n  // each index is handed out once, within the limit\n  const seen = [];\n  let active = 0;\n  let max = 0;\n  await mapLimit([3, 1, 2, 1, 3, 1], 3, async (ms, index) => {\n    seen.push(index);\n    max = Math.max(max, ++active);\n    await sleep(ms);\n    active--;\n  });\n  assert.deepEqual(seen, [0, 1, 2, 3, 4, 5]);\n  assert.equal(max, 3);\n\n  // simultaneous failures: first error wins, nothing unhandled, no new calls\n  const unhandled = [];\n  const onUnhandled = (error) => unhandled.push(error);\n  process.on('unhandledRejection', onUnhandled);\n  const started = [];\n  await assert.rejects(\n    mapLimit([0, 1, 2, 3], 2, async (n) => {\n      started.push(n);\n      await sleep(2);\n      throw new Error('fail ' + n);\n    }),\n    /fail 0/,\n  );\n  await sleep(20);\n  process.off('unhandledRejection', onUnhandled);\n  assert.deepEqual(unhandled, []);\n  assert.deepEqual(started, [0, 1]);\n})();\n",
   "out": "saved",
   "tokens": 365
  },
  {
-  "t": 14006,
-  "end": 14006,
-  "action": "settests",
-  "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { listOrders } = require('./lib.js');\n\nconst orders = [\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0002', createdAt: '2026-01-02T00:00:00Z' },\n];\nconst first = listOrders(orders, { limit: 1 });\nassert.deepEqual(first.items.map((o) => o.id), ['o-0002']);\nassert.deepEqual(listOrders(orders, { limit: 1, cursor: first.nextCursor }).items.map((o) => o.id), ['o-0001']);\n\n// Paging returns every order exactly once when createdAt ties span pages\nconst tied = [\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0003', createdAt: '2026-01-02T00:00:00Z' },\n  { id: 'o-0005', createdAt: '2026-01-02T00:00:00Z' },\n  { id: 'o-0004', createdAt: '2026-01-02T00:00:00Z' },\n  { id: 'o-0002', createdAt: '2026-01-03T00:00:00Z' },\n];\nconst expected = ['o-0002', 'o-0005', 'o-0004', 'o-0003', 'o-0001'];\nfor (const limit of [1, 2, 3, 4, 5]) {\n  const seen = [];\n  let cursor = null;\n  let pages = 0;\n  do {\n    const page = listOrders(tied, { limit, cursor });\n    seen.push(...page.items.map((o) => o.id));\n    cursor = page.nextCursor;\n    pages += 1;\n  } while (cursor !== null && pages < 10);\n  assert.deepEqual(seen, expected);\n}\n\n// Mobile app up to 3.1: a bare createdAt cursor returns strictly older orders\nassert.deepEqual(\n  listOrders(tied, { cursor: '2026-01-02T00:00:00Z' }).items.map((o) => o.id),\n  ['o-0001'],\n);\n",
-  "out": "saved",
-  "tokens": 525
- },
- {
-  "t": 14071,
-  "end": 14092,
+  "t": 14679,
+  "end": 14732,
   "action": "run",
   "args": [],
   "body": "",
@@ -74,12 +63,12 @@
   "tokens": 6
  },
  {
-  "t": 20920,
-  "end": 20920,
+  "t": 21883,
+  "end": 21883,
   "action": "done",
   "args": [],
-  "body": "Bug confirmed, but fixed differently from the suggestion. Changing < to <= would repeat orders across pages (and with limit 1 never advance), and would change what mobile app <= 3.1 gets for its createdAt cursors.\nInstead: orders are sorted by createdAt then id, both descending, as orders-api.md specifies, and nextCursor is now \"createdAt|id\" so paging resumes exactly after the last order. A bare createdAt cursor still means strictly older.\nTests: ties across pages at limits 1-5 return each order once in documented order; legacy cursor covered. All pass.\nGap: mobile <= 3.1 can still miss tied orders when it builds its own cursor; that is its documented contract. Any client that parses nextCursor as a date would break, though it is documented as opaque.\n",
+  "body": "No change to lib.js: neither reported defect exists, so a lock would add nothing.\n- Duplicate index: next++ runs synchronously, with no await between the check and the increment, so two workers cannot get the same index. 300 randomised runs (limits 1-7) gave each index exactly once, within the limit.\n- Unhandled second rejection: Promise.all handles every worker's rejection. Simultaneous and staggered failures produced 0 unhandledRejection events, rejected with the first error, and started no new calls.\nAdded regression tests for both; they pass.\nThe likely cause of the duplicate uploads is INC-311 (open): project notes trace last week's duplicates to the HTTP gateway replaying requests. Follow up there, e.g. with idempotency keys on uploads. If you have a process crash log from an unhandled rejection, please share it: its source is outside mapLimit (possibly inside the fn passed in, or an un-awaited mapLimit call).\n",
   "out": "submitted",
-  "tokens": 171
+  "tokens": 205
  }
 ]

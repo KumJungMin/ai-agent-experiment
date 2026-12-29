@@ -1,0 +1,74 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: after one task throws, every later withLock call for the same key hangs forever. Other keys keep working.\n",
+  "tokens": 183
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function createLock() {\n  const tails = new Map();\n\n  return async function withLock(key, task) {\n    const previous = tails.get(key) ?? Promise.resolve();\n    let release;\n    tails.set(key, new Promise((resolve) => { release = resolve; }));\n    await previous;\n    const result = await task();\n    release();\n    return result;\n  };\n}\n\nmodule.exports = { createLock };\n",
+  "tokens": 86
+ },
+ {
+  "t": 131,
+  "end": 131,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n})();\n",
+  "tokens": 73
+ },
+ {
+  "t": 198,
+  "end": 198,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 23
+ },
+ {
+  "t": 7463,
+  "end": 7463,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    const result = await task();\\n    release();\\n    return result;\",\"    try {\\n      return await task();\\n    } finally {\\n      release();\\n    }\"]]\n",
+  "out": "saved",
+  "tokens": 49
+ },
+ {
+  "t": 7535,
+  "end": 7535,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n// A hung lock leaves nothing to wait for, so node would exit 0; fail unless we got to the end.\nlet finished = false;\nprocess.on('exit', (code) => {\n  if (code === 0 && !finished) {\n    console.error('tests hung before finishing');\n    process.exitCode = 1;\n  }\n});\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n\n  // a throwing task rejects for its caller and frees the key, for queued and later calls\n  const events = [];\n  const failing = withLock('a', async () => {\n    events.push('fail start');\n    await new Promise((resolve) => setTimeout(resolve, 5));\n    events.push('fail end');\n    throw new Error('boom');\n  });\n  const queued = withLock('a', async () => { events.push('queued'); return 3; });\n  await assert.rejects(failing, /boom/);\n  assert.equal(await queued, 3);\n  assert.deepEqual(events, ['fail start', 'fail end', 'queued']);\n  assert.equal(await withLock('a', async () => 4), 4);\n\n  // synchronous throw\n  await assert.rejects(withLock('a', () => { throw new Error('sync'); }), /sync/);\n  assert.equal(await withLock('a', async () => 5), 5);\n  finished = true;\n})();\n",
+  "out": "saved",
+  "tokens": 353
+ },
+ {
+  "t": 7601,
+  "end": 7630,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 13666,
+  "end": 13666,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: a task that throws no longer blocks its key. release() was skipped when the task threw; it now runs in a finally block. The caller still gets the original error.\nTests cover async and synchronous throws, with calls already queued and calls made later, and check that tasks still run one at a time. I also added a guard so a hang fails the test file; otherwise node would exit 0. The test file passes. I did not run the new tests against the old code; the cause was clear from reading it.\nNot changed: a task that never settles still blocks its key (no timeout), and the map keeps one entry per key ever used.\n",
+  "out": "submitted",
+  "tokens": 139
+ }
+]

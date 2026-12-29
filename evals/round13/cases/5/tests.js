@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
-const { toCsv } = require('./lib.js');
+const { latestRelease } = require('./lib.js');
 
-assert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\r\n1,Kim\r\n');
+assert.equal(latestRelease([]), null);
+assert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');

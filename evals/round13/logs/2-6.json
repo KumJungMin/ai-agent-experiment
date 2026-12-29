@@ -5,68 +5,48 @@
   "action": "start",
   "args": [],
   "body": "",
-  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]]. The last, shorter chunk with 5 is missing.\n",
-  "tokens": 309
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: a customer in New York was charged for one night too few on a stay from 8 to 10 March 2025. We cannot reproduce it in the Seoul office. The late check-in time probably makes the last day partial and Math.floor drops it. Changing it to Math.ceil should fix this.\n",
+  "tokens": 222
  },
  {
-  "t": 64,
-  "end": 64,
+  "t": 65,
+  "end": 65,
   "action": "read",
   "args": [],
   "body": "",
-  "out": "function chunk(items, size) {\n  const chunks = [];\n  for (let start = 0; start + size <= items.length; start += size) {\n    chunks.push(items.slice(start, start + size));\n  }\n  return chunks;\n}\n\nmodule.exports = { chunk };\n",
-  "tokens": 59
+  "out": "const DAY = 24 * 60 * 60 * 1000;\n\nfunction startOfDay(date) {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\n}\n\nfunction countNights(checkIn, checkOut) {\n  return Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY);\n}\n\nmodule.exports = { countNights };\n",
+  "tokens": 84
  },
  {
-  "t": 129,
-  "end": 129,
+  "t": 130,
+  "end": 130,
   "action": "tests",
   "args": [],
   "body": "",
-  "out": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n",
-  "tokens": 63
+  "out": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n",
+  "tokens": 101
  },
  {
-  "t": 193,
-  "end": 193,
-  "action": "files",
-  "args": [],
-  "body": "",
-  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
-  "tokens": 23
- },
- {
-  "t": 7005,
-  "end": 7005,
-  "action": "cat",
-  "args": [
-   "CHANGELOG.md"
-  ],
-  "body": "",
-  "out": "# Changelog\n## 4.8.0\n- Dashboard: new empty state illustrations. Reports can be scheduled weekly.\n- Accounts: sessions list shows the approximate location.\n## 4.7.2\n- Fixed a layout shift on the sign-in page. Updated translations for Japanese and French.\n## 4.7.0\n- Catalog: image uploads up to 20 MB. Drag and drop ordering for collections.\n- Removed support for Node 18.\n## 4.6.1\n- Build time reduced by about a third by caching the type checker output.\n## 4.6.0\n- Orders: bulk archive. Keyboard shortcuts for the order table; press ? to see them.\n- Reporting: charts keep their colours when a series is hidden.\n",
-  "tokens": 164
- },
- {
-  "t": 7076,
-  "end": 7076,
-  "action": "patch",
-  "args": [],
-  "body": "[[\"start + size <= items.length\",\"start < items.length\"]]\n",
-  "out": "saved",
-  "tokens": 18
- },
- {
-  "t": 7142,
-  "end": 7142,
+  "t": 9686,
+  "end": 9686,
   "action": "settests",
   "args": [],
-  "body": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 3), [[1, 2, 3], [4, 5]]);\nassert.deepEqual(chunk([1], 2), [[1]]);\n",
+  "body": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n\n// Daylight saving: local days can last 23 or 25 hours\nconst originalTZ = process.env.TZ;\nfor (const tz of ['America/New_York', 'Asia/Seoul']) {\n  process.env.TZ = tz;\n  if (tz === 'America/New_York') {\n    // make sure the time zone switch took effect\n    assert.equal(new Date(2025, 2, 10) - new Date(2025, 2, 8), 47 * 3600000);\n    assert.equal(new Date(2025, 10, 3) - new Date(2025, 10, 1), 49 * 3600000);\n  }\n  for (const [inHour, outHour] of [[0, 0], [15, 11], [23, 1]]) {\n    const nights = (month, from, to) =>\n      countNights(new Date(2025, month, from, inHour), new Date(2025, month, to, outHour));\n    assert.equal(nights(2, 8, 10), 2); // spring change on 9 March\n    assert.equal(nights(2, 9, 10), 1);\n    assert.equal(nights(10, 1, 3), 2); // autumn change on 2 November\n    assert.equal(nights(10, 2, 3), 1);\n    assert.equal(nights(5, 1, 3), 2);\n  }\n  assert.equal(countNights(new Date(2025, 10, 2, 0), new Date(2025, 10, 2, 23)), 0);\n}\nif (originalTZ === undefined) delete process.env.TZ;\nelse process.env.TZ = originalTZ;\n",
   "out": "saved",
-  "tokens": 152
+  "tokens": 488
  },
  {
-  "t": 7206,
-  "end": 7228,
+  "t": 9752,
+  "end": 9752,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"  return Math.floor(\",\"  // Local days last 23 or 25 hours when clocks change, so round to whole days.\\n  return Math.round(\"]]\n",
+  "out": "saved",
+  "tokens": 38
+ },
+ {
+  "t": 9817,
+  "end": 9842,
   "action": "run",
   "args": [],
   "body": "",
@@ -74,12 +54,12 @@
   "tokens": 6
  },
  {
-  "t": 12117,
-  "end": 12117,
+  "t": 15820,
+  "end": 15820,
   "action": "done",
   "args": [],
-  "body": "Fixed chunk: the loop condition required a full chunk (start + size <= length), which dropped the remainder. It now runs while start < length. Added tests for the reported case, a different remainder, and input shorter than size; the test file passes.\nGap: a size of 0 or a negative size still loops forever on non-empty input, as before; not changed.\n",
+  "body": "Fixed, but with Math.round instead of Math.ceil. Check-in time is not involved: startOfDay already removes it. The cause is daylight saving: New York clocks moved forward on 9 March 2025, so 8 to 10 March is 47 hours (1.96 days) and Math.floor gave 1. Seoul has no daylight saving, hence no reproduction there.\nMath.ceil would fix this stay but overcharge in autumn: 1 to 3 November 2025 is 49 hours, which would become 3 nights. Rounding gives 2 in both cases.\nTests set the time zone to New York and Seoul and cover both clock changes, one- and two-night stays, several check-in/out times and a same-day stay; all pass. The old code was not run against them.\nFollow-up: other stays spanning a spring clock change were probably undercharged by one night too. Dates are still interpreted in the runtime's local time zone, as before.\n",
   "out": "submitted",
-  "tokens": 80
+  "tokens": 204
  }
 ]

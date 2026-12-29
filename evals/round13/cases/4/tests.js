@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
-const { roundCents } = require('./lib.js');
+const { createSessionStore } = require('./lib.js');
 
-assert.equal(roundCents(1.2), 1);
-assert.equal(roundCents(1.5), 2);
-assert.equal(roundCents(1.7), 2);
+const store = createSessionStore();
+store.save('a', { user: 1 });
+assert.deepEqual(store.read('a'), { user: 1 });
+assert.equal(store.isActive('a'), true);
+store.end('a');
+assert.equal(store.read('a'), null);

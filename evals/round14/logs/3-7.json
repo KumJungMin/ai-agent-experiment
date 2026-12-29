@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: after one task throws, every later withLock call for the same key hangs forever. Other keys keep working.\n",
+  "tokens": 235
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function createLock() {\n  const tails = new Map();\n\n  return async function withLock(key, task) {\n    const previous = tails.get(key) ?? Promise.resolve();\n    let release;\n    tails.set(key, new Promise((resolve) => { release = resolve; }));\n    await previous;\n    const result = await task();\n    release();\n    return result;\n  };\n}\n\nmodule.exports = { createLock };\n",
+  "tokens": 86
+ },
+ {
+  "t": 149,
+  "end": 149,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n})();\n",
+  "tokens": 73
+ },
+ {
+  "t": 216,
+  "end": 216,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 23
+ },
+ {
+  "t": 9071,
+  "end": 9072,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n// A hanging lock would let the process exit with code 0, so require completion.\nlet finished = false;\nprocess.on('exit', (code) => {\n  if (code === 0 && !finished) {\n    console.error('tests did not finish: a withLock call hangs');\n    process.exitCode = 1;\n  }\n});\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n\n  // A failing task rejects its own call and releases the lock.\n  const boom = new Error('boom');\n  await assert.rejects(withLock('a', async () => { throw boom; }), boom);\n  assert.equal(await withLock('a', async () => 3), 3);\n  await assert.rejects(withLock('a', () => { throw boom; }), boom);\n  assert.equal(await withLock('a', async () => 4), 4);\n\n  // Calls queued behind a failing task still run one at a time and in order.\n  const log = [];\n  const job = (name, fail) => withLock('a', async () => {\n    log.push(`${name} start`);\n    await new Promise((resolve) => setTimeout(resolve, 5));\n    log.push(`${name} end`);\n    if (fail) throw boom;\n    return name;\n  });\n  const results = await Promise.allSettled([job('x', true), job('y', false), job('z', false)]);\n  assert.deepEqual(results.map((r) => r.value ?? r.reason), [boom, 'y', 'z']);\n  assert.deepEqual(log, ['x start', 'x end', 'y start', 'y end', 'z start', 'z end']);\n  finished = true;\n})();\n",
+  "out": "saved",
+  "tokens": 418
+ },
+ {
+  "t": 9148,
+  "end": 9170,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\ntests did not finish: a withLock call hangs\n",
+  "tokens": 17
+ },
+ {
+  "t": 9228,
+  "end": 9229,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    const result = await task();\\n    release();\\n    return result;\", \"    try {\\n      return await task();\\n    } finally {\\n      release();\\n    }\"]]\n",
+  "out": "saved",
+  "tokens": 49
+ },
+ {
+  "t": 9295,
+  "end": 9336,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 14844,
+  "end": 14844,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed and fixed: release() was skipped when the task threw, so later calls for that key waited forever. It now runs in a finally block; the error still reaches the failing call's caller.\nThe new test hung on the old code (reported as a failure by an exit guard, since Node would otherwise exit 0) and passes now. It covers async and sync throws, and calls queued behind a failing task still running in order, one at a time.\nGap: the map keeps one entry per key forever, as before; not in the ticket, left alone.\n",
+  "out": "submitted",
+  "tokens": 119
+ }
+]

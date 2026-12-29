@@ -1,5 +1,10 @@
 const assert = require('node:assert/strict');
-const { applyCoupon } = require('./lib.js');
+const { createSearch } = require('./lib.js');
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-assert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 10 }), { total: 2700, used: 300, left: 0 });
-assert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 500 }), { total: 2500, used: 500, left: 0 });
+(async () => {
+  const search = createSearch(async (query) => [query], 5);
+  search.input('a');
+  await sleep(25);
+  assert.deepEqual(search.state, { query: 'a', loading: false, results: ['a'], error: null });
+})();
