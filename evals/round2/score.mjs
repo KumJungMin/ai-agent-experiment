@@ -12,7 +12,7 @@ const outputs=JSON.parse(read(join(here,'outputs.json')))
 const node=process.execPath
 const rows=[]
 try {
-  execFileSync(node,['prepare.mjs',tmp,'../../skills/evidence-driven-development/SKILL.md','../neutral.txt'],{cwd:here})
+  execFileSync(node,['prepare.mjs',tmp,'../round5/v01.txt','../neutral.txt'],{cwd:here})
   execFileSync(node,['extra.mjs',tmp],{cwd:here})
   for(const [index,id] of [...'kpwujsmhv'].entries()){
     const dir=join(tmp,id)

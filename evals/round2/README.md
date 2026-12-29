@@ -31,7 +31,7 @@ node evals/round2/score.mjs
 이 명령은 임시 디렉터리에 과제를 복원하고 저장한 응답을 재채점한다. 새 모델 응답을 수집하려면 빈 경로를 지정하고 다음과 같이 준비한다.
 
 ```sh
-node evals/round2/prepare.mjs ./runs skills/evidence-driven-development/SKILL.md evals/neutral.txt
+node evals/round2/prepare.mjs ./runs evals/round5/v01.txt evals/neutral.txt
 # 대화별 start.txt를 수행하고 protocol.md의 배송비 두 메시지를 차례대로 보낸 후 실행
 node evals/round2/extra.mjs ./runs
 ```
