@@ -1,0 +1,8 @@
+{
+ "1":[["if (arguments.length > 2) decimals = undefined;",""],["bytes.toFixed(decimals)","Number(bytes.toFixed(decimals))"]],
+ "2":[["const mine = ++version;","const mine = version;"],["version++;\n      clearTimeout",";\n      clearTimeout"],["if (mine !== version) return;\n        state.error","state.error"]],
+ "4":[["{ ttl: rememberSeconds * 1000 }","rememberSeconds * 1000"],["cache.get(id) !== undefined","cache.has(id)"],["ttl: maxAgeSeconds * 1000","ttl: maxAgeSeconds"]],
+ "6":[["Math.round","Math.ceil"],["Math.round","Math.floor"]],
+ "7":[["Math.min(Number(match[2]), size)","Number(match[2])"],["length > 0 ?","true ?"],["size - length, end: size - 1","0, end: size - 1"]],
+ "8":[["if (cache.get(key) === pending) cache","cache"],["cache.set(key, pending);\n      pending.catch","pending.then(() => cache.set(key, pending), () => {});\n      return pending;\n      pending.catch"]]
+}

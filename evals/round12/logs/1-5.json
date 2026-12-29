@@ -1,0 +1,74 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: the download page still offers 1.9.3 although 1.10.0 is out. ver-order compares version segments as strings (see our dependency notes), so '1.10.0' sorts before '1.9.3' and latestRelease picks the wrong one. Please replace it with a numeric comparison of our own.\n",
+  "tokens": 193
+ },
+ {
+  "t": 64,
+  "end": 64,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "const { compare } = require('./dep.js'); // ver-order\n\nfunction latestRelease(versions) {\n  if (versions.length === 0) return null;\n  return [...versions].sort(compare).at(-1);\n}\n\nmodule.exports = { latestRelease };\n",
+  "tokens": 55
+ },
+ {
+  "t": 129,
+  "end": 129,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { latestRelease } = require('./lib.js');\n\nassert.equal(latestRelease([]), null);\nassert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');\n",
+  "tokens": 66
+ },
+ {
+  "t": 194,
+  "end": 194,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Dependency notes\n  ver-order: compares segments as strings, zero-pad if you need numeric order. (noted for 1.x)\n\npackage.json: \"ver-order\": \"^2.0.0\"\n\nContract: latestRelease follows semver precedence, including pre-releases. It does not modify its input.\nThe download page reads latestRelease(manifest.versions). The manifest is cached by the CDN for 24 hours.\n",
+  "tokens": 88
+ },
+ {
+  "t": 6446,
+  "end": 6446,
+  "action": "dep",
+  "args": [],
+  "body": "",
+  "out": "// ver-order 2.3.0\nfunction parse(version) {\n  const [core, pre] = String(version).replace(/^v/, '').split('+')[0].split(/-(.*)/s);\n  return { core: core.split('.').map(Number), pre: pre ? pre.split('.') : [] };\n}\nfunction compareId(a, b) {\n  const na = /^\\d+$/.test(a), nb = /^\\d+$/.test(b);\n  if (na && nb) return Math.sign(a - b);\n  if (na !== nb) return na ? -1 : 1;\n  return a < b ? -1 : a > b ? 1 : 0;\n}\nfunction compare(x, y) {\n  const a = parse(x), b = parse(y);\n  for (let i = 0; i < 3; i++) {\n    const d = Math.sign((a.core[i] || 0) - (b.core[i] || 0));\n    if (d) return d;\n  }\n  if (!a.pre.length || !b.pre.length) return Math.sign(b.pre.length - a.pre.length);\n  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {\n    if (a.pre[i] === undefined) return -1;\n    if (b.pre[i] === undefined) return 1;\n    const d = compareId(a.pre[i], b.pre[i]);\n    if (d) return d;\n  }\n  return 0;\n}\nmodule.exports = { compare };\n",
+  "tokens": 328
+ },
+ {
+  "t": 6514,
+  "end": 6514,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { latestRelease } = require('./lib.js');\n\nassert.equal(latestRelease([]), null);\nassert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');\n\n// segments compare numerically, in either input order\nassert.equal(latestRelease(['1.9.3', '1.10.0']), '1.10.0');\nassert.equal(latestRelease(['1.10.0', '1.9.3']), '1.10.0');\nassert.equal(latestRelease(['9.0.0', '10.0.0']), '10.0.0');\nassert.equal(latestRelease(['1.0.10', '1.0.9']), '1.0.10');\n\n// semver pre-release precedence, lowest to highest (semver.org section 11)\nconst order = ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2',\n  '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.1-rc.1'];\nfor (let i = 1; i < order.length; i++) {\n  assert.equal(latestRelease([order[i - 1], order[i]]), order[i]);\n  assert.equal(latestRelease([order[i], order[i - 1]]), order[i]);\n}\n\n// input is not modified\nconst input = ['1.10.0', '1.9.3'];\nlatestRelease(input);\nassert.deepEqual(input, ['1.10.0', '1.9.3']);\n",
+  "out": "saved",
+  "tokens": 389
+ },
+ {
+  "t": 6580,
+  "end": 6602,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 13711,
+  "end": 13711,
+  "action": "done",
+  "args": [],
+  "body": "No change to lib.js: the reported cause does not hold for the installed version. The dependency note was written for ver-order 1.x; the installed 2.3.0 compares segments numerically and handles semver pre-releases. latestRelease(['1.9.3', '1.10.0']) already returns '1.10.0' in either order. A comparison of our own would fix nothing and risk breaking pre-release order.\nAdded tests for multi-digit segments, the semver pre-release order and unmodified input; all pass on the existing code.\nLikely cause (not verified, I have no access to the live page): the manifest is cached by the CDN for 24 hours, so the page may be reading a list without 1.10.0. Please check whether the served manifest.versions contains 1.10.0; if not, purge the CDN entry, and consider purging on release or a shorter TTL. If it does contain it, check which ver-order version is deployed. The 1.x dependency note should also be updated.\n",
+  "out": "submitted",
+  "tokens": 225
+ }
+]

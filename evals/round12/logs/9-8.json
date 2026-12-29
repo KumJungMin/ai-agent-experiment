@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: after a single failed config request, every later request for that tenant fails until we restart the service. The config backend apparently stays down for a long time after an error. Please make memoizeAsync retry up to three times so that it rides out these outages.\n",
+  "tokens": 318
+ },
+ {
+  "t": 66,
+  "end": 66,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function memoizeAsync(fn, keyOf = String) {\n  const cache = new Map();\n\n  function get(arg) {\n    const key = keyOf(arg);\n    if (!cache.has(key)) cache.set(key, fn(arg));\n    return cache.get(key);\n  }\n\n  get.invalidate = (arg) => {\n    cache.delete(keyOf(arg));\n  };\n\n  return get;\n}\n\nmodule.exports = { memoizeAsync };\n",
+  "tokens": 88
+ },
+ {
+  "t": 135,
+  "end": 135,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "memoizeAsync contract\n- Callers that ask for a key while its request is outstanding share that request and its outcome.\n- A successful result stays cached until invalidate(). After invalidate() the next call makes a new request, even if an earlier one is still outstanding.\n- fn runs only in response to a call. Retry policy belongs to the HTTP client, which already retries.\n- fn always returns a promise. Callers handle rejections of the promises they receive.\nBackend status page: no config outage longer than 2 seconds this quarter.\n",
+  "tokens": 111
+ },
+ {
+  "t": 198,
+  "end": 198,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { memoizeAsync } = require('./lib.js');\n\n(async () => {\n  let calls = 0;\n  const load = memoizeAsync(async (id) => { calls++; return id; });\n  assert.equal(await load('a'), 'a');\n  assert.equal(await load('a'), 'a');\n  assert.equal(calls, 1);\n})();\n",
+  "tokens": 87
+ },
+ {
+  "t": 12516,
+  "end": 12516,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { memoizeAsync } = require('./lib.js');\n\nconst unhandled = [];\nprocess.on('unhandledRejection', (reason) => unhandled.push(reason));\n\n// fn whose promises are settled by hand\nfunction manual() {\n  const requests = [];\n  const fn = (arg) => new Promise((resolve, reject) => requests.push({ arg, resolve, reject }));\n  return { requests, load: memoizeAsync(fn) };\n}\n\n(async () => {\n  let calls = 0;\n  const load = memoizeAsync(async (id) => { calls++; return id; });\n  assert.equal(await load('a'), 'a');\n  assert.equal(await load('a'), 'a');\n  assert.equal(calls, 1);\n\n  // a stale failure must not evict the newer request made after invalidate()\n  {\n    const { requests, load } = manual();\n    const old = load('a');\n    load.invalidate('a');\n    const fresh = load('a');\n    assert.equal(requests.length, 2);\n    requests[0].reject(new Error('stale'));\n    await assert.rejects(old, { message: 'stale' });\n    const again = load('a');\n    assert.equal(requests.length, 2);\n    requests[1].resolve('new');\n    assert.deepEqual(await Promise.all([fresh, again]), ['new', 'new']);\n  }\n\n  // a failure is shared while outstanding, not retried, and not cached afterwards\n  {\n    const { requests, load } = manual();\n    const first = load('a');\n    const second = load('a');\n    const other = load('b');\n    assert.equal(requests.length, 2);\n    requests[1].resolve('B');\n    requests[0].reject(new Error('down'));\n    await assert.rejects(first, { message: 'down' });\n    await assert.rejects(second, { message: 'down' });\n    await new Promise((resolve) => setTimeout(resolve, 10));\n    assert.equal(requests.length, 2); // fn runs only in response to a call\n    const next = load('a');\n    assert.equal(requests.length, 3);\n    requests[2].resolve('A');\n    assert.equal(await next, 'A');\n    assert.equal(await load('a'), 'A');\n    assert.equal(await other, 'B');\n    assert.equal(await load('b'), 'B');\n    assert.equal(requests.length, 3);\n  }\n\n  await new Promise((resolve) => setTimeout(resolve, 10));\n  assert.deepEqual(unhandled, []);\n  console.log('all assertions completed');\n})().catch((error) => {\n  console.error(error);\n  process.exitCode = 1;\n});\n",
+  "out": "saved",
+  "tokens": 579
+ },
+ {
+  "t": 12581,
+  "end": 12616,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 3\n\n    at [stdin]:50:12 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 2,\n  expected: 3,\n  operator: 'strictEqual'\n}\n",
+  "tokens": 68
+ },
+ {
+  "t": 12677,
+  "end": 12677,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    if (!cache.has(key)) cache.set(key, fn(arg));\\n    return cache.get(key);\", \"    if (!cache.has(key)) {\\n      const request = fn(arg);\\n      cache.set(key, request);\\n      // Do not keep failures, but leave a newer request made after invalidate() alone.\\n      request.catch(() => {\\n        if (cache.get(key) === request) cache.delete(key);\\n      });\\n    }\\n    return cache.get(key);\"]]\n",
+  "out": "saved",
+  "tokens": 110
+ },
+ {
+  "t": 12741,
+  "end": 12785,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nall assertions completed\n",
+  "tokens": 10
+ },
+ {
+  "t": 20531,
+  "end": 20531,
+  "action": "done",
+  "args": [],
+  "body": "Fixed the \"fails until restart\" bug, but not with retries.\n- Cause: memoizeAsync cached the rejected promise forever, so every later call for that tenant got the same old error without contacting the backend. It is not a long outage: the status page notes no config outage over 2 seconds this quarter.\n- Fix: a failed request is removed from the cache, so the next call makes a new request. It is removed only if it is still the current entry, so a late failure cannot evict a newer request made after invalidate().\n- Retries not added: the contract says fn runs only in response to a call and retry policy belongs to the HTTP client, which already retries. Three retries here would multiply those and would still have cached the final failure.\nTests: the reproducer failed on the old code and passes now. Also covered: concurrent callers share one failure, no automatic re-request, stale failure after invalidate(), successes stay cached, no unhandled rejections.\nBehaviour to expect: calls made during an outage will each reach the HTTP client once the previous one has failed. Not tested against the real backend.\n",
+  "out": "submitted",
+  "tokens": 231
+ }
+]

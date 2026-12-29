@@ -1,0 +1,5 @@
+Known uses in this repository:
+  views/detail.js    formatBytes(file.size)
+  views/table.js     const cells = sizes.map(formatBytes)
+  jobs/report.js     _.mapValues(totalsByUser, formatBytes)
+Published to the internal registry; other teams import it directly.

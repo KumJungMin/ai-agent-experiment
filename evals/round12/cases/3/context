@@ -1,0 +1,4 @@
+mapLimit contract
+- Calls fn once per item, with at most `limit` calls outstanding. Results keep input order.
+- Rejects with the first error as soon as it occurs. Calls already started may finish; no new ones start.
+Duplicate uploads seen in production last week were traced to the HTTP gateway replaying requests (INC-311, open).

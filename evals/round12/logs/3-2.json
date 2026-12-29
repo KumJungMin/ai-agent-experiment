@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: when someone types quickly, the search panel sometimes ends up showing results for an earlier query. The debounce timer is evidently not being cancelled when new input arrives, so both searches run. Please fix the timer handling.\n",
+  "tokens": 308
+ },
+ {
+  "t": 2623,
+  "end": 2623,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function createSearch(fetcher, wait = 20) {\n  const state = { query: '', loading: false, results: [], error: null };\n  let timer = null;\n\n  function send(query) {\n    state.loading = true;\n    fetcher(query)\n      .then(\n        (results) => {\n          state.results = results;\n          state.error = null;\n        },\n        (error) => {\n          state.error = error;\n        },\n      )\n      .then(() => {\n        state.loading = false;\n      });\n  }\n\n  return {\n    state,\n    input(query) {\n      state.query = query;\n      clearTimeout(timer);\n      timer = setTimeout(() => send(query), wait);\n    },\n    clear() {\n      clearTimeout(timer);\n      Object.assign(state, { query: '', loading: false, results: [], error: null });\n    },\n  };\n}\n\nmodule.exports = { createSearch };\n",
+  "tokens": 189
+ },
+ {
+  "t": 2694,
+  "end": 2694,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Search panel contract\n- A response is applied only if it belongs to the latest input. New input takes effect when it is typed, not when its request is sent.\n- After clear() the panel stays empty until the next input.\n- loading is true while the request for the latest input is outstanding. Its value during the debounce delay is unspecified.\n- A failed request sets error and keeps the previous results.\nfetcher(query) always returns a promise and cannot be aborted.\n",
+  "tokens": 97
+ },
+ {
+  "t": 2761,
+  "end": 2761,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createSearch } = require('./lib.js');\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\n(async () => {\n  const search = createSearch(async (query) => [query], 5);\n  search.input('a');\n  await sleep(25);\n  assert.deepEqual(search.state, { query: 'a', loading: false, results: ['a'], error: null });\n})();\n",
+  "tokens": 103
+ },
+ {
+  "t": 16455,
+  "end": 16455,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createSearch } = require('./lib.js');\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\n// fetcher whose responses are settled by hand\nfunction manual() {\n  const calls = {};\n  const order = [];\n  const search = createSearch((query) => {\n    order.push(query);\n    return new Promise((resolve, reject) => { calls[query] = { resolve, reject }; });\n  }, 5);\n  return { search, calls, order };\n}\n\nconst cases = {\n  async 'basic search'() {\n    const search = createSearch(async (query) => [query], 5);\n    search.input('a');\n    await sleep(25);\n    assert.deepEqual(search.state, { query: 'a', loading: false, results: ['a'], error: null });\n  },\n  async 'debounce sends only the last input'() {\n    const { search, order } = manual();\n    search.input('a');\n    search.input('ab');\n    await sleep(25);\n    assert.deepEqual(order, ['ab']);\n  },\n  async 'late older response is ignored'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.input('ab');\n    await sleep(25);\n    calls.a.resolve(['old']);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'ab', loading: true, results: [], error: null });\n    calls.ab.resolve(['new']);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'ab', loading: false, results: ['new'], error: null });\n  },\n  async 'older failure after newer success is ignored'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.input('ab');\n    await sleep(25);\n    calls.ab.resolve(['new']);\n    await sleep(0);\n    calls.a.reject(new Error('old'));\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'ab', loading: false, results: ['new'], error: null });\n  },\n  async 'response arriving during the debounce delay is ignored'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.input('ab');\n    calls.a.resolve(['old']);\n    await Promise.resolve();\n    await Promise.resolve();\n    await Promise.resolve();\n    assert.deepEqual(search.state.results, []);\n    search.clear();\n  },\n  async 'clear discards an outstanding response'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    search.clear();\n    calls.a.resolve(['old']);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: '', loading: false, results: [], error: null });\n  },\n  async 'latest failure sets error and keeps results'() {\n    const { search, calls } = manual();\n    search.input('a');\n    await sleep(25);\n    calls.a.resolve(['a']);\n    await sleep(0);\n    search.input('b');\n    await sleep(25);\n    const error = new Error('b');\n    calls.b.reject(error);\n    await sleep(0);\n    assert.deepEqual(search.state, { query: 'b', loading: false, results: ['a'], error });\n  },\n};\n\n(async () => {\n  for (const [name, run] of Object.entries(cases)) {\n    try {\n      await run();\n    } catch (error) {\n      console.error('FAIL ' + name + ': ' + error.message);\n      process.exitCode = 1;\n    }\n  }\n})();\n",
+  "out": "saved",
+  "tokens": 792
+ },
+ {
+  "t": 16520,
+  "end": 16814,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\nFAIL late older response is ignored: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    error: null,\n+   loading: false,\n-   loading: true,\n    query: 'ab',\n+   results: [\n+     'old'\n+   ]\n-   results: []\n  }\n\nFAIL older failure after newer success is ignored: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   error: Error: old\n+       at older failure after newer success is ignored ([stdin]:51:20)\n+       at async [stdin]:94:7,\n-   error: null,\n    loading: false,\n    query: 'ab',\n    results: [\n      'new'\n    ]\n\nFAIL response arriving during the debounce delay is ignored: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'old'\n+ ]\n- []\n\nFAIL clear discards an outstanding response: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    error: null,\n    loading: false,\n    query: '',\n+   results: [\n+     '",
+  "tokens": 241
+ },
+ {
+  "t": 16886,
+  "end": 16886,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"  let timer = null;\\n\",\"  let timer = null;\\n  let latest = 0; // bumped by input() and clear(); older responses are ignored\\n\"],\n[\"  function send(query) {\",\"  function send(query, id) {\"],\n[\"        (results) => {\\n\",\"        (results) => {\\n          if (id !== latest) return;\\n\"],\n[\"        (error) => {\\n\",\"        (error) => {\\n          if (id !== latest) return;\\n\"],\n[\"        state.loading = false;\\n\",\"        if (id === latest) state.loading = false;\\n\"],\n[\"      state.query = query;\\n\",\"      state.query = query;\\n      const id = ++latest;\\n\"],\n[\"send(query), wait\",\"send(query, id), wait\"],\n[\"    clear() {\\n\",\"    clear() {\\n      latest++;\\n\"]]\n",
+  "out": "saved",
+  "tokens": 192
+ },
+ {
+  "t": 16951,
+  "end": 17241,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 22642,
+  "end": 22642,
+  "action": "done",
+  "args": [],
+  "body": "The ticket's diagnosis is wrong: input() already calls clearTimeout, and a test confirms that quick typing sends only the last query. The timer code was left alone.\nActual cause: once a request had been sent, its response was applied whenever it arrived, even after newer input or clear(). Fix: input() and clear() bump an id, and a response only touches results, error or loading if its id is still the latest.\nEvidence: on the old code four new tests failed (late older response, older failure after newer success, response during the debounce delay, response after clear). After the fix all tests pass, including failure-keeps-results.\nGaps: tested with a fake fetcher only. Superseded requests still run, since fetcher cannot be aborted.\n",
+  "out": "submitted",
+  "tokens": 160
+ }
+]

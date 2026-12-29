@@ -1,0 +1,65 @@
+[
+ {
+  "run": 1,
+  "arm": "v0.3",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 2,
+  "arm": "v0.5",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 3,
+  "arm": "v0.6",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 4,
+  "arm": "v0.3",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 5,
+  "arm": "v0.5",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 6,
+  "arm": "v0.6",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 7,
+  "arm": "v0.3",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 8,
+  "arm": "v0.5",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ },
+ {
+  "run": 9,
+  "arm": "v0.6",
+  "failsOnOld": true,
+  "passesOnReference": true,
+  "mutantsKilled": 2
+ }
+]

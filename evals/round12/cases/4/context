@@ -1,0 +1,11 @@
+Session store contract
+- A session expires maxAgeSeconds after save(), or rememberSeconds after save() when that is given.
+- Once expired, read() returns null and isActive() returns false. Neither call extends a session.
+- `now` returns milliseconds and is injectable for tests.
+
+docs/caching.md (last edited two years ago)
+  new Cache({ max, maxAge })      maxAge in ms
+  cache.set(key, value, maxAge)   per-entry override in ms
+  cache.has(key)                  false for expired entries
+
+package.json: "mini-cache": "^7.0.0"

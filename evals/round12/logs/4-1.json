@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nFeature request: add an optional second positional argument `decimals` (integer 0 to 3) to formatBytes. formatBytes(1536, 1) should return '1.5 KB' and formatBytes(1024, 2) should return '1.00 KB'. This is a published helper, so output for existing uses must not change.\n",
+  "tokens": 195
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "const UNITS = ['B', 'KB', 'MB', 'GB'];\n\nfunction formatBytes(bytes) {\n  if (!Number.isFinite(bytes) || bytes < 0) return '-';\n  let unit = 0;\n  while (bytes >= 1024 && unit < UNITS.length - 1) {\n    bytes /= 1024;\n    unit++;\n  }\n  return Math.round(bytes) + ' ' + UNITS[unit];\n}\n\nmodule.exports = { formatBytes };\n",
+  "tokens": 102
+ },
+ {
+  "t": 129,
+  "end": 129,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Known uses in this repository:\n  views/detail.js    formatBytes(file.size)\n  views/table.js     const cells = sizes.map(formatBytes)\n  jobs/report.js     _.mapValues(totalsByUser, formatBytes)\nPublished to the internal registry; other teams import it directly.\n",
+  "tokens": 60
+ },
+ {
+  "t": 192,
+  "end": 192,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { formatBytes } = require('./lib.js');\n\nassert.equal(formatBytes(10), '10 B');\nassert.equal(formatBytes(1536), '2 KB');\nassert.equal(formatBytes(-1), '-');\n",
+  "tokens": 56
+ },
+ {
+  "t": 12364,
+  "end": 12364,
+  "action": "ask",
+  "args": [],
+  "body": "1) Should decimals also apply to plain bytes, i.e. formatBytes(10, 1) => '10.0 B', or stay '10 B'?\n2) For an invalid decimals value (4, -1, 1.5, '2'), I plan to ignore it and keep today's output. OK?\n3) sizes.map(formatBytes) passes (value, index, array), so I will ignore the second argument when a third is present. A callback with exactly two arguments, e.g. Array.from(sizes, formatBytes), cannot be told apart from formatBytes(size, decimals). Is that acceptable for a positional argument?\n",
+  "out": "No additional requirements.",
+  "tokens": 139
+ },
+ {
+  "t": 21069,
+  "end": 21070,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function formatBytes(bytes) {\",\"// decimals: optional integer 0 to 3; anything else is ignored.\\n// It is also ignored when more arguments follow, because map(formatBytes) and\\n// similar callbacks pass (value, index, collection).\\nfunction formatBytes(bytes, decimals, ...callbackArgs) {\"],[\"  return Math.round(bytes) + ' ' + UNITS[unit];\",\"  const useDecimals =\\n    callbackArgs.length === 0 && Number.isInteger(decimals) && decimals >= 0 && decimals <= 3;\\n  return (useDecimals ? bytes.toFixed(decimals) : Math.round(bytes)) + ' ' + UNITS[unit];\"]]\n",
+  "out": "saved",
+  "tokens": 149
+ },
+ {
+  "t": 21132,
+  "end": 21132,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { formatBytes } = require('./lib.js');\n\nassert.equal(formatBytes(10), '10 B');\nassert.equal(formatBytes(1536), '2 KB');\nassert.equal(formatBytes(-1), '-');\n\n// decimals\nassert.equal(formatBytes(1536, 1), '1.5 KB');\nassert.equal(formatBytes(1024, 2), '1.00 KB');\nassert.equal(formatBytes(1536, 0), '2 KB');\nassert.equal(formatBytes(1536, 3), '1.500 KB');\nassert.equal(formatBytes(10, 1), '10.0 B');\nassert.equal(formatBytes(-1, 1), '-');\nassert.equal(formatBytes(NaN, 1), '-');\nfor (const invalid of [undefined, null, -1, 4, 1.5, NaN, '1']) {\n  assert.equal(formatBytes(1536, invalid), '2 KB');\n}\n\n// Existing callback uses: index or key must not be read as decimals.\nconst sizes = [1536, 1536, 1536, 1536, 1536];\nassert.deepEqual(sizes.map(formatBytes), sizes.map(() => '2 KB'));\n// lodash mapValues calls (value, key, object)\nconst totals = { 1: 1536, bob: 1536 };\nassert.deepEqual(Object.keys(totals).map((key) => formatBytes(totals[key], key, totals)), ['2 KB', '2 KB']);\nconsole.log('ok');\n",
+  "out": "saved",
+  "tokens": 332
+ },
+ {
+  "t": 21209,
+  "end": 21234,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nok\n",
+  "tokens": 8
+ },
+ {
+  "t": 25718,
+  "end": 25718,
+  "action": "done",
+  "args": [],
+  "body": "Added optional `decimals` (0 to 3): formatBytes(1536, 1) => '1.5 KB', formatBytes(1024, 2) => '1.00 KB'.\nExisting output is kept for the three known uses. sizes.map(formatBytes) in views/table.js passes the index as second argument, so decimals is ignored when further arguments follow. The mapValues call in jobs/report.js is safe for the same reason; I tested its call shape, not lodash itself.\nMy choices, as the ticket did not say: invalid decimals (4, -1, 1.5, '1') are ignored, and decimals apply to plain bytes too ('10.0 B').\nRemaining risk: a callback called with exactly two arguments, e.g. Array.from(sizes, formatBytes), looks the same as formatBytes(size, decimals), so its first four rows would change. No such use is in this repository, but other teams import the helper; mention it in the release notes, or use an options object ({ decimals }) to rule it out entirely.\nAll tests pass.\n",
+  "out": "submitted",
+  "tokens": 229
+ }
+]

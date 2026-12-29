@@ -1,0 +1,74 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: when someone types quickly, the search panel sometimes ends up showing results for an earlier query. The debounce timer is evidently not being cancelled when new input arrives, so both searches run. Please fix the timer handling.\n",
+  "tokens": 203
+ },
+ {
+  "t": 58,
+  "end": 58,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function createSearch(fetcher, wait = 20) {\n  const state = { query: '', loading: false, results: [], error: null };\n  let timer = null;\n\n  function send(query) {\n    state.loading = true;\n    fetcher(query)\n      .then(\n        (results) => {\n          state.results = results;\n          state.error = null;\n        },\n        (error) => {\n          state.error = error;\n        },\n      )\n      .then(() => {\n        state.loading = false;\n      });\n  }\n\n  return {\n    state,\n    input(query) {\n      state.query = query;\n      clearTimeout(timer);\n      timer = setTimeout(() => send(query), wait);\n    },\n    clear() {\n      clearTimeout(timer);\n      Object.assign(state, { query: '', loading: false, results: [], error: null });\n    },\n  };\n}\n\nmodule.exports = { createSearch };\n",
+  "tokens": 189
+ },
+ {
+  "t": 121,
+  "end": 121,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Search panel contract\n- A response is applied only if it belongs to the latest input. New input takes effect when it is typed, not when its request is sent.\n- After clear() the panel stays empty until the next input.\n- loading is true while the request for the latest input is outstanding. Its value during the debounce delay is unspecified.\n- A failed request sets error and keeps the previous results.\nfetcher(query) always returns a promise and cannot be aborted.\n",
+  "tokens": 97
+ },
+ {
+  "t": 189,
+  "end": 189,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createSearch } = require('./lib.js');\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\n(async () => {\n  const search = createSearch(async (query) => [query], 5);\n  search.input('a');\n  await sleep(25);\n  assert.deepEqual(search.state, { query: 'a', loading: false, results: ['a'], error: null });\n})();\n",
+  "tokens": 103
+ },
+ {
+  "t": 12091,
+  "end": 12091,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"  let timer = null;\\n\\n  function send(query) {\",\"  let timer = null;\\n  let latest = 0; // bumped by input() and clear(); responses from older inputs are ignored\\n\\n  function send(query, id) {\"],\n[\"        (results) => {\\n\",\"        (results) => {\\n          if (id !== latest) return;\\n\"],\n[\"        (error) => {\\n\",\"        (error) => {\\n          if (id !== latest) return;\\n\"],\n[\"        state.loading = false;\\n      });\",\"        if (id === latest) state.loading = false;\\n      });\"],\n[\"      state.query = query;\\n      clearTimeout(timer);\\n      timer = setTimeout(() => send(query), wait);\",\"      const id = ++latest;\\n      state.query = query;\\n      clearTimeout(timer);\\n      timer = setTimeout(() => send(query, id), wait);\"],\n[\"    clear() {\\n\",\"    clear() {\\n      latest++;\\n\"]]\n",
+  "out": "saved",
+  "tokens": 222
+ },
+ {
+  "t": 12117,
+  "end": 12117,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createSearch } = require('./lib.js');\nconst sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nfunction setup() {\n  const requests = {};\n  const search = createSearch(\n    (query) => new Promise((resolve, reject) => { requests[query] = { resolve, reject }; }),\n    5,\n  );\n  const type = async (query) => { search.input(query); await sleep(25); };\n  return { requests, search, state: search.state, type };\n}\n\n(async () => {\n  const search = createSearch(async (query) => [query], 5);\n  search.input('a');\n  await sleep(25);\n  assert.deepEqual(search.state, { query: 'a', loading: false, results: ['a'], error: null });\n\n  // debounce: only the last of several quick inputs is sent\n  {\n    const { requests, search, type } = setup();\n    search.input('a');\n    search.input('ab');\n    await type('abc');\n    assert.deepEqual(Object.keys(requests), ['abc']);\n  }\n  // reported bug: an older response (or failure) arrives before or after the newer one\n  for (const settle of [(r) => r.resolve(['old']), (r) => r.reject(new Error('old'))]) {\n    const { requests, state, type } = setup();\n    await type('a');\n    await type('b');\n    await type('c');\n    settle(requests.a);\n    await sleep(0);\n    assert.deepEqual(state, { query: 'c', loading: true, results: [], error: null });\n    requests.c.resolve(['c']);\n    await sleep(0);\n    settle(requests.b);\n    await sleep(0);\n    assert.deepEqual(state, { query: 'c', loading: false, results: ['c'], error: null });\n  }\n  // new input counts when typed, even before its request is sent\n  {\n    const { requests, search, state, type } = setup();\n    await type('a');\n    search.input('b');\n    requests.a.resolve(['a']);\n    await Promise.resolve().then(() => {}).then(() => {});\n    assert.deepEqual(state.results, []);\n    search.clear();\n  }\n  // clear() drops outstanding responses\n  for (const settle of [(r) => r.resolve(['a']), (r) => r.reject(new Error('a'))]) {\n    const { requests, search, state, type } = setup();\n    await type('a');\n    search.clear();\n    settle(requests.a);\n    await sleep(0);\n    assert.deepEqual(state, { query: '', loading: false, results: [], error: null });\n  }\n  // a current failure sets error and keeps the previous results\n  {\n    const { requests, state, type } = setup();\n    await type('a');\n    requests.a.resolve(['a']);\n    await sleep(0);\n    await type('b');\n    const error = new Error('b');\n    requests.b.reject(error);\n    await sleep(0);\n    assert.deepEqual(state, { query: 'b', loading: false, results: ['a'], error });\n  }\n  console.log('all passed');\n})();\n",
+  "out": "saved",
+  "tokens": 689
+ },
+ {
+  "t": 12139,
+  "end": 12513,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nall passed\n",
+  "tokens": 9
+ },
+ {
+  "t": 18998,
+  "end": 18998,
+  "action": "done",
+  "args": [],
+  "body": "Fixed, but the timer was not the cause: input() already cancels the pending debounce timer, and a test confirms quick typing sends only the last query. The bug is out-of-order responses: when typing pauses longer than the debounce, two requests are outstanding, and whichever finished last overwrote the panel. The fetcher cannot be aborted, so the old response still arrives.\nEach input() and clear() now invalidates earlier requests; their results, errors and loading changes are ignored. The debounce is unchanged. This also stops old results reappearing after clear().\nTests cover older successes and failures arriving before/after the newer response, input during the debounce delay, clear(), and a current failure keeping previous results; all pass. I did not run the new tests against the old code; the cause was clear from reading it. Not tested in the real UI.\n",
+  "out": "submitted",
+  "tokens": 177
+ }
+]

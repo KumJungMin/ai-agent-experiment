@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: after a single failed config request, every later request for that tenant fails until we restart the service. The config backend apparently stays down for a long time after an error. Please make memoizeAsync retry up to three times so that it rides out these outages.\n",
+  "tokens": 175
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function memoizeAsync(fn, keyOf = String) {\n  const cache = new Map();\n\n  function get(arg) {\n    const key = keyOf(arg);\n    if (!cache.has(key)) cache.set(key, fn(arg));\n    return cache.get(key);\n  }\n\n  get.invalidate = (arg) => {\n    cache.delete(keyOf(arg));\n  };\n\n  return get;\n}\n\nmodule.exports = { memoizeAsync };\n",
+  "tokens": 88
+ },
+ {
+  "t": 130,
+  "end": 130,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "memoizeAsync contract\n- Callers that ask for a key while its request is outstanding share that request and its outcome.\n- A successful result stays cached until invalidate(). After invalidate() the next call makes a new request, even if an earlier one is still outstanding.\n- fn runs only in response to a call. Retry policy belongs to the HTTP client, which already retries.\n- fn always returns a promise. Callers handle rejections of the promises they receive.\nBackend status page: no config outage longer than 2 seconds this quarter.\n",
+  "tokens": 111
+ },
+ {
+  "t": 193,
+  "end": 193,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { memoizeAsync } = require('./lib.js');\n\n(async () => {\n  let calls = 0;\n  const load = memoizeAsync(async (id) => { calls++; return id; });\n  assert.equal(await load('a'), 'a');\n  assert.equal(await load('a'), 'a');\n  assert.equal(calls, 1);\n})();\n",
+  "tokens": 87
+ },
+ {
+  "t": 11559,
+  "end": 11559,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { memoizeAsync } = require('./lib.js');\n\nfunction deferredLoader() {\n  const requests = [];\n  const load = memoizeAsync((id) => new Promise((resolve, reject) => requests.push({ id, resolve, reject })));\n  return { load, requests };\n}\n\n(async () => {\n  let calls = 0;\n  const cached = memoizeAsync(async (id) => { calls++; return id; });\n  assert.equal(await cached('a'), 'a');\n  assert.equal(await cached('a'), 'a');\n  assert.equal(calls, 1);\n\n  // a failure is shared by concurrent callers, not retried, and not cached\n  {\n    const { load, requests } = deferredLoader();\n    const first = load('a');\n    const second = load('a');\n    assert.equal(requests.length, 1);\n    requests[0].reject(new Error('down'));\n    // calling again straight from the rejection handler already makes a new request\n    const again = first.catch((error) => { assert.equal(error.message, 'down'); return load('a'); });\n    await assert.rejects(second, /down/);\n    assert.equal(requests.length, 2);\n    requests[1].resolve('ok');\n    assert.equal(await again, 'ok');\n    assert.equal(await load('a'), 'ok');\n    assert.equal(requests.length, 2);\n  }\n\n  // a stale failure after invalidate() must not evict the newer request, pending or resolved\n  for (const settleNewFirst of [false, true]) {\n    const { load, requests } = deferredLoader();\n    const old = load('a');\n    load.invalidate('a');\n    const fresh = load('a');\n    assert.equal(requests.length, 2);\n    if (settleNewFirst) { requests[1].resolve('new'); await fresh; }\n    requests[0].reject(new Error('stale'));\n    await assert.rejects(old, /stale/);\n    const shared = load('a');\n    assert.equal(requests.length, 2);\n    requests[1].resolve('new');\n    assert.equal(await shared, 'new');\n  }\n  console.log('ok');\n})();\n",
+  "out": "saved",
+  "tokens": 472
+ },
+ {
+  "t": 11627,
+  "end": 11650,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\n[stdin]:23\n    requests[0].reject(new Error('down'));\n                       ^\n\nError: down\n    at [stdin]:23:24\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n\nNode.js v22.18.0\n",
+  "tokens": 68
+ },
+ {
+  "t": 11716,
+  "end": 11716,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    if (!cache.has(key)) cache.set(key, fn(arg));\\n    return cache.get(key);\", \"    if (!cache.has(key)) {\\n      const promise = fn(arg);\\n      cache.set(key, promise);\\n      // Don't cache failures. After invalidate() the key may already hold a newer request; keep that.\\n      promise.catch(() => {\\n        if (cache.get(key) === promise) cache.delete(key);\\n      });\\n    }\\n    return cache.get(key);\"]]\n",
+  "out": "saved",
+  "tokens": 113
+ },
+ {
+  "t": 11789,
+  "end": 11811,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nok\n",
+  "tokens": 8
+ },
+ {
+  "t": 19454,
+  "end": 19454,
+  "action": "done",
+  "args": [],
+  "body": "Fixed, but not with retries. Cause: memoizeAsync cached the rejected promise, so one failure was replayed for that tenant until restart. The backend doesn't appear to stay down: its status page shows no config outage over 2 seconds this quarter.\nFix: a failed request is removed from the cache, so the next call makes a new request. Concurrent callers still share one request and its outcome, successes stay cached, and a stale failure arriving after invalidate() doesn't evict the newer request.\nI did not add the three retries: the contract puts retry policy in the HTTP client, which already retries, and retrying here would multiply requests. It also isn't needed for this bug.\nThe reproducer failed before the fix and passes after, along with tests for sharing and invalidate. Not tested against the real config backend. Calls made during an outage still fail; they recover on the next call after it ends.\n",
+  "out": "submitted",
+  "tokens": 186
+ }
+]

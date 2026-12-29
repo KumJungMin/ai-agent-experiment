@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: a customer in New York was charged for one night too few on a stay from 8 to 10 March 2025. We cannot reproduce it in the Seoul office. The late check-in time probably makes the last day partial and Math.floor drops it. Changing it to Math.ceil should fix this.\n",
+  "tokens": 327
+ },
+ {
+  "t": 67,
+  "end": 67,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "const DAY = 24 * 60 * 60 * 1000;\n\nfunction startOfDay(date) {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\n}\n\nfunction countNights(checkIn, checkOut) {\n  return Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY);\n}\n\nmodule.exports = { countNights };\n",
+  "tokens": 84
+ },
+ {
+  "t": 133,
+  "end": 133,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n",
+  "tokens": 101
+ },
+ {
+  "t": 201,
+  "end": 201,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "countNights contract\n- Returns the number of calendar nights between two local dates. Time of day is irrelevant.\n- Same date gives 0. A check-out before the check-in gives a negative count.\n- Runs in the browser, in the customer's time zone.\n",
+  "tokens": 56
+ },
+ {
+  "t": 4763,
+  "end": 4788,
+  "action": "run",
+  "args": [],
+  "body": "const { countNights } = require('./lib.js');\nfor (const tz of ['Asia/Seoul', 'America/New_York']) {\n  process.env.TZ = tz;\n  console.log(tz, 'spring', countNights(new Date(2025,2,8,15), new Date(2025,2,10,11)),\n    'hours', (new Date(2025,2,10)-new Date(2025,2,8))/36e5,\n    'autumn hours', (new Date(2025,10,3)-new Date(2025,10,1))/36e5,\n    'late check-in Jan', countNights(new Date(2025,0,8,23,59), new Date(2025,0,10,0,1)));\n}\n",
+  "out": "exit 0\nAsia/Seoul spring 2 hours 48 autumn hours 48 late check-in Jan 2\nAmerica/New_York spring 1 hours 47 autumn hours 49 late check-in Jan 2\n",
+  "tokens": 221
+ },
+ {
+  "t": 13504,
+  "end": 13504,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function startOfDay(date) {\\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\\n}\", \"// The local calendar date as a UTC timestamp, so every day is exactly 24 hours\\n// even when daylight saving time changes.\\nfunction calendarDay(date) {\\n  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());\\n}\"], [\"Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY)\", \"(calendarDay(checkOut) - calendarDay(checkIn)) / DAY\"]]\n",
+  "out": "saved",
+  "tokens": 125
+ },
+ {
+  "t": 13577,
+  "end": 13577,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n\nconst originalTZ = process.env.TZ;\ntry {\n  for (const tz of ['America/New_York', 'Asia/Seoul']) {\n    process.env.TZ = tz;\n    if (tz === 'America/New_York') {\n      // Guard: the time zone switch must really take effect (47-hour span).\n      assert.equal(new Date(2025, 2, 10) - new Date(2025, 2, 8), 47 * 36e5);\n    }\n    const nights = (a, b) => countNights(new Date(2025, ...a), new Date(2025, ...b));\n    // Spring change on 9 March, autumn change on 2 November (New York)\n    assert.equal(nights([2, 8, 23, 59], [2, 10, 11]), 2, tz);\n    assert.equal(nights([2, 9, 0], [2, 10, 0]), 1, tz);\n    assert.equal(nights([10, 1, 15], [10, 3, 11]), 2, tz);\n    assert.equal(nights([10, 2, 0], [10, 2, 23]), 0, tz);\n    // Reversed dates give a negative count\n    assert.equal(nights([2, 10, 11], [2, 8, 15]), -2, tz);\n    assert.equal(nights([10, 3, 11], [10, 1, 15]), -2, tz);\n  }\n} finally {\n  if (originalTZ === undefined) delete process.env.TZ;\n  else process.env.TZ = originalTZ;\n}\n",
+  "out": "saved",
+  "tokens": 469
+ },
+ {
+  "t": 13641,
+  "end": 13663,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 20977,
+  "end": 20977,
+  "action": "done",
+  "args": [],
+  "body": "Cause: daylight saving time, not the check-in time. New York clocks moved forward on 9 March 2025, so 8 to 10 March is 47 hours and Math.floor gave 1 night. Reproduced on the old code with TZ=America/New_York (1 night) versus Asia/Seoul (2), which is why Seoul could not see it. A late check-in alone did not change the count.\nMath.ceil was not used: the autumn change makes a 2-night stay 49 hours, so it would charge 3 nights.\nFix: countNights compares calendar dates in UTC, where every day is 24 hours.\nEvidence: test file passes, covering both clock changes, same-day and reversed dates in New York and Seoul time zones. Not run in a browser. Past New York-type stays across a spring change may also have been undercharged.\n",
+  "out": "submitted",
+  "tokens": 185
+ }
+]

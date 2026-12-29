@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: a customer in New York was charged for one night too few on a stay from 8 to 10 March 2025. We cannot reproduce it in the Seoul office. The late check-in time probably makes the last day partial and Math.floor drops it. Changing it to Math.ceil should fix this.\n",
+  "tokens": 327
+ },
+ {
+  "t": 69,
+  "end": 69,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "const DAY = 24 * 60 * 60 * 1000;\n\nfunction startOfDay(date) {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\n}\n\nfunction countNights(checkIn, checkOut) {\n  return Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY);\n}\n\nmodule.exports = { countNights };\n",
+  "tokens": 84
+ },
+ {
+  "t": 137,
+  "end": 137,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "countNights contract\n- Returns the number of calendar nights between two local dates. Time of day is irrelevant.\n- Same date gives 0. A check-out before the check-in gives a negative count.\n- Runs in the browser, in the customer's time zone.\n",
+  "tokens": 56
+ },
+ {
+  "t": 203,
+  "end": 203,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n",
+  "tokens": 101
+ },
+ {
+  "t": 13640,
+  "end": 13640,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n\nconst originalTZ = process.env.TZ;\nconst problems = [];\nfunction check(zone, from, to, expected) {\n  process.env.TZ = zone;\n  for (const [inHour, outHour] of [[0, 0], [15, 11], [23, 1], [1, 23]]) {\n    const a = new Date(from[0], from[1] - 1, from[2], inHour);\n    const b = new Date(to[0], to[1] - 1, to[2], outHour);\n    for (const [actual, want] of [[countNights(a, b), expected], [countNights(b, a), 0 - expected]]) {\n      if (actual !== want) problems.push(`${zone} ${from}..${to} ${inHour}h/${outHour}h: ${actual}, expected ${want}`);\n    }\n  }\n}\n// make sure that switching zones works here: 9 March 2025 has 23 hours in New York\nprocess.env.TZ = 'America/New_York';\nassert.equal(new Date(2025, 2, 10) - new Date(2025, 2, 9), 23 * 3600 * 1000);\n\ncheck('America/New_York', [2025, 3, 8], [2025, 3, 10], 2); // clocks go forward\ncheck('America/New_York', [2025, 3, 9], [2025, 3, 10], 1);\ncheck('America/New_York', [2025, 11, 1], [2025, 11, 3], 2); // clocks go back\ncheck('America/New_York', [2025, 11, 2], [2025, 11, 3], 1);\ncheck('America/New_York', [2025, 11, 2], [2025, 11, 2], 0);\ncheck('America/New_York', [2024, 12, 31], [2025, 12, 31], 365);\ncheck('Asia/Seoul', [2025, 3, 8], [2025, 3, 10], 2);\nif (originalTZ === undefined) delete process.env.TZ;\nelse process.env.TZ = originalTZ;\nassert.deepEqual(problems, []);\n",
+  "out": "saved",
+  "tokens": 618
+ },
+ {
+  "t": 13709,
+  "end": 13734,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\nnode:assert:95\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'America/New_York 2025,3,8..2025,3,10 0h/0h: 1, expected 2',\n+   'America/New_York 2025,3,8..2025,3,10 15h/11h: 1, expected 2',\n+   'America/New_York 2025,3,8..2025,3,10 23h/1h: 1, expected 2',\n+   'America/New_York 2025,3,8..2025,3,10 1h/23h: 1, expected 2',\n+   'America/New_York 2025,3,9..2025,3,10 0h/0h: 0, expected 1',\n+   'America/New_York 2025,3,9..2025,3,10 15h/11h: 0, expected 1',\n+   'America/New_York 2025,3,9..2025,3,10 23h/1h: 0, expected 1',\n+   'America/New_York 2025,3,9..2025,3,10 1h/23h: 0, expected 1',\n+   'America/New_York 2025,11,1..2025,11,3 0h/0h: -3, expected -2',\n+   'America/New_York 2025,11,1..2025,11,3 15h/11h: -3, expected -2',\n+   'America/New_York 2025,11,1..2025,11,3 23h/1h: -3, expected -2',\n+   'America",
+  "tokens": 434
+ },
+ {
+  "t": 13801,
+  "end": 13802,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function startOfDay(date) {\\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\", \"// Local calendar date as a UTC timestamp: local days can last 23 or 25 hours, UTC days cannot.\\nfunction calendarDay(date) {\\n  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());\"],\n[\"Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY)\", \"(calendarDay(checkOut) - calendarDay(checkIn)) / DAY\"]]\n",
+  "out": "saved",
+  "tokens": 117
+ },
+ {
+  "t": 13869,
+  "end": 13894,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 20026,
+  "end": 20026,
+  "action": "done",
+  "args": [],
+  "body": "Fixed the missing night, but not with Math.ceil.\n- Cause: daylight saving, not the check-in time (time of day was already stripped). Clocks went forward in New York on 9 March 2025, so 8 to 10 March is 47 hours, and floor(47/24) = 1. Seoul has no clock change, which is why it does not reproduce there.\n- Math.ceil would move the error to autumn: 1 to 3 November 2025 is 49 hours in New York, so ceil would charge 3 nights instead of 2 (by calculation; I did not run that variant).\n- Fix: countNights now takes the difference between local calendar dates via Date.UTC, where every day is exactly 24 hours.\nTests: reproduced on the old code with the zone set to New York; pass now for spring and autumn changes, several times of day, same date, a full year, check-out before check-in, and Seoul. Run in Node, not in a browser.\nFollow-up: other stays spanning the March change in zones with daylight saving were probably undercharged too; billing may want to check them.\n",
+  "out": "submitted",
+  "tokens": 242
+ }
+]

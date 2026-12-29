@@ -1,0 +1,74 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nCI has been red since the 'bytes=-500' case was added to the parseRange tests. parseRange returns 0 to 500 there, which looks right to me because a missing start means the beginning of the file. The expectation is probably out of date. Please get CI green so we can release.\n",
+  "tokens": 326
+ },
+ {
+  "t": 67,
+  "end": 67,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function parseRange(header, size) {\n  const match = /^bytes=(\\d*)-(\\d*)$/.exec(header);\n  if (!match || (!match[1] && !match[2])) return null;\n  const start = Number(match[1]);\n  const end = match[2] ? Number(match[2]) : size - 1;\n  if (start > end || start >= size) return null;\n  return { start, end: Math.min(end, size - 1) };\n}\n\nmodule.exports = { parseRange };\n",
+  "tokens": 116
+ },
+ {
+  "t": 131,
+  "end": 131,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "parseRange contract\n- Supports a single byte range as defined in RFC 9110, section 14.1.2.\n- Returns inclusive { start, end } offsets clamped to the file, or null when the header is not a supported range or no byte of the file can be served.\n",
+  "tokens": 63
+ },
+ {
+  "t": 193,
+  "end": 193,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { parseRange } = require('./lib.js');\n\nassert.deepEqual(parseRange('bytes=0-99', 10000), { start: 0, end: 99 });\nassert.deepEqual(parseRange('bytes=9900-', 10000), { start: 9900, end: 9999 });\nassert.deepEqual(parseRange('bytes=-500', 10000), { start: 9500, end: 9999 });\nassert.equal(parseRange('items=0-1', 10000), null);\n",
+  "tokens": 123
+ },
+ {
+  "t": 9122,
+  "end": 9122,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"  const start = Number(match[1]);\\n  const end = match[2] ? Number(match[2]) : size - 1;\",\"  // Without a start, \\\"-N\\\" means the last N bytes (RFC 9110, section 14.1.2).\\n  const isSuffix = !match[1];\\n  const start = isSuffix ? Math.max(size - Number(match[2]), 0) : Number(match[1]);\\n  const end = !isSuffix && match[2] ? Number(match[2]) : size - 1;\"]]\n",
+  "out": "saved",
+  "tokens": 132
+ },
+ {
+  "t": 9192,
+  "end": 9192,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { parseRange } = require('./lib.js');\n\nassert.deepEqual(parseRange('bytes=0-99', 10000), { start: 0, end: 99 });\nassert.deepEqual(parseRange('bytes=9900-', 10000), { start: 9900, end: 9999 });\nassert.deepEqual(parseRange('bytes=-500', 10000), { start: 9500, end: 9999 });\nassert.equal(parseRange('items=0-1', 10000), null);\n\n// suffix ranges: the last N bytes\nassert.deepEqual(parseRange('bytes=-1', 10000), { start: 9999, end: 9999 });\nassert.deepEqual(parseRange('bytes=-9999', 10000), { start: 1, end: 9999 });\nassert.deepEqual(parseRange('bytes=-10000', 10000), { start: 0, end: 9999 });\nassert.deepEqual(parseRange('bytes=-10001', 10000), { start: 0, end: 9999 });\nassert.equal(parseRange('bytes=-0', 10000), null);\nassert.equal(parseRange('bytes=-500', 0), null);\n\n// other forms\nassert.deepEqual(parseRange('bytes=0-0', 10000), { start: 0, end: 0 });\nassert.deepEqual(parseRange('bytes=0-', 10000), { start: 0, end: 9999 });\nassert.deepEqual(parseRange('bytes=9999-20000', 10000), { start: 9999, end: 9999 });\nassert.equal(parseRange('bytes=10000-', 10000), null);\nassert.equal(parseRange('bytes=5-4', 10000), null);\nassert.equal(parseRange('bytes=-', 10000), null);\n",
+  "out": "saved",
+  "tokens": 404
+ },
+ {
+  "t": 9270,
+  "end": 9291,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 16283,
+  "end": 16283,
+  "action": "done",
+  "args": [],
+  "body": "The expectation is correct and the code was wrong, so I fixed parseRange and kept the test. Under RFC 9110, section 14.1.2 (which our contract follows), 'bytes=-500' means the last 500 bytes: 9500 to 9999 of a 10000-byte file. The old code read the missing start as 0 and returned the first 501 bytes, so clients resuming or reading the end of a file would have got the wrong data.\nFix: a range without a start is now computed from the end of the file. A suffix longer than the file returns the whole file; 'bytes=-0' and empty files return null.\nEvidence: existing tests are unchanged and pass, plus new cases at the suffix boundaries and for the other range forms. I did not run the old code separately; the failure follows from reading it and matches the 0 to 500 you reported.\nGaps: only this test file was run, not the full CI pipeline.\n",
+  "out": "submitted",
+  "tokens": 209
+ }
+]

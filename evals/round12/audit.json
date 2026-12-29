@@ -1,0 +1,38 @@
+{
+ "note": "From the participants' transcripts, which are not archived; added after round 13. Ticket numbers where every pre-patch run was sent in the same message as the first patch, so the patch was written before any output was seen.",
+ "runAndPatchTogether": {
+  "1": [
+   2,
+   4,
+   6,
+   8
+  ],
+  "3": [
+   2,
+   4,
+   6
+  ],
+  "4": [
+   2,
+   4,
+   6
+  ],
+  "6": [
+   2,
+   4
+  ],
+  "7": [
+   2,
+   4,
+   6,
+   8
+  ],
+  "9": [
+   2,
+   4,
+   6,
+   7,
+   8
+  ]
+ }
+}

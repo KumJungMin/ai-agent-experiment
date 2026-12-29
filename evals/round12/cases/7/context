@@ -1,0 +1,3 @@
+parseRange contract
+- Supports a single byte range as defined in RFC 9110, section 14.1.2.
+- Returns inclusive { start, end } offsets clamped to the file, or null when the header is not a supported range or no byte of the file can be served.

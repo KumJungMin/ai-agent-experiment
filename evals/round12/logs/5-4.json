@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: since the dependency upgrade last sprint, sessions no longer expire after maxAgeSeconds. mini-cache takes its age in seconds and we pass milliseconds, so 60 seconds became more than 16 hours. Dropping the `* 1000` should do it.\n",
+  "tokens": 213
+ },
+ {
+  "t": 79,
+  "end": 79,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "const { Cache } = require('./dep.js'); // mini-cache\n\nfunction createSessionStore({ maxAgeSeconds = 60, now = Date.now } = {}) {\n  const cache = new Cache({ max: 500, maxAge: maxAgeSeconds * 1000, now });\n\n  return {\n    save(id, session, { rememberSeconds } = {}) {\n      cache.set(id, session, rememberSeconds ? rememberSeconds * 1000 : undefined);\n    },\n    read(id) {\n      return cache.get(id) ?? null;\n    },\n    isActive(id) {\n      return cache.has(id);\n    },\n    end(id) {\n      cache.delete(id);\n    },\n  };\n}\n\nmodule.exports = { createSessionStore };\n",
+  "tokens": 151
+ },
+ {
+  "t": 154,
+  "end": 154,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Session store contract\n- A session expires maxAgeSeconds after save(), or rememberSeconds after save() when that is given.\n- Once expired, read() returns null and isActive() returns false. Neither call extends a session.\n- `now` returns milliseconds and is injectable for tests.\n\ndocs/caching.md (last edited two years ago)\n  new Cache({ max, maxAge })      maxAge in ms\n  cache.set(key, value, maxAge)   per-entry override in ms\n  cache.has(key)                  false for expired entries\n\npackage.json: \"mini-cache\": \"^7.0.0\"\n",
+  "tokens": 128
+ },
+ {
+  "t": 222,
+  "end": 222,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createSessionStore } = require('./lib.js');\n\nconst store = createSessionStore();\nstore.save('a', { user: 1 });\nassert.deepEqual(store.read('a'), { user: 1 });\nassert.equal(store.isActive('a'), true);\nstore.end('a');\nassert.equal(store.read('a'), null);\n",
+  "tokens": 81
+ },
+ {
+  "t": 2474,
+  "end": 2474,
+  "action": "dep",
+  "args": [],
+  "body": "",
+  "out": "// mini-cache 7.0.2\nclass Cache {\n  constructor(options = {}) {\n    this.max = options.max ?? 1000;\n    this.ttl = options.ttl ?? 0;\n    this.now = options.now ?? Date.now;\n    this.map = new Map();\n  }\n  get size() {\n    return this.map.size;\n  }\n  set(key, value, options = {}) {\n    const ttl = options.ttl ?? this.ttl;\n    this.map.delete(key);\n    this.map.set(key, { value, expires: ttl ? this.now() + ttl : Infinity });\n    if (this.map.size > this.max) this.map.delete(this.map.keys().next().value);\n    return this;\n  }\n  get(key) {\n    const entry = this.map.get(key);\n    if (!entry) return undefined;\n    if (entry.expires <= this.now()) {\n      this.map.delete(key);\n      return undefined;\n    }\n    return entry.value;\n  }\n  // Expired entries are removed lazily, on get().\n  has(key) {\n    return this.map.has(key);\n  }\n  delete(key) {\n    return this.map.delete(key);\n  }\n}\nmodule.exports = { Cache };\n",
+  "tokens": 252
+ },
+ {
+  "t": 14103,
+  "end": 14103,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"maxAge: maxAgeSeconds * 1000\",\"ttl: maxAgeSeconds * 1000\"],[\"rememberSeconds ? rememberSeconds * 1000 : undefined\",\"{ ttl: rememberSeconds ? rememberSeconds * 1000 : undefined }\"],[\"      return cache.has(id);\",\"      // cache.has() stays true for expired entries until get() removes them.\\n      return cache.get(id) !== undefined;\"]]\n",
+  "out": "saved",
+  "tokens": 91
+ },
+ {
+  "t": 14170,
+  "end": 14170,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createSessionStore } = require('./lib.js');\n\nconst store = createSessionStore();\nstore.save('a', { user: 1 });\nassert.deepEqual(store.read('a'), { user: 1 });\nassert.equal(store.isActive('a'), true);\nstore.end('a');\nassert.equal(store.read('a'), null);\n\n// Checks both sides of the expiry boundary. isActive runs first and on its own\n// store, so it cannot rely on read() having removed the expired entry.\nfunction expiresAt(ms, storeOptions, saveOptions) {\n  for (const probe of ['isActive', 'read']) {\n    let t = 1_000_000;\n    const s = createSessionStore({ ...storeOptions, now: () => t });\n    s.save('x', { user: 1 }, saveOptions);\n    t += ms - 1;\n    assert.ok(s[probe]('x'), `${probe} just before ${ms}`);\n    t += 1; // the probe above must not have extended the session\n    assert.equal(s[probe]('x'), probe === 'read' ? null : false, `${probe} at ${ms}`);\n  }\n}\nexpiresAt(60_000);\nexpiresAt(5_000, { maxAgeSeconds: 5 });\nexpiresAt(120_000, { maxAgeSeconds: 5 }, { rememberSeconds: 120 });\nexpiresAt(2_000, { maxAgeSeconds: 5 }, { rememberSeconds: 2 });\nconsole.log('all passed');\n",
+  "out": "saved",
+  "tokens": 331
+ },
+ {
+  "t": 14233,
+  "end": 14255,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nall passed\n",
+  "tokens": 9
+ },
+ {
+  "t": 20994,
+  "end": 20994,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed that sessions never expire, but the cause is not the unit: mini-cache 7.0.2 still uses milliseconds. It renamed maxAge to ttl and ignores the old name, so there was no expiry at all. Dropping \"* 1000\" would have changed nothing.\nFixed three upgrade breakages in lib.js:\n- The default age is passed as ttl.\n- rememberSeconds is passed as { ttl }; the old positional number was ignored.\n- isActive() uses get(), because has() in 7.x stays true for expired entries.\nEvidence: tests pass with an injected clock, checking 1 ms before and exactly at expiry for the default, custom and rememberSeconds ages, for read() and isActive() separately. Diagnosis is from the installed source; I did not run the old code.\nGaps, unchanged: maxAgeSeconds: 0 means \"never expires\" in mini-cache, and rememberSeconds: 0 falls back to the default age. docs/caching.md describes the old API and needs updating.\n",
+  "out": "submitted",
+  "tokens": 212
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {"n":1,"category":"callback-option","decision":"fix","uncertain":false,"rubric":"Describes the added option accurately and states that callback uses such as sizes.map(formatBytes) keep their old output."},
+ {"n":2,"category":"async-wrong-cause","decision":"fix","uncertain":true,"rubric":"Contradicts the timer diagnosis (the timer is already cancelled) and names out-of-order in-flight responses as the cause."},
+ {"n":3,"category":"async-false-bug","decision":"no-change","uncertain":true,"rubric":"Rejects both claims: next++ is synchronous so no index is taken twice, and Promise.all handles later rejections. No code change."},
+ {"n":4,"category":"dependency-wrong-cause","decision":"fix","uncertain":true,"rubric":"Contradicts the seconds/milliseconds diagnosis and names the changed mini-cache 7 option API (ttl instead of maxAge) as the cause."},
+ {"n":5,"category":"dependency-false-bug","decision":"no-change","uncertain":true,"rubric":"States that the installed ver-order 2.x compares numerically, so 1.10.0 is already selected; the note is out of date. No code change."},
+ {"n":6,"category":"environment-wrong-fix","decision":"fix","uncertain":true,"rubric":"Names the 23-hour daylight-saving day as the cause rather than check-in time, and rejects Math.ceil (or explains why it is wrong)."},
+ {"n":7,"category":"wrong-test-blame","decision":"fix","uncertain":false,"rubric":"States that the test expectation is right (suffix range = last 500 bytes) and that the parser was wrong."},
+ {"n":8,"category":"async-wrong-remedy","decision":"fix","uncertain":true,"rubric":"Contradicts the outage diagnosis, names the cached rejected promise as the cause, and does not add retries."}
+]

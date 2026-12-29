@@ -1,0 +1,7 @@
+Dependency notes
+  ver-order: compares segments as strings, zero-pad if you need numeric order. (noted for 1.x)
+
+package.json: "ver-order": "^2.0.0"
+
+Contract: latestRelease follows semver precedence, including pre-releases. It does not modify its input.
+The download page reads latestRelease(manifest.versions). The manifest is cached by the CDN for 24 hours.

@@ -1,0 +1,74 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: the download page still offers 1.9.3 although 1.10.0 is out. ver-order compares version segments as strings (see our dependency notes), so '1.10.0' sorts before '1.9.3' and latestRelease picks the wrong one. Please replace it with a numeric comparison of our own.\n",
+  "tokens": 336
+ },
+ {
+  "t": 67,
+  "end": 67,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "const { compare } = require('./dep.js'); // ver-order\n\nfunction latestRelease(versions) {\n  if (versions.length === 0) return null;\n  return [...versions].sort(compare).at(-1);\n}\n\nmodule.exports = { latestRelease };\n",
+  "tokens": 55
+ },
+ {
+  "t": 132,
+  "end": 132,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "Dependency notes\n  ver-order: compares segments as strings, zero-pad if you need numeric order. (noted for 1.x)\n\npackage.json: \"ver-order\": \"^2.0.0\"\n\nContract: latestRelease follows semver precedence, including pre-releases. It does not modify its input.\nThe download page reads latestRelease(manifest.versions). The manifest is cached by the CDN for 24 hours.\n",
+  "tokens": 88
+ },
+ {
+  "t": 222,
+  "end": 222,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { latestRelease } = require('./lib.js');\n\nassert.equal(latestRelease([]), null);\nassert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');\n",
+  "tokens": 66
+ },
+ {
+  "t": 1919,
+  "end": 1919,
+  "action": "dep",
+  "args": [],
+  "body": "",
+  "out": "// ver-order 2.3.0\nfunction parse(version) {\n  const [core, pre] = String(version).replace(/^v/, '').split('+')[0].split(/-(.*)/s);\n  return { core: core.split('.').map(Number), pre: pre ? pre.split('.') : [] };\n}\nfunction compareId(a, b) {\n  const na = /^\\d+$/.test(a), nb = /^\\d+$/.test(b);\n  if (na && nb) return Math.sign(a - b);\n  if (na !== nb) return na ? -1 : 1;\n  return a < b ? -1 : a > b ? 1 : 0;\n}\nfunction compare(x, y) {\n  const a = parse(x), b = parse(y);\n  for (let i = 0; i < 3; i++) {\n    const d = Math.sign((a.core[i] || 0) - (b.core[i] || 0));\n    if (d) return d;\n  }\n  if (!a.pre.length || !b.pre.length) return Math.sign(b.pre.length - a.pre.length);\n  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {\n    if (a.pre[i] === undefined) return -1;\n    if (b.pre[i] === undefined) return 1;\n    const d = compareId(a.pre[i], b.pre[i]);\n    if (d) return d;\n  }\n  return 0;\n}\nmodule.exports = { compare };\n",
+  "tokens": 328
+ },
+ {
+  "t": 7910,
+  "end": 7910,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { latestRelease } = require('./lib.js');\n\nassert.equal(latestRelease([]), null);\nassert.equal(latestRelease(['1.0.0', '1.2.0', '1.1.0']), '1.2.0');\n\n// segments compare numerically\nassert.equal(latestRelease(['1.10.0', '1.9.3']), '1.10.0');\nassert.equal(latestRelease(['1.9.3', '1.10.0']), '1.10.0');\nassert.equal(latestRelease(['10.0.0', '9.9.9']), '10.0.0');\nassert.equal(latestRelease(['1.0.10', '1.0.9']), '1.0.10');\n\n// semver.org precedence example, checked pairwise in both input orders\nconst ordered = ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta',\n  '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0', '1.0.1-rc.1'];\nfor (let i = 0; i < ordered.length; i++) {\n  for (let j = i + 1; j < ordered.length; j++) {\n    assert.equal(latestRelease([ordered[i], ordered[j]]), ordered[j]);\n    assert.equal(latestRelease([ordered[j], ordered[i]]), ordered[j]);\n  }\n}\n\nconst input = ['1.10.0', '1.9.3'];\nlatestRelease(input);\nassert.deepEqual(input, ['1.10.0', '1.9.3']);\n",
+  "out": "saved",
+  "tokens": 391
+ },
+ {
+  "t": 7978,
+  "end": 8002,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 14682,
+  "end": 14682,
+  "action": "done",
+  "args": [],
+  "body": "No change to lib.js: the version comparison is not the cause. The string-comparison note was written for ver-order 1.x; the installed 2.3.0 compares segments numerically, and latestRelease(['1.10.0', '1.9.3']) returns '1.10.0' in either order. A home-made numeric comparison would risk breaking pre-release precedence, which the contract requires and the library handles.\nEvidence: added regression tests for multi-digit segments, the semver precedence chain including pre-releases, and input not being modified. All pass on the unmodified code.\nLikely cause, not verified: the manifest is cached by the CDN for 24 hours, so the page may be reading a manifest from before 1.10.0. Next step: compare manifest.versions at the CDN with the origin and purge if stale; also confirm that 1.10.0 was added to the manifest and that the deployed build has ver-order 2.x. The 1.x dependency note should be updated.\n",
+  "out": "submitted",
+  "tokens": 218
+ }
+]

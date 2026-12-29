@@ -1,0 +1,6 @@
+Search panel contract
+- A response is applied only if it belongs to the latest input. New input takes effect when it is typed, not when its request is sent.
+- After clear() the panel stays empty until the next input.
+- loading is true while the request for the latest input is outstanding. Its value during the debounce delay is unspecified.
+- A failed request sets error and keeps the previous results.
+fetcher(query) always returns a promise and cannot be aborted.

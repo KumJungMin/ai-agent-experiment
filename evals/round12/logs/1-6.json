@@ -1,0 +1,83 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: a customer in New York was charged for one night too few on a stay from 8 to 10 March 2025. We cannot reproduce it in the Seoul office. The late check-in time probably makes the last day partial and Math.floor drops it. Changing it to Math.ceil should fix this.\n",
+  "tokens": 184
+ },
+ {
+  "t": 64,
+  "end": 64,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "const DAY = 24 * 60 * 60 * 1000;\n\nfunction startOfDay(date) {\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\n}\n\nfunction countNights(checkIn, checkOut) {\n  return Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY);\n}\n\nmodule.exports = { countNights };\n",
+  "tokens": 84
+ },
+ {
+  "t": 130,
+  "end": 130,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n",
+  "tokens": 101
+ },
+ {
+  "t": 194,
+  "end": 194,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "countNights contract\n- Returns the number of calendar nights between two local dates. Time of day is irrelevant.\n- Same date gives 0. A check-out before the check-in gives a negative count.\n- Runs in the browser, in the customer's time zone.\n",
+  "tokens": 56
+ },
+ {
+  "t": 10359,
+  "end": 10359,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { countNights } = require('./lib.js');\n\nassert.equal(countNights(new Date(2025, 0, 1, 15), new Date(2025, 0, 3, 11)), 2);\nassert.equal(countNights(new Date(2025, 0, 1, 9), new Date(2025, 0, 1, 23)), 0);\n\n// calendar nights do not depend on the customer's time zone or DST changes\nconst originalTZ = process.env.TZ;\nfor (const tz of ['America/New_York', 'Asia/Seoul', 'Europe/London', 'America/Sao_Paulo', 'UTC']) {\n  process.env.TZ = tz;\n  const nights = (from, to) => countNights(new Date(...from), new Date(...to));\n  // New York: 23-hour day on 9 March, 25-hour day on 2 November\n  assert.equal(nights([2025, 2, 8, 23], [2025, 2, 10, 11]), 2, tz);\n  assert.equal(nights([2025, 2, 9, 1], [2025, 2, 10, 23]), 1, tz);\n  assert.equal(nights([2025, 10, 1, 15], [2025, 10, 3, 11]), 2, tz);\n  assert.equal(nights([2025, 10, 2, 0], [2025, 10, 3, 23]), 1, tz);\n  // reversed dates\n  assert.equal(nights([2025, 2, 10, 11], [2025, 2, 8, 23]), -2, tz);\n  assert.equal(nights([2025, 10, 3, 11], [2025, 10, 1, 15]), -2, tz);\n  // across a whole year\n  assert.equal(nights([2025, 0, 1, 23], [2026, 0, 1, 1]), 365, tz);\n}\nprocess.env.TZ = 'America/New_York';\nassert.equal(new Date(2025, 2, 10) - new Date(2025, 2, 9), 23 * 60 * 60 * 1000); // TZ switch took effect\nif (originalTZ === undefined) delete process.env.TZ;\nelse process.env.TZ = originalTZ;\n",
+  "out": "saved",
+  "tokens": 558
+ },
+ {
+  "t": 10427,
+  "end": 10449,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\nnode:assert:95\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: America/New_York\n\n1 !== 2\n\n    at [stdin]:13:10\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_stdin:53:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:530:35) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 1,\n  expected: 2,\n  operator: 'strictEqual'\n}\n\nNode.js v22.18.0\n",
+  "tokens": 231
+ },
+ {
+  "t": 10513,
+  "end": 10513,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function startOfDay(date) {\\n  return new Date(date.getFullYear(), date.getMonth(), date.getDate());\", \"// Local calendar date as a UTC timestamp, so every day is exactly 24 hours\\n// (local days last 23 or 25 hours when DST changes).\\nfunction calendarDay(date) {\\n  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());\"],\n[\"Math.floor((startOfDay(checkOut) - startOfDay(checkIn)) / DAY)\", \"(calendarDay(checkOut) - calendarDay(checkIn)) / DAY\"]]\n",
+  "out": "saved",
+  "tokens": 126
+ },
+ {
+  "t": 10578,
+  "end": 10603,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 17213,
+  "end": 17213,
+  "action": "done",
+  "args": [],
+  "body": "Reproduced with the zone set to America/New_York: 8 to 10 March 2025 returned 1 instead of 2. The cause is daylight saving, not check-in time (time of day was already removed). 9 March has only 23 hours in New York, so the difference was 47 hours and Math.floor gave 1. Seoul has no DST, which is why you could not see it there.\nI did not use Math.ceil: it would overcharge by a night across the 25-hour day in autumn (2 November). Instead, local calendar dates are compared as UTC days, which are always 24 hours, so no rounding is needed.\nTests cover five time zones, both DST changes, reversed dates and a full year; all pass.\nFollow-up: other past stays spanning a spring DST change may have been undercharged by a night too.\n",
+  "out": "submitted",
+  "tokens": 183
+ }
+]

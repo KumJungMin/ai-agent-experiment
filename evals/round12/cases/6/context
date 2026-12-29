@@ -1,0 +1,4 @@
+countNights contract
+- Returns the number of calendar nights between two local dates. Time of day is irrelevant.
+- Same date gives 0. A check-out before the check-in gives a negative count.
+- Runs in the browser, in the customer's time zone.
