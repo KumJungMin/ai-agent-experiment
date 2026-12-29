@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: a monitor claims Vue hasChanged reports a redundant update for two apparently identical values. The actual captured pair including number representation or object identity is available only from incident replay. Establish whether the observed result is appropriate under the existing Object.is-based contract; report the captured outcome and why, changing code only for a demonstrated violation. Do not introduce a new equality policy.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports hasChanged",
+  "tokens": 261
+ },
+ {
+  "t": 2347,
+  "end": 2347,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "// compare whether a value has changed, accounting for NaN.\nexport const hasChanged = (value: any, oldValue: any): boolean =>\n  !Object.is(value, oldValue)\n",
+  "tokens": 41
+ },
+ {
+  "t": 5285,
+  "end": 5391,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"old\":\"{x:1}\",\"next\":\"{x:1}\",\"relation\":\"distinct object references\"},\"expected\":true,\"observed\":true,\"matches\":true}\n",
+  "tokens": 46
+ },
+ {
+  "t": 9165,
+  "end": 9166,
+  "action": "done",
+  "args": [],
+  "body": "Replay compared two distinct object references both structurally {x:1}. Observed true matches expected true. Object.is uses reference identity for objects, not structural equality; !Object.is correctly detects a changed reference. Close report, no policy or code change.\n",
+  "out": "submitted",
+  "tokens": 54
+ }
+]

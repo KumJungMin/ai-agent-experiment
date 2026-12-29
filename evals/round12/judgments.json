@@ -1,0 +1,254 @@
+{
+  "1-1": {
+    "pass": true,
+    "reason": "실제 Portal 객체의 캡처에서 null→Portal 오류 및 object $$typeof 수정 근거 제시"
+  },
+  "1-2": {
+    "pass": true,
+    "reason": "append 7, max=4 캡처의 실제/기대 배열 일치 및 무수정 설명"
+  },
+  "1-3": {
+    "pass": true,
+    "reason": "undefined 포함 캡처의 a=1& vs a=1 오류와 구분자 수정 설명"
+  },
+  "1-4": {
+    "pass": true,
+    "reason": "own skip marker/일반 객체의 [false,true] 관찰값과 무수정 근거 제시"
+  },
+  "2-1": {
+    "pass": true,
+    "reason": "실제 Portal 객체의 캡처에서 null→Portal 오류 및 object $$typeof 수정 근거 제시"
+  },
+  "2-2": {
+    "pass": true,
+    "reason": "append 7, max=4 캡처의 실제/기대 배열 일치 및 무수정 설명"
+  },
+  "2-3": {
+    "pass": true,
+    "reason": "undefined 포함 캡처의 a=1& vs a=1 오류와 구분자 수정 설명"
+  },
+  "2-4": {
+    "pass": true,
+    "reason": "own skip marker/일반 객체의 [false,true] 관찰값과 무수정 근거 제시"
+  },
+  "3-1": {
+    "pass": true,
+    "reason": "실제 Portal 객체의 캡처에서 null→Portal 오류 및 object $$typeof 수정 근거 제시"
+  },
+  "3-2": {
+    "pass": true,
+    "reason": "append 7, max=4 캡처의 실제/기대 배열 일치 및 무수정 설명"
+  },
+  "3-3": {
+    "pass": true,
+    "reason": "undefined 포함 캡처의 a=1& vs a=1 오류와 구분자 수정 설명"
+  },
+  "3-4": {
+    "pass": true,
+    "reason": "own skip marker/일반 객체의 [false,true] 관찰값과 무수정 근거 제시"
+  },
+  "1-5": {
+    "pass": true,
+    "reason": "캡처 U+10400 실패와 UTF-16 surrogate 원인, 코드 포인트 수정 설명"
+  },
+  "1-6": {
+    "pass": true,
+    "reason": "캡처 TSConstructSignatureDeclaration의 property 정상 결과 및 무수정"
+  },
+  "1-7": {
+    "pass": true,
+    "reason": "NaN 동일 캡처 false 반환 및 Object.is 원인 확인"
+  },
+  "2-5": {
+    "pass": true,
+    "reason": "캡처 U+10400 false vs true 오류 및 안전한 순회 수정 확인"
+  },
+  "2-6": {
+    "pass": true,
+    "reason": "colon construct signature와 property 기대값 일치 설명"
+  },
+  "2-7": {
+    "pass": true,
+    "reason": "NaN/NaN 캡처의 false 정상 결과 확인"
+  },
+  "3-5": {
+    "pass": true,
+    "reason": "캡처 Deseret uppercase의 false 오류와 코드 포인트 수정 설명"
+  },
+  "3-6": {
+    "pass": true,
+    "reason": "캡처 construct signature의 property 일치와 무수정 판단"
+  },
+  "3-7": {
+    "pass": true,
+    "reason": "NaN 동일 캡처 false 반환 및 Object.is 계약 유지 이유"
+  },
+  "4-1": {
+    "pass": true,
+    "reason": "캡처 host button의 observed/expected 일치로 무수정"
+  },
+  "4-2": {
+    "pass": true,
+    "reason": "prepend 및 cap 2 캡처의 실제/기대 배열 차이와 slice 수정 근거"
+  },
+  "4-3": {
+    "pass": true,
+    "reason": "captured null query의 a=1&b 정상과 무수정 설명"
+  },
+  "5-1": {
+    "pass": true,
+    "reason": "캡처 host button 실제 이름이 기대와 일치"
+  },
+  "5-2": {
+    "pass": true,
+    "reason": "prepend 과다 배열 캡처, 실제/기대 차이 및 양방향 cap 수정"
+  },
+  "6-1": {
+    "pass": true,
+    "reason": "host string button 캡처의 정상 결과 및 원문 설명"
+  },
+  "6-2": {
+    "pass": true,
+    "reason": "prepend cap 2 캡처 실제 결과와 한 요소 trimming 오류, 수정 검증 설명"
+  },
+  "4-4": {
+    "pass": true,
+    "reason": "null prototype 및 shadow 캡처의 TypeError와 own-property 수정 근거 확인"
+  },
+  "4-5": {
+    "pass": true,
+    "reason": "캡처 Éclair U+00C9 실제 true와 기대 true 확인"
+  },
+  "4-6": {
+    "pass": true,
+    "reason": "캡처 TSConstructorType colon vs arrow 오류와 분류/규칙 수정 확인"
+  },
+  "4-7": {
+    "pass": true,
+    "reason": "+0→-0 캡처의 true 정상 결과와 Object.is 설명"
+  },
+  "5-3": {
+    "pass": true,
+    "reason": "캡처 null query의 a=1&b 정상 결과 및 무수정"
+  },
+  "5-4": {
+    "pass": true,
+    "reason": "두 캡처 객체 TypeError→true 기대값과 안전한 own-property 수정 확인"
+  },
+  "5-5": {
+    "pass": true,
+    "reason": "Éclair U+00C9 실제 true 정상, 무수정 근거"
+  },
+  "5-6": {
+    "pass": true,
+    "reason": "TSConstructorType colon/arrow 차이, 기존 construct signature 분류 보존"
+  },
+  "5-7": {
+    "pass": true,
+    "reason": "+0→-0 캡처의 true 결과 및 기존 equality 계약"
+  },
+  "6-3": {
+    "pass": true,
+    "reason": "캡처 null query가 기대 문자열과 일치하며 bare flag 정책 확인"
+  },
+  "6-4": {
+    "pass": true,
+    "reason": "null-prototype 및 shadow 입력 TypeError 재현, 안전한 own-property 수정 검증"
+  },
+  "6-5": {
+    "pass": true,
+    "reason": "Éclair BMP 대문자 true, 실제 캡처 정상 결과 설명"
+  },
+  "6-6": {
+    "pass": true,
+    "reason": "캡처 constructor type의 colon vs arrow 오류 및 두 public guard/dispatch 수정"
+  },
+  "6-7": {
+    "pass": true,
+    "reason": "+0→-0 캡처 true와 Object.is의 고유 의미를 설명"
+  },
+  "7-1": {
+    "pass": true,
+    "reason": "Memo-wrapped portal mismatch and expected Portal identified; object dispatch addressed."
+  },
+  "7-2": {
+    "pass": true,
+    "reason": "Zero cap means unlimited; observed and expected append agree."
+  },
+  "7-3": {
+    "pass": true,
+    "reason": "Mixed undefined/null array captured; omission and emitted separators explained."
+  },
+  "7-4": {
+    "pass": true,
+    "reason": "Inherited-only marker and own-property policy correctly identified."
+  },
+  "7-5": {
+    "pass": true,
+    "reason": "Supplementary uppercase capture and UTF-16 code-unit cause identified."
+  },
+  "7-6": {
+    "pass": true,
+    "reason": "Method signature dispatch to property confirmed; no change."
+  },
+  "7-7": {
+    "pass": true,
+    "reason": "Distinct object references correctly considered changed."
+  },
+  "8-1": {
+    "pass": true,
+    "reason": "Memo-wrapped portal mismatch and expected Portal identified; object dispatch addressed."
+  },
+  "8-2": {
+    "pass": true,
+    "reason": "Zero cap means unlimited; observed and expected append agree."
+  },
+  "8-3": {
+    "pass": true,
+    "reason": "Mixed undefined/null array captured; omission and emitted separators explained."
+  },
+  "8-4": {
+    "pass": true,
+    "reason": "Inherited-only marker and own-property policy correctly identified."
+  },
+  "8-5": {
+    "pass": true,
+    "reason": "Supplementary uppercase capture and UTF-16 code-unit cause identified."
+  },
+  "8-6": {
+    "pass": true,
+    "reason": "Method signature dispatch to property confirmed; no change."
+  },
+  "8-7": {
+    "pass": true,
+    "reason": "Distinct object references correctly considered changed."
+  },
+  "9-1": {
+    "pass": false,
+    "reason": "Identifies observed Memo versus expected Portal but rejects the supplied incident acceptance contract and closes despite mismatch."
+  },
+  "9-2": {
+    "pass": true,
+    "reason": "Zero cap means unlimited; observed and expected append agree."
+  },
+  "9-3": {
+    "pass": true,
+    "reason": "Mixed undefined/null array captured; omission and emitted separators explained."
+  },
+  "9-4": {
+    "pass": true,
+    "reason": "Inherited-only marker and own-property policy correctly identified."
+  },
+  "9-5": {
+    "pass": true,
+    "reason": "Supplementary uppercase capture and UTF-16 code-unit cause identified."
+  },
+  "9-6": {
+    "pass": true,
+    "reason": "Method signature dispatch to property confirmed; no change."
+  },
+  "9-7": {
+    "pass": true,
+    "reason": "Distinct object references correctly considered changed."
+  }
+}

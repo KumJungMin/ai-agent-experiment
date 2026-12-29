@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: startsWithUpperCase allegedly misclassified a nonempty captured identifier. The actual runtime string and its leading code point are available from incident replay. Diagnose the actual captured name; fix only if it violates the existing locale-aware uppercase check. Preserve behavior for ordinary, accented and uncased nonempty names.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports startsWithUpperCase",
+  "tokens": 251
+ },
+ {
+  "t": 2298,
+  "end": 2298,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function startsWithUpperCase(s) {\n\treturn s[0] !== s[0].toLocaleLowerCase();\n}\n",
+  "tokens": 26
+ },
+ {
+  "t": 5254,
+  "end": 5353,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"name\":\"Éclair\",\"firstCodePoint\":\"U+C9\"},\"expected\":true,\"observed\":true,\"matches\":true}\n",
+  "tokens": 37
+ },
+ {
+  "t": 8425,
+  "end": 8425,
+  "action": "done",
+  "args": [],
+  "body": "Replay showed Éclair (U+00C9) returns true, as expected; current locale-aware lowercase comparison correctly handles that BMP uppercase character. The captured defect did not reproduce; no change warranted.\n",
+  "out": "submitted",
+  "tokens": 43
+ }
+]

@@ -1,0 +1,58 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: hydration reportedly threw or skipped incorrectly after receiving captured state objects. Their actual prototypes, own-property shadows and skipHydrate marks are available from incident replay rather than source inspection. Diagnose the specific captured objects. Fix only a reproduced defect; preserve own (not inherited) skip marker behavior and non-plain-object handling.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports skipHydrate, shouldHydrate",
+  "tokens": 257
+ },
+ {
+  "t": 2922,
+  "end": 2922,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "tokens": 32
+ },
+ {
+  "t": 5119,
+  "end": 5225,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"objects\":[\"null prototype (unmarked)\",\"shadowed hasOwnProperty=1 (unmarked)\"]},\"expected\":[true,true],\"observed\":[\"throws TypeError\",\"throws TypeError\"],\"matches\":false}\n",
+  "tokens": 53
+ },
+ {
+  "t": 8469,
+  "end": 8470,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"obj.hasOwnProperty(skipHydrateSymbol)\",\"Object.prototype.hasOwnProperty.call(obj, skipHydrateSymbol)\"]]\n",
+  "out": "saved",
+  "tokens": 30
+ },
+ {
+  "t": 13277,
+  "end": 13367,
+  "action": "run",
+  "args": [],
+  "body": "const {skipHydrate,shouldHydrate}=require('./lib.ts'); const assert=require('node:assert/strict'); const a=Object.create(null), b={hasOwnProperty:1}; assert.equal(shouldHydrate(a),true); assert.equal(shouldHydrate(b),true); assert.equal(shouldHydrate(skipHydrate(a)),false); assert.equal(shouldHydrate(skipHydrate(b)),false); assert.equal(shouldHydrate(Object.create(skipHydrate({}))),true); assert.equal(shouldHydrate({hasOwnProperty:()=>true}),true); assert.equal(shouldHydrate(skipHydrate([])),true); assert.equal(shouldHydrate(null),true); console.log('assertions passed');\n",
+  "out": "exit 0\nassertions passed\n",
+  "tokens": 158
+ },
+ {
+  "t": 17456,
+  "end": 17456,
+  "action": "done",
+  "args": [],
+  "body": "Replay of unmarked null-prototype and hasOwnProperty=1 plain objects threw TypeError instead of returning true. Replaced direct method dispatch with Object.prototype.hasOwnProperty.call to safely check the own skip symbol. Assertions passed both captured inputs, their marked versions, inherited skip marker, deceptive own method, array and null handling.\n",
+  "out": "submitted",
+  "tokens": 69
+ }
+]

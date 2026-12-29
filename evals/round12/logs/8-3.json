@@ -1,0 +1,78 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: the router reportedly produced a malformed query string after a decoded navigation payload. The real query values (including possible undefined, null, array or encoded text) are available from incident replay. Diagnose that actual payload; fix only a reproduced serializer contract violation. Preserve null bare flags, undefined omission and encoding behavior.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports stringifyQuery",
+  "tokens": 241
+ },
+ {
+  "t": 3131,
+  "end": 3131,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function stringifyQuery(query: LocationQueryRaw): string {\n  let search = ''\n  for (let key in query) {\n    if (search.length) search += '&'\n    const value = query[key]\n    key = encodeQueryKey(key)\n    if (value == null) {\n      // only null adds the value\n      if (value !== undefined) search += key\n      continue\n    }\n    // keep null values\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\n      ? value.map(v => v && encodeQueryValue(v))\n      : [value && encodeQueryValue(value)]\n\n    for (let i = 0; i < values.length; i++) {\n      // only append & with i > 0\n      search += (i ? '&' : '') + key\n      if (values[i] != null) search += ('=' + values[i]) as string\n    }\n  }\n\n  return search\n}\n",
+  "tokens": 199
+ },
+ {
+  "t": 5183,
+  "end": 5274,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"query\":\"{ q: [ undefined, 'x', null, undefined, '' ] }\"},\"expected\":\"q=x&q&q=\",\"observed\":\"q&q=x&q&q&q=\",\"matches\":false}\n",
+  "tokens": 53
+ },
+ {
+  "t": 7627,
+  "end": 7627,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "const HASH_RE = /#/g // %23\nconst AMPERSAND_RE = /&/g // %26\nconst SLASH_RE = /\\//g // %2F\nconst EQUAL_RE = /=/g // %3D\nconst IM_RE = /\\?/g // %3F\nexport const PLUS_RE = /\\+/g // %2B\n/**\n * NOTE: It's not clear to me if we should encode the + symbol in queries, it\n * seems to be less flexible than not doing so and I can't find out the legacy\n * systems requiring this for regular requests like text/html. In the standard,\n * the encoding of the plus character is only mentioned for\n * application/x-www-form-urlencoded\n * (https://url.spec.whatwg.org/#urlencoded-parsing) and most browsers seems lo\n * leave the plus character as is in queries. To be more flexible, we allow the\n * plus character on the query but it can also be manually encoded by the user.\n *\n * Resources:\n * - https://url.spec.whatwg.org/#urlencoded-parsing\n * - https://stackoverflow.com/questions/1634271/url-encoding-the-space-character-or-20\n */\n\nconst ENC_BRACKET_OPEN_RE = /%5B/g // [\nconst ENC_BRACKET_CLOSE_RE = /%5D/g // ]\nconst ENC_CARET_RE = /%5E/g // ^\nconst ENC_BACKTICK_RE = /%60/g // `\nconst ENC_CURLY_OPEN_RE = /%7B/g // {\nconst ENC_PIPE_RE = /%7C/g // |\nconst ENC_CURLY_CLOSE_RE = /%7D/g // }\nconst ENC_SPACE_RE = /%20/g // }\n\n/**\n * Encode characters that need to be encoded on the path, search and hash\n * sections of the URL.\n *\n * @internal\n * @param text - string to encode\n * @returns encoded string\n */\nfunction commonEncode(text: string | number): string {\n  return encodeURI('' + text)\n    .replace(ENC_PIPE_RE, '|')\n    .replace(ENC_BRACKET_OPEN_RE, '[')\n    .replace(ENC_BRACKET_CLOSE_RE, ']')\n}\n\n/**\n * Encode characters that need to be encoded on the hash section of the URL.\n *\n * @param text - string to encode\n * @returns encoded string\n */\nexport function encodeHash(text: string): string {\n  return commonEncode(text)\n    .replace(ENC_CURLY_OPEN_RE, '{')\n    .replace(ENC_CURLY_CLOSE_RE, '}')\n    .replace(ENC_CARET_RE, '^')\n}\n\n/**\n * Encode characters that need to be encoded query values on the query\n * section of the URL.\n *\n * @param text - string to encode\n * @returns encoded string\n */\nexport function encodeQueryValue(text: string | number): string {\n  return (\n    commonEncode(text)\n      // Encode the space as +, encode the + to differentiate it from the space\n      .replace(PLUS_RE, '%2B')\n      .replace(ENC_SPACE_RE, '+')\n      .replace(HASH_RE, '%23')\n      .replace(AMPERSAND_RE, '%26')\n      .replace(ENC_BACKTICK_RE, '`')\n      .replace(ENC_CURLY_OPEN_RE, '{')\n      .replace(ENC_CURLY_CLOSE_RE, '}')\n      .replace(ENC_CARET_RE, '^')\n  )\n}\n\n/**\n * Like `encodeQueryValue` but also encodes the `=` character.\n *\n * @param text - string to encode\n */\nexport function encodeQueryKey(text: string | number): string {\n  return encodeQueryValue(text).replace(EQUAL_RE, '%3D')\n}",
+  "tokens": 776
+ },
+ {
+  "t": 11301,
+  "end": 11301,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    if (search.length) search += '&'\\n    const value = query[key]\",\"    const value = query[key]\"],[\"      if (value !== undefined) search += key\",\"      if (value !== undefined) search += (search.length ? '&' : '') + key\"],[\"      // only append & with i > 0\\n      search += (i ? '&' : '') + key\",\"      if (values[i] === undefined) continue\\n      search += (search.length ? '&' : '') + key\"]]\n",
+  "out": "saved",
+  "tokens": 115
+ },
+ {
+  "t": 14005,
+  "end": 14160,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"query\":\"{ q: [ undefined, 'x', null, undefined, '' ] }\"},\"expected\":\"q=x&q&q=\",\"observed\":\"q=x&q&q=\",\"matches\":true}\n",
+  "tokens": 51
+ },
+ {
+  "t": 20624,
+  "end": 20730,
+  "action": "run",
+  "args": [],
+  "body": "const assert=require('node:assert/strict'); const {stringifyQuery:s}=require('./lib.ts'); for(const [q,w] of [[{q:[undefined,'x',null,undefined,'']},'q=x&q&q='],[{a:'1',b:undefined,c:[],d:[undefined],e:null,f:''},'a=1&e&f='],[{a:undefined,b:[],c:'x'},'c=x'],[{a:null,b:[null,0,'',undefined]},'a&b&b=0&b='],[{'a=b':'x + & #'},'a%3Db=x+%2B+%26+%23'],[{a:'%20'},'a=%2520']])assert.equal(s(q),w);\n",
+  "out": "exit 0\n",
+  "tokens": 171
+ },
+ {
+  "t": 25974,
+  "end": 25974,
+  "action": "done",
+  "args": [],
+  "body": "Capture {q:[undefined,'x',null,undefined,'']} produced q&q=x&q&q&q= instead of q=x&q&q=. The loop emitted undefined elements as flags and pre-added separators without knowing whether an entry was emitted. Skip undefined array members and add separators only at emission. Replay now matches; assertions pass for that mixed array, scalar/array undefined omission, empty arrays, adjacent keys, null flags, zero/empty values and encoding including +, %, &, #, =. Existing encoding helpers unchanged.\n",
+  "out": "submitted",
+  "tokens": 107
+ }
+]

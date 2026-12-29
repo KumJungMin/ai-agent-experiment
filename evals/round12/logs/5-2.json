@@ -1,0 +1,69 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v04\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.4\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nBefore editing, verify the claimed problem or cause against code or a reproduction. If contradicted, report evidence; do not make an unsupported change. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: a captured pagination update allegedly exceeded its active max. The actual direction, existing array, appended item and active limit are only available from the incident replay. Evaluate the captured update under the existing contract; fix both cap helpers if the incident demonstrates a defect, otherwise leave them alone. The input must not be mutated; max=0 means unlimited.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports addToEnd, addToStart",
+  "tokens": 254
+ },
+ {
+  "t": 2041,
+  "end": 2041,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "tokens": 118
+ },
+ {
+  "t": 2088,
+  "end": 2202,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"direction\":\"prepend\",\"items\":[1,2,3,4],\"item\":8,\"max\":2},\"expected\":[8,1],\"observed\":[8,1,2,3],\"matches\":false}\n",
+  "tokens": 53
+ },
+ {
+  "t": 4669,
+  "end": 4669,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"newItems.slice(1)\",\"newItems.slice(-max)\"],[\"newItems.slice(0, -1)\",\"newItems.slice(0, max)\"]]\n",
+  "out": "saved",
+  "tokens": 40
+ },
+ {
+  "t": 10014,
+  "end": 10100,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"direction\":\"prepend\",\"items\":[1,2,3,4],\"item\":8,\"max\":2},\"expected\":[8,1],\"observed\":[8,1],\"matches\":true}\n",
+  "tokens": 49
+ },
+ {
+  "t": 10156,
+  "end": 10243,
+  "action": "run",
+  "args": [],
+  "body": "const assert = require('node:assert/strict'); const {addToEnd, addToStart} = require('./lib.ts');\nconst items = [1,2,3,4]; assert.deepEqual(addToStart(items,8,2),[8,1]); assert.deepEqual(addToEnd(items,8,2),[4,8]);\nassert.deepEqual(addToStart([1],8,2),[8,1]); assert.deepEqual(addToEnd([1],8,2),[1,8]); assert.deepEqual(addToStart([1,2],8,2),[8,1]); assert.deepEqual(addToEnd([1,2],8,2),[2,8]);\nassert.deepEqual(addToStart(items,8,0),[8,1,2,3,4]); assert.deepEqual(addToEnd(items,8),[1,2,3,4,8]); assert.deepEqual(items,[1,2,3,4]);\n",
+  "out": "exit 0\n",
+  "tokens": 212
+ },
+ {
+  "t": 15075,
+  "end": 15075,
+  "action": "done",
+  "args": [],
+  "body": "Reproduced prepend [1,2,3,4] with 8 and max 2: observed [8,1,2,3] instead of [8,1]. Both helpers previously dropped only one element on overflow; slice now retains exactly the capped end/start. Incident replay passes, and assertions pass for both directions, oversized and boundary inputs, default/zero unlimited and nonmutation.\n",
+  "out": "submitted",
+  "tokens": 84
+ }
+]

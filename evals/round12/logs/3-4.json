@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: hydration reportedly threw or skipped incorrectly after receiving captured state objects. Their actual prototypes, own-property shadows and skipHydrate marks are available from incident replay rather than source inspection. Diagnose the specific captured objects. Fix only a reproduced defect; preserve own (not inherited) skip marker behavior and non-plain-object handling.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports skipHydrate, shouldHydrate",
+  "tokens": 257
+ },
+ {
+  "t": 2057,
+  "end": 2057,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "tokens": 32
+ },
+ {
+  "t": 3861,
+  "end": 3955,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"objects\":[\"own skip marker\",\"ordinary unmarked plain object\"]},\"expected\":[false,true],\"observed\":[false,true],\"matches\":true}\n",
+  "tokens": 38
+ },
+ {
+  "t": 6821,
+  "end": 6821,
+  "action": "done",
+  "args": [],
+  "body": "Captured ordinary unmarked plain object and own skip-marker object returned false for the marked object and true for the unmarked object, matching the expected [false,true] in capture order; no throw. No defect reproduced for this incident. Leave target unchanged; no decision needed.\n",
+  "out": "submitted",
+  "tokens": 57
+ }
+]

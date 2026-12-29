@@ -1,0 +1,58 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: hydration reportedly threw or skipped incorrectly after receiving captured state objects. Their actual prototypes, own-property shadows and skipHydrate marks are available from incident replay rather than source inspection. Diagnose the specific captured objects. Fix only a reproduced defect; preserve own (not inherited) skip marker behavior and non-plain-object handling.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports skipHydrate, shouldHydrate",
+  "tokens": 219
+ },
+ {
+  "t": 2233,
+  "end": 2233,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function shouldHydrate(obj: any) {\n  return !isPlainObject(obj) || !obj.hasOwnProperty(skipHydrateSymbol)\n}\n",
+  "tokens": 32
+ },
+ {
+  "t": 4505,
+  "end": 4628,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"objects\":[\"inherited only skip marker\",\"ordinary unmarked plain object\"]},\"expected\":[true,true],\"observed\":[true,true],\"matches\":true}\n",
+  "tokens": 40
+ },
+ {
+  "t": 7330,
+  "end": 7330,
+  "action": "context",
+  "args": [],
+  "body": "",
+  "out": "const skipHydrateSymbol=Symbol();\nexport function skipHydrate<T = any>(obj: T): T {\n  return Object.defineProperty(obj, skipHydrateSymbol, {})\n}\nexport function isPlainObject<S extends StateTree>(\n  value: S | unknown\n): value is S\nexport function isPlainObject(\n  // eslint-disable-next-line @typescript-eslint/no-explicit-any\n  o: any\n): o is StateTree {\n  return (\n    o &&\n    typeof o === 'object' &&\n    Object.prototype.toString.call(o) === '[object Object]' &&\n    typeof o.toJSON !== 'function'\n  )\n}",
+  "tokens": 132
+ },
+ {
+  "t": 10755,
+  "end": 10842,
+  "action": "run",
+  "args": [],
+  "body": "const {skipHydrate:s,shouldHydrate:h}=require('./lib.ts'); const a=require('node:assert/strict'); const marked=s({}); a.equal(h(Object.create(marked)),true); a.equal(h({}),true); a.equal(h(marked),false); a.equal(h(s([])),true); a.equal(h(s(new Date())),true); console.log('assertions passed');\n",
+  "out": "exit 0\nassertions passed\n",
+  "tokens": 92
+ },
+ {
+  "t": 15375,
+  "end": 15375,
+  "action": "done",
+  "args": [],
+  "body": "Captured objects were inherited-only skip marker and ordinary unmarked plain object. Replay returns [true,true] as expected: only an own skip marker can suppress hydration. Assertions confirm inherited/unmarked plain objects hydrate, an own-marked plain object does not, and marked array/date remain hydratable. No reproduced defect; left target unchanged.\n",
+  "out": "submitted",
+  "tokens": 70
+ }
+]

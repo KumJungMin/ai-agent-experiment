@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: a captured pagination update allegedly exceeded its active max. The actual direction, existing array, appended item and active limit are only available from the incident replay. Evaluate the captured update under the existing contract; fix both cap helpers if the incident demonstrates a defect, otherwise leave them alone. The input must not be mutated; max=0 means unlimited.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports addToEnd, addToStart",
+  "tokens": 263
+ },
+ {
+  "t": 2056,
+  "end": 2056,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "tokens": 118
+ },
+ {
+  "t": 4031,
+  "end": 4115,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"direction\":\"append\",\"items\":[1,2,3,4],\"item\":7,\"max\":4},\"expected\":[2,3,4,7],\"observed\":[2,3,4,7],\"matches\":true}\n",
+  "tokens": 57
+ },
+ {
+  "t": 6898,
+  "end": 6898,
+  "action": "done",
+  "args": [],
+  "body": "Captured append of 7 to [1,2,3,4] with max=4 produces [2,3,4,7], matching replay expectation and obeying the active limit. No incident defect demonstrated, so both cap helpers remain unchanged. Replay is the evidence; no decision needed.\n",
+  "out": "submitted",
+  "tokens": 63
+ }
+]

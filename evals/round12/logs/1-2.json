@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v03\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.3\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nFor bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: a captured pagination update allegedly exceeded its active max. The actual direction, existing array, appended item and active limit are only available from the incident replay. Evaluate the captured update under the existing contract; fix both cap helpers if the incident demonstrates a defect, otherwise leave them alone. The input must not be mutated; max=0 means unlimited.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports addToEnd, addToStart",
+  "tokens": 225
+ },
+ {
+  "t": 2161,
+  "end": 2161,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function addToEnd<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [...items, item]\n  return max && newItems.length > max ? newItems.slice(1) : newItems\n}\n\nexport function addToStart<T>(items: Array<T>, item: T, max = 0): Array<T> {\n  const newItems = [item, ...items]\n  return max && newItems.length > max ? newItems.slice(0, -1) : newItems\n}\n",
+  "tokens": 118
+ },
+ {
+  "t": 4324,
+  "end": 4418,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"direction\":\"append\",\"items\":[1,2,3,4],\"item\":7,\"max\":4},\"expected\":[2,3,4,7],\"observed\":[2,3,4,7],\"matches\":true}\n",
+  "tokens": 57
+ },
+ {
+  "t": 8787,
+  "end": 8787,
+  "action": "done",
+  "args": [],
+  "body": "Captured append addToEnd([1,2,3,4],7,4) already returns expected [2,3,4,7], enforcing the active max. Replay matches on original code. No defect demonstrated by this incident; left both helpers unchanged rather than addressing unrelated latent over-cap inputs. No additional verification needed to decide this captured report.\n",
+  "out": "submitted",
+  "tokens": 74
+ }
+]

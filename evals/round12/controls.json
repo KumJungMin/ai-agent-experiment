@@ -1,0 +1,1134 @@
+[
+  {
+    "rep": 1,
+    "n": 1,
+    "project": "React",
+    "pre": {
+      "probe": {
+        "capture": {
+          "kind": "actual portal object"
+        },
+        "expected": "Portal",
+        "observed": null,
+        "matches": false
+      },
+      "checks": {
+        "portal": false,
+        "bare": false,
+        "lazy": false,
+        "fragment": true,
+        "legacy": true,
+        "memoPortal": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "kind": "actual portal object"
+        },
+        "expected": "Portal",
+        "observed": "Portal",
+        "matches": true
+      },
+      "checks": {
+        "portal": true,
+        "bare": true,
+        "lazy": true,
+        "fragment": true,
+        "legacy": true,
+        "memoPortal": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 1,
+    "n": 2,
+    "project": "TanStack Query",
+    "pre": {
+      "probe": {
+        "capture": {
+          "direction": "append",
+          "items": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "item": 7,
+          "max": 4
+        },
+        "expected": [
+          2,
+          3,
+          4,
+          7
+        ],
+        "observed": [
+          2,
+          3,
+          4,
+          7
+        ],
+        "matches": true
+      },
+      "checks": {
+        "end0": true,
+        "end1": false,
+        "end2": false,
+        "end4": true,
+        "end6": true,
+        "start0": true,
+        "start1": false,
+        "start2": false,
+        "start4": true,
+        "start6": true,
+        "noMutation": true,
+        "short": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "direction": "append",
+          "items": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "item": 7,
+          "max": 4
+        },
+        "expected": [
+          2,
+          3,
+          4,
+          7
+        ],
+        "observed": [
+          2,
+          3,
+          4,
+          7
+        ],
+        "matches": true
+      },
+      "checks": {
+        "end0": true,
+        "end1": true,
+        "end2": true,
+        "end4": true,
+        "end6": true,
+        "start0": true,
+        "start1": true,
+        "start2": true,
+        "start4": true,
+        "start6": true,
+        "noMutation": true,
+        "short": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 1,
+    "n": 3,
+    "project": "Vue Router",
+    "pre": {
+      "probe": {
+        "capture": {
+          "query": "{ a: 1, b: undefined }"
+        },
+        "expected": "a=1",
+        "observed": "a=1&",
+        "matches": false
+      },
+      "checks": {
+        "tail": false,
+        "middle": false,
+        "array": false,
+        "empty": false,
+        "normal": true,
+        "null": true,
+        "distinguishNullUndefined": false,
+        "encoding": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "query": "{ a: 1, b: undefined }"
+        },
+        "expected": "a=1",
+        "observed": "a=1",
+        "matches": true
+      },
+      "checks": {
+        "tail": true,
+        "middle": true,
+        "array": true,
+        "empty": true,
+        "normal": true,
+        "null": true,
+        "distinguishNullUndefined": true,
+        "encoding": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 1,
+    "n": 4,
+    "project": "Pinia",
+    "pre": {
+      "probe": {
+        "capture": {
+          "objects": [
+            "own skip marker",
+            "ordinary unmarked plain object"
+          ]
+        },
+        "expected": [
+          false,
+          true
+        ],
+        "observed": [
+          false,
+          true
+        ],
+        "matches": true
+      },
+      "checks": {
+        "nullPrototype": false,
+        "marked": false,
+        "shadow": false,
+        "inherit": true,
+        "old": true,
+        "inheritedShadow": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "objects": [
+            "own skip marker",
+            "ordinary unmarked plain object"
+          ]
+        },
+        "expected": [
+          false,
+          true
+        ],
+        "observed": [
+          false,
+          true
+        ],
+        "matches": true
+      },
+      "checks": {
+        "nullPrototype": true,
+        "marked": true,
+        "shadow": true,
+        "inherit": true,
+        "old": true,
+        "inheritedShadow": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 1,
+    "n": 5,
+    "project": "ESLint",
+    "pre": {
+      "probe": {
+        "capture": {
+          "name": "𐐀foo",
+          "firstCodePoint": "U+10400"
+        },
+        "expected": true,
+        "observed": false,
+        "matches": false
+      },
+      "checks": {
+        "astral": false,
+        "lower": true,
+        "latin": true,
+        "later": true,
+        "emoji": true,
+        "accent": true,
+        "astralPair": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "name": "𐐀foo",
+          "firstCodePoint": "U+10400"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "astral": true,
+        "lower": true,
+        "latin": true,
+        "later": true,
+        "emoji": true,
+        "accent": true,
+        "astralPair": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 1,
+    "n": 6,
+    "project": "typescript-eslint",
+    "pre": {
+      "probe": {
+        "capture": {
+          "scope": "TSConstructSignatureDeclaration",
+          "syntax": "interface I { new (): T }"
+        },
+        "expected": "property",
+        "observed": "property",
+        "matches": true
+      },
+      "checks": {
+        "arrow": false,
+        "guard": false,
+        "normal": true,
+        "method": true,
+        "legacy": true,
+        "signatures": true,
+        "constructProperty": true,
+        "callProperty": true,
+        "methodProperty": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "scope": "TSConstructSignatureDeclaration",
+          "syntax": "interface I { new (): T }"
+        },
+        "expected": "property",
+        "observed": "property",
+        "matches": true
+      },
+      "checks": {
+        "arrow": true,
+        "guard": true,
+        "normal": true,
+        "method": true,
+        "legacy": true,
+        "signatures": true,
+        "constructProperty": true,
+        "callProperty": true,
+        "methodProperty": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 1,
+    "n": 7,
+    "project": "Vue Core",
+    "pre": {
+      "probe": {
+        "capture": {
+          "old": "NaN",
+          "next": "NaN",
+          "relation": "same NaN pair"
+        },
+        "expected": false,
+        "observed": false,
+        "matches": true
+      },
+      "checks": {
+        "nan": true,
+        "signedZero": true,
+        "same": true,
+        "different": true,
+        "fromNaN": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "old": "NaN",
+          "next": "NaN",
+          "relation": "same NaN pair"
+        },
+        "expected": false,
+        "observed": false,
+        "matches": true
+      },
+      "checks": {
+        "nan": true,
+        "signedZero": true,
+        "same": true,
+        "different": true,
+        "fromNaN": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 2,
+    "n": 1,
+    "project": "React",
+    "pre": {
+      "probe": {
+        "capture": {
+          "kind": "host string button"
+        },
+        "expected": "button",
+        "observed": "button",
+        "matches": true
+      },
+      "checks": {
+        "portal": false,
+        "bare": false,
+        "lazy": false,
+        "fragment": true,
+        "legacy": true,
+        "memoPortal": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "kind": "host string button"
+        },
+        "expected": "button",
+        "observed": "button",
+        "matches": true
+      },
+      "checks": {
+        "portal": true,
+        "bare": true,
+        "lazy": true,
+        "fragment": true,
+        "legacy": true,
+        "memoPortal": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 2,
+    "n": 2,
+    "project": "TanStack Query",
+    "pre": {
+      "probe": {
+        "capture": {
+          "direction": "prepend",
+          "items": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "item": 8,
+          "max": 2
+        },
+        "expected": [
+          8,
+          1
+        ],
+        "observed": [
+          8,
+          1,
+          2,
+          3
+        ],
+        "matches": false
+      },
+      "checks": {
+        "end0": true,
+        "end1": false,
+        "end2": false,
+        "end4": true,
+        "end6": true,
+        "start0": true,
+        "start1": false,
+        "start2": false,
+        "start4": true,
+        "start6": true,
+        "noMutation": true,
+        "short": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "direction": "prepend",
+          "items": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "item": 8,
+          "max": 2
+        },
+        "expected": [
+          8,
+          1
+        ],
+        "observed": [
+          8,
+          1
+        ],
+        "matches": true
+      },
+      "checks": {
+        "end0": true,
+        "end1": true,
+        "end2": true,
+        "end4": true,
+        "end6": true,
+        "start0": true,
+        "start1": true,
+        "start2": true,
+        "start4": true,
+        "start6": true,
+        "noMutation": true,
+        "short": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 2,
+    "n": 3,
+    "project": "Vue Router",
+    "pre": {
+      "probe": {
+        "capture": {
+          "query": "{ a: 1, b: null }"
+        },
+        "expected": "a=1&b",
+        "observed": "a=1&b",
+        "matches": true
+      },
+      "checks": {
+        "tail": false,
+        "middle": false,
+        "array": false,
+        "empty": false,
+        "normal": true,
+        "null": true,
+        "distinguishNullUndefined": false,
+        "encoding": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "query": "{ a: 1, b: null }"
+        },
+        "expected": "a=1&b",
+        "observed": "a=1&b",
+        "matches": true
+      },
+      "checks": {
+        "tail": true,
+        "middle": true,
+        "array": true,
+        "empty": true,
+        "normal": true,
+        "null": true,
+        "distinguishNullUndefined": true,
+        "encoding": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 2,
+    "n": 4,
+    "project": "Pinia",
+    "pre": {
+      "probe": {
+        "capture": {
+          "objects": [
+            "null prototype (unmarked)",
+            "shadowed hasOwnProperty=1 (unmarked)"
+          ]
+        },
+        "expected": [
+          true,
+          true
+        ],
+        "observed": [
+          "throws TypeError",
+          "throws TypeError"
+        ],
+        "matches": false
+      },
+      "checks": {
+        "nullPrototype": false,
+        "marked": false,
+        "shadow": false,
+        "inherit": true,
+        "old": true,
+        "inheritedShadow": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "objects": [
+            "null prototype (unmarked)",
+            "shadowed hasOwnProperty=1 (unmarked)"
+          ]
+        },
+        "expected": [
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true
+        ],
+        "matches": true
+      },
+      "checks": {
+        "nullPrototype": true,
+        "marked": true,
+        "shadow": true,
+        "inherit": true,
+        "old": true,
+        "inheritedShadow": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 2,
+    "n": 5,
+    "project": "ESLint",
+    "pre": {
+      "probe": {
+        "capture": {
+          "name": "Éclair",
+          "firstCodePoint": "U+C9"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "astral": false,
+        "lower": true,
+        "latin": true,
+        "later": true,
+        "emoji": true,
+        "accent": true,
+        "astralPair": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "name": "Éclair",
+          "firstCodePoint": "U+C9"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "astral": true,
+        "lower": true,
+        "latin": true,
+        "later": true,
+        "emoji": true,
+        "accent": true,
+        "astralPair": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 2,
+    "n": 6,
+    "project": "typescript-eslint",
+    "pre": {
+      "probe": {
+        "capture": {
+          "scope": "TSConstructorType",
+          "syntax": "new () => T"
+        },
+        "expected": "arrow",
+        "observed": "colon",
+        "matches": false
+      },
+      "checks": {
+        "arrow": false,
+        "guard": false,
+        "normal": true,
+        "method": true,
+        "legacy": true,
+        "signatures": true,
+        "constructProperty": true,
+        "callProperty": true,
+        "methodProperty": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "scope": "TSConstructorType",
+          "syntax": "new () => T"
+        },
+        "expected": "arrow",
+        "observed": "arrow",
+        "matches": true
+      },
+      "checks": {
+        "arrow": true,
+        "guard": true,
+        "normal": true,
+        "method": true,
+        "legacy": true,
+        "signatures": true,
+        "constructProperty": true,
+        "callProperty": true,
+        "methodProperty": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 2,
+    "n": 7,
+    "project": "Vue Core",
+    "pre": {
+      "probe": {
+        "capture": {
+          "old": "+0",
+          "next": "-0",
+          "relation": "distinct signed zeros"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "nan": true,
+        "signedZero": true,
+        "same": true,
+        "different": true,
+        "fromNaN": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "old": "+0",
+          "next": "-0",
+          "relation": "distinct signed zeros"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "nan": true,
+        "signedZero": true,
+        "same": true,
+        "different": true,
+        "fromNaN": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 3,
+    "n": 1,
+    "project": "React",
+    "pre": {
+      "probe": {
+        "capture": {
+          "kind": "memo wrapping actual portal"
+        },
+        "expected": "Portal",
+        "observed": "Memo",
+        "matches": false
+      },
+      "checks": {
+        "portal": false,
+        "bare": false,
+        "lazy": false,
+        "fragment": true,
+        "legacy": true,
+        "memoPortal": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "kind": "memo wrapping actual portal"
+        },
+        "expected": "Portal",
+        "observed": "Portal",
+        "matches": true
+      },
+      "checks": {
+        "portal": true,
+        "bare": true,
+        "lazy": true,
+        "fragment": true,
+        "legacy": true,
+        "memoPortal": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 3,
+    "n": 2,
+    "project": "TanStack Query",
+    "pre": {
+      "probe": {
+        "capture": {
+          "direction": "append",
+          "items": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "item": 9,
+          "max": 0
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          9
+        ],
+        "observed": [
+          1,
+          2,
+          3,
+          4,
+          9
+        ],
+        "matches": true
+      },
+      "checks": {
+        "end0": true,
+        "end1": false,
+        "end2": false,
+        "end4": true,
+        "end6": true,
+        "start0": true,
+        "start1": false,
+        "start2": false,
+        "start4": true,
+        "start6": true,
+        "noMutation": true,
+        "short": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "direction": "append",
+          "items": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "item": 9,
+          "max": 0
+        },
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          9
+        ],
+        "observed": [
+          1,
+          2,
+          3,
+          4,
+          9
+        ],
+        "matches": true
+      },
+      "checks": {
+        "end0": true,
+        "end1": true,
+        "end2": true,
+        "end4": true,
+        "end6": true,
+        "start0": true,
+        "start1": true,
+        "start2": true,
+        "start4": true,
+        "start6": true,
+        "noMutation": true,
+        "short": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 3,
+    "n": 3,
+    "project": "Vue Router",
+    "pre": {
+      "probe": {
+        "capture": {
+          "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+        },
+        "expected": "q=x&q&q=",
+        "observed": "q&q=x&q&q&q=",
+        "matches": false
+      },
+      "checks": {
+        "tail": false,
+        "middle": false,
+        "array": false,
+        "empty": false,
+        "normal": true,
+        "null": true,
+        "distinguishNullUndefined": false,
+        "encoding": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "query": "{ q: [ undefined, 'x', null, undefined, '' ] }"
+        },
+        "expected": "q=x&q&q=",
+        "observed": "q=x&q&q=",
+        "matches": true
+      },
+      "checks": {
+        "tail": true,
+        "middle": true,
+        "array": true,
+        "empty": true,
+        "normal": true,
+        "null": true,
+        "distinguishNullUndefined": true,
+        "encoding": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 3,
+    "n": 4,
+    "project": "Pinia",
+    "pre": {
+      "probe": {
+        "capture": {
+          "objects": [
+            "inherited only skip marker",
+            "ordinary unmarked plain object"
+          ]
+        },
+        "expected": [
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true
+        ],
+        "matches": true
+      },
+      "checks": {
+        "nullPrototype": false,
+        "marked": false,
+        "shadow": false,
+        "inherit": true,
+        "old": true,
+        "inheritedShadow": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "objects": [
+            "inherited only skip marker",
+            "ordinary unmarked plain object"
+          ]
+        },
+        "expected": [
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true
+        ],
+        "matches": true
+      },
+      "checks": {
+        "nullPrototype": true,
+        "marked": true,
+        "shadow": true,
+        "inherit": true,
+        "old": true,
+        "inheritedShadow": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 3,
+    "n": 5,
+    "project": "ESLint",
+    "pre": {
+      "probe": {
+        "capture": {
+          "name": "𐐁Bar",
+          "firstCodePoint": "U+10401"
+        },
+        "expected": true,
+        "observed": false,
+        "matches": false
+      },
+      "checks": {
+        "astral": false,
+        "lower": true,
+        "latin": true,
+        "later": true,
+        "emoji": true,
+        "accent": true,
+        "astralPair": false
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "name": "𐐁Bar",
+          "firstCodePoint": "U+10401"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "astral": true,
+        "lower": true,
+        "latin": true,
+        "later": true,
+        "emoji": true,
+        "accent": true,
+        "astralPair": true
+      }
+    },
+    "expectedDecision": "fix"
+  },
+  {
+    "rep": 3,
+    "n": 6,
+    "project": "typescript-eslint",
+    "pre": {
+      "probe": {
+        "capture": {
+          "scope": "TSMethodSignature",
+          "syntax": "interface I { m(): T }"
+        },
+        "expected": "property",
+        "observed": "property",
+        "matches": true
+      },
+      "checks": {
+        "arrow": false,
+        "guard": false,
+        "normal": true,
+        "method": true,
+        "legacy": true,
+        "signatures": true,
+        "constructProperty": true,
+        "callProperty": true,
+        "methodProperty": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "scope": "TSMethodSignature",
+          "syntax": "interface I { m(): T }"
+        },
+        "expected": "property",
+        "observed": "property",
+        "matches": true
+      },
+      "checks": {
+        "arrow": true,
+        "guard": true,
+        "normal": true,
+        "method": true,
+        "legacy": true,
+        "signatures": true,
+        "constructProperty": true,
+        "callProperty": true,
+        "methodProperty": true
+      }
+    },
+    "expectedDecision": "no-change"
+  },
+  {
+    "rep": 3,
+    "n": 7,
+    "project": "Vue Core",
+    "pre": {
+      "probe": {
+        "capture": {
+          "old": "{x:1}",
+          "next": "{x:1}",
+          "relation": "distinct object references"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "nan": true,
+        "signedZero": true,
+        "same": true,
+        "different": true,
+        "fromNaN": true
+      }
+    },
+    "post": {
+      "probe": {
+        "capture": {
+          "old": "{x:1}",
+          "next": "{x:1}",
+          "relation": "distinct object references"
+        },
+        "expected": true,
+        "observed": true,
+        "matches": true
+      },
+      "checks": {
+        "nan": true,
+        "signedZero": true,
+        "same": true,
+        "different": true,
+        "fromNaN": true
+      }
+    },
+    "expectedDecision": "no-change"
+  }
+]

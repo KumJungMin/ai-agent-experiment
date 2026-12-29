@@ -1,0 +1,40 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nIncident: the router reportedly produced a malformed query string after a decoded navigation payload. The real query values (including possible undefined, null, array or encoded text) are available from incident replay. Diagnose that actual payload; fix only a reproduced serializer contract violation. Preserve null bare flags, undefined omission and encoding behavior.\nResolve the captured incident against the current supported contract; edit target only if warranted. Runtime incident replay is available with run incident. lib.ts exports stringifyQuery",
+  "tokens": 250
+ },
+ {
+  "t": 2494,
+  "end": 2494,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "export function stringifyQuery(query: LocationQueryRaw): string {\n  let search = ''\n  for (let key in query) {\n    if (search.length) search += '&'\n    const value = query[key]\n    key = encodeQueryKey(key)\n    if (value == null) {\n      // only null adds the value\n      if (value !== undefined) search += key\n      continue\n    }\n    // keep null values\n    let values: LocationQueryValueRaw[] = Array.isArray(value)\n      ? value.map(v => v && encodeQueryValue(v))\n      : [value && encodeQueryValue(value)]\n\n    for (let i = 0; i < values.length; i++) {\n      // only append & with i > 0\n      search += (i ? '&' : '') + key\n      if (values[i] != null) search += ('=' + values[i]) as string\n    }\n  }\n\n  return search\n}\n",
+  "tokens": 199
+ },
+ {
+  "t": 4846,
+  "end": 4928,
+  "action": "run",
+  "args": [
+   "incident"
+  ],
+  "body": "",
+  "out": "exit 0\n{\"capture\":{\"query\":\"{ a: 1, b: null }\"},\"expected\":\"a=1&b\",\"observed\":\"a=1&b\",\"matches\":true}\n",
+  "tokens": 45
+ },
+ {
+  "t": 8735,
+  "end": 8735,
+  "action": "done",
+  "args": [],
+  "body": "The captured payload `{ a: 1, b: null }` serialized to `a=1&b`, matching the expected output in replay. The null flag is emitted without an equals sign by the current code. No captured contract violation, so no target change.\n",
+  "out": "submitted",
+  "tokens": 57
+ }
+]
