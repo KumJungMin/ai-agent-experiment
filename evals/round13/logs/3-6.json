@@ -1,0 +1,105 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v07\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Experimental v0.7; prefer over earlier versions.\nmetadata:\n  version: \"0.7\"\n---\nBefore editing, read the target and any contract, project notes or dependency source that defines its behavior; skip unrelated files. Check the ticket's premise against them. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. Ask only for missing behavior.\nPatch minimally and meet every contract clause the change touches. For bugs include a reproducer that fails on the old code; run it before editing when the cause depends on timing, environment or dependencies. For shared APIs preserve old calls, wrappers and types; a new optional parameter must ignore callback arguments (value, index/key, collection). Test adjacent boundaries.\nBatch assertions into one run; rerun only on failure. Never weaken existing tests or report unexecuted checks as passing. Report evidence and gaps briefly.\n\nBug report: chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]]. The last, shorter chunk with 5 is missing.\n",
+  "tokens": 256
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function chunk(items, size) {\n  const chunks = [];\n  for (let start = 0; start + size <= items.length; start += size) {\n    chunks.push(items.slice(start, start + size));\n  }\n  return chunks;\n}\n\nmodule.exports = { chunk };\n",
+  "tokens": 59
+ },
+ {
+  "t": 129,
+  "end": 129,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n",
+  "tokens": 63
+ },
+ {
+  "t": 192,
+  "end": 192,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 23
+ },
+ {
+  "t": 7734,
+  "end": 7734,
+  "action": "cat",
+  "args": [
+   "architecture.md"
+  ],
+  "body": "",
+  "out": "# Architecture overview\nBrowser and mobile clients talk to an edge gateway, which terminates TLS, authenticates the session and forwards requests to one of four services: accounts, catalog, orders and reporting. Services own their tables and exchange events through a log with seven days of retention. Consumers must be idempotent because delivery is at least once.\nReporting builds read models from events and may lag by up to a minute. Large files are written to object storage and handed out as signed links that expire after an hour.\nShared packages live in packages/ and are published to the internal registry with every release. They must not import from services. Background jobs run on a separate pool so that a burst of work does not slow down requests; each job type has its own concurrency setting.\nObservability: every request carries a trace id. Logs are structured JSON, metrics are scraped every 15 seconds, and traces are sampled at 5% except for errors, which are always kept.\n",
+  "tokens": 199
+ },
+ {
+  "t": 7807,
+  "end": 7807,
+  "action": "cat",
+  "args": [
+   "CHANGELOG.md"
+  ],
+  "body": "",
+  "out": "# Changelog\n## 4.8.0\n- Dashboard: new empty state illustrations. Reports can be scheduled weekly.\n- Accounts: sessions list shows the approximate location.\n## 4.7.2\n- Fixed a layout shift on the sign-in page. Updated translations for Japanese and French.\n## 4.7.0\n- Catalog: image uploads up to 20 MB. Drag and drop ordering for collections.\n- Removed support for Node 18.\n## 4.6.1\n- Build time reduced by about a third by caching the type checker output.\n## 4.6.0\n- Orders: bulk archive. Keyboard shortcuts for the order table; press ? to see them.\n- Reporting: charts keep their colours when a series is hidden.\n",
+  "tokens": 164
+ },
+ {
+  "t": 7874,
+  "end": 7874,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n\n// The last chunk may be shorter.\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);\nassert.deepEqual(chunk([1], 2), [[1]]);\nassert.deepEqual(chunk([1, 2, 3], 1), [[1], [2], [3]]);\n",
+  "out": "saved",
+  "tokens": 148
+ },
+ {
+  "t": 7939,
+  "end": 7962,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 1\nnode:assert:95\n  throw new AssertionError(obj);\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      1,\n      2\n    ],\n...\n    ],\n-   [\n-     5\n-   ]\n  ]\n\n    at [stdin]:8:8\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [stdin]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (node:internal/process/execution:279:30)\n    at evalTypeScript (node:internal/process/execution:291:3)\n    at node:internal/main/eval_stdin:53:5\n    at Socket.<anonymous> (node:internal/process/execution:201:5)\n    at Socket.emit (node:events:530:35) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [ [ 1, 2 ], [ 3, 4 ] ],\n  expected: [ [ 1, 2 ], [ 3, 4 ], [ 5 ] ],\n  operator: 'deepStrictEqual'\n}\n\nNode.js v22.1",
+  "tokens": 298
+ },
+ {
+  "t": 10553,
+  "end": 10553,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"start + size <= items.length\", \"start < items.length\"]]\n",
+  "out": "saved",
+  "tokens": 19
+ },
+ {
+  "t": 10636,
+  "end": 10659,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 16279,
+  "end": 16279,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed and fixed: the loop condition required a full chunk, so the last shorter one was dropped. It now runs while start < items.length. The new test failed before the fix; all tests pass after it, including input shorter than size and exact multiples.\nGap: a size of 0 or below still never terminates, as before; not in the ticket, left alone.\n",
+  "out": "submitted",
+  "tokens": 80
+ }
+]

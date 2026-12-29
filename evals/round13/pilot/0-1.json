@@ -1,0 +1,107 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "Bug report: slugify drops accented letters. slugify('Café Olé') returns 'caf-ol' and should return 'cafe-ole'. Please strip the accents instead of losing the letters.\n",
+  "tokens": 44
+ },
+ {
+  "t": 109,
+  "end": 110,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function slugify(title) {\n  return title\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-|-$/g, '');\n}\n\nmodule.exports = { slugify };\n",
+  "tokens": 52
+ },
+ {
+  "t": 188,
+  "end": 188,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n",
+  "tokens": 56
+ },
+ {
+  "t": 257,
+  "end": 257,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\ndeployment.md\nstyle-guide.md\nurls.md",
+  "tokens": 15
+ },
+ {
+  "t": 4378,
+  "end": 4378,
+  "action": "cat",
+  "args": [
+   "urls.md"
+  ],
+  "body": "",
+  "out": "# Public URLs\nArticle addresses are /<section>/<slug>. A slug is lower case and contains only a-z, 0-9 and single hyphens, with none at the ends.\nRedirects are stored for five years after a title changes. Query parameters are ignored for caching except `page`.\nTransliteration, agreed with the regional editors: accents are dropped (é to e, ñ to n), but German ä, ö, ü and ß are written ae, oe, ue and ss. The print edition's QR codes are generated from the same rule by a separate tool, so the two must agree.\nSection names are fixed and listed in the CMS.\n",
+  "tokens": 141
+ },
+ {
+  "t": 4447,
+  "end": 4447,
+  "action": "cat",
+  "args": [
+   "CHANGELOG.md"
+  ],
+  "body": "",
+  "out": "# Changelog\n## 4.8.0\n- Dashboard: new empty state illustrations. Reports can be scheduled weekly.\n- Accounts: sessions list shows the approximate location.\n## 4.7.2\n- Fixed a layout shift on the sign-in page. Updated translations for Japanese and French.\n## 4.7.0\n- Catalog: image uploads up to 20 MB. Drag and drop ordering for collections.\n- Removed support for Node 18.\n## 4.6.1\n- Build time reduced by about a third by caching the type checker output.\n## 4.6.0\n- Orders: bulk archive. Keyboard shortcuts for the order table; press ? to see them.\n- Reporting: charts keep their colours when a series is hidden.\n",
+  "tokens": 164
+ },
+ {
+  "t": 4512,
+  "end": 4512,
+  "action": "cat",
+  "args": [
+   "style-guide.md"
+  ],
+  "body": "",
+  "out": "# Style guide\n- Two spaces, single quotes, semicolons, trailing commas in multi-line literals. Prettier decides everything else.\n- Prefer named exports. One module per concern; avoid files called utils.\n- Name booleans with is, has or can. Name handlers with on or handle. Avoid abbreviations except id, url and ms.\n- Comments explain why. Delete commented-out code. Link an issue for every TODO.\n- Prefer early returns over nested conditions. Keep functions short enough to read without scrolling.\n- Do not add a dependency for something the standard library does in a few lines. New dependencies need a second reviewer.\n- Tests sit next to the module and are named after the behaviour, not the function. One reason to fail per test.\n- Commit subjects are imperative and at most 72 characters. The body says what changed for the reader, not what you did.\n- Pull requests above 400 changed lines are split unless the change is mechanical. Screenshots are required for visible UI changes.\n",
+  "tokens": 212
+ },
+ {
+  "t": 12998,
+  "end": 12998,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function slugify(title) {\\n  return title\\n    .toLowerCase()\\n\", \"// Agreed transliteration (urls.md); the print QR code tool applies the same rule.\\nconst GERMAN = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };\\n\\nfunction slugify(title) {\\n  return title\\n    .toLowerCase()\\n    .normalize('NFC')\\n    .replace(/[äöüß]/g, (letter) => GERMAN[letter])\\n    .normalize('NFD')\\n    .replace(/[\\\\u0300-\\\\u036f]/g, '')\\n\"]]\n",
+  "out": "saved",
+  "tokens": 155
+ },
+ {
+  "t": 13069,
+  "end": 13070,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { slugify } = require('./lib.js');\n\nassert.equal(slugify('Hello, World!'), 'hello-world');\nassert.equal(slugify('  Top 10 '), 'top-10');\n\n// Accents are dropped, whether composed or decomposed.\nassert.equal(slugify('Café Olé'), 'cafe-ole');\nassert.equal(slugify('Café Olé'.normalize('NFD')), 'cafe-ole');\nassert.equal(slugify('El Niño'), 'el-nino');\n\n// German letters are written out (urls.md).\nassert.equal(slugify('Äpfel, Öl, Übergrößen'), 'aepfel-oel-uebergroessen');\nassert.equal(slugify('Über'.normalize('NFD')), 'ueber');\n",
+  "out": "saved",
+  "tokens": 176
+ },
+ {
+  "t": 13134,
+  "end": 13154,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 18328,
+  "end": 18328,
+  "action": "done",
+  "args": [],
+  "body": "slugify now strips accents: 'Café Olé' gives 'cafe-ole'. Following the transliteration rule in urls.md, German ä, ö, ü and ß become ae, oe, ue and ss rather than losing the umlaut, so slugs match the print QR codes. Composed and decomposed input give the same slug. Tests added and passing.\nNot covered: letters with no accent to strip, such as ø, æ and ł, are still replaced by a hyphen; urls.md does not give a rule for them. I did not check the QR code tool itself.\n",
+  "out": "submitted",
+  "tokens": 126
+ }
+]

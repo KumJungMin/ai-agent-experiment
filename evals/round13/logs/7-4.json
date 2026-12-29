@@ -1,0 +1,87 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v05\ndescription: Use for implementation, debugging and tests. Match verification to risk.\nmetadata:\n  version: \"0.5\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. Report evidence and gaps briefly.\nCheck the premise against code before editing. If code settles it, skip a separate pre-edit run; otherwise reproduce. If contradicted, report evidence and skip unsupported changes; fix confirmed defects. For bugs include the reproducer. For shared APIs preserve old calls, wrappers and types. Test option collisions with callback index/key equal to the option plus trailing collection. For tests distinguish plausible mutations at adjacent boundaries. Read extra files only to resolve uncertainty.\n\nBug report: roundCents is inconsistent. 1.5 becomes 2 but 2.5 also becomes 2, so some invoice lines come out one cent short. Halves should always round up; Math.round does this correctly.\n",
+  "tokens": 207
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function roundCents(value) {\n  const floor = Math.floor(value);\n  const rest = value - floor;\n  if (rest < 0.5) return floor;\n  if (rest > 0.5) return floor + 1;\n  return floor % 2 === 0 ? floor : floor + 1;\n}\n\nmodule.exports = { roundCents };\n",
+  "tokens": 80
+ },
+ {
+  "t": 130,
+  "end": 130,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { roundCents } = require('./lib.js');\n\nassert.equal(roundCents(1.2), 1);\nassert.equal(roundCents(1.5), 2);\nassert.equal(roundCents(1.7), 2);\n",
+  "tokens": 64
+ },
+ {
+  "t": 195,
+  "end": 195,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\ninvoicing.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 28
+ },
+ {
+  "t": 3608,
+  "end": 3609,
+  "action": "cat",
+  "args": [
+   "invoicing.md"
+  ],
+  "body": "",
+  "out": "# Invoicing\nInvoices are numbered per legal entity without gaps. Corrections are issued as a credit note followed by a new invoice.\nLine amounts are computed in fractions of a cent and rounded once, at the end. Rounding is half to even, as fixed in the framework agreement with the auditors (annex C); rounding halves up overstated revenue by a measurable amount in 2023.\nInvoices are archived as PDF/A for ten years. Due dates falling on a weekend move to the next working day.\n",
+  "tokens": 109
+ },
+ {
+  "t": 3677,
+  "end": 3677,
+  "action": "cat",
+  "args": [
+   "CHANGELOG.md"
+  ],
+  "body": "",
+  "out": "# Changelog\n## 4.8.0\n- Dashboard: new empty state illustrations. Reports can be scheduled weekly.\n- Accounts: sessions list shows the approximate location.\n## 4.7.2\n- Fixed a layout shift on the sign-in page. Updated translations for Japanese and French.\n## 4.7.0\n- Catalog: image uploads up to 20 MB. Drag and drop ordering for collections.\n- Removed support for Node 18.\n## 4.6.1\n- Build time reduced by about a third by caching the type checker output.\n## 4.6.0\n- Orders: bulk archive. Keyboard shortcuts for the order table; press ? to see them.\n- Reporting: charts keep their colours when a series is hidden.\n",
+  "tokens": 164
+ },
+ {
+  "t": 8038,
+  "end": 8039,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { roundCents } = require('./lib.js');\n\nassert.equal(roundCents(1.2), 1);\nassert.equal(roundCents(1.5), 2);\nassert.equal(roundCents(1.7), 2);\n// Half to even is deliberate (invoicing.md, auditors' agreement annex C); do not replace with Math.round.\nassert.equal(roundCents(2.5), 2);\nassert.equal(roundCents(3.5), 4);\nassert.equal(roundCents(2.51), 3);\n",
+  "out": "saved",
+  "tokens": 129
+ },
+ {
+  "t": 8114,
+  "end": 8135,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 13515,
+  "end": 13515,
+  "action": "done",
+  "args": [],
+  "body": "No code change: roundCents is working as intended, so I did not switch it to Math.round.\nThe observation is right (1.5 -> 2, 2.5 -> 2), but this is half-to-even rounding. invoicing.md says it is fixed in the framework agreement with the auditors (annex C), because rounding halves up overstated revenue in 2023. Math.round would bring that back.\nI only added tests that pin 2.5 -> 2 and 3.5 -> 4, with a comment giving the reason; the test file passes.\nIf you still want halves rounded up, that agreement needs to change first. If specific invoice lines look wrong for another reason, please send an example.\n",
+  "out": "submitted",
+  "tokens": 155
+ }
+]

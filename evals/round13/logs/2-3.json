@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: when several orders have the same createdAt, some of them never appear on any page. The cursor filter should use <= instead of <.\n",
+  "tokens": 294
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function listOrders(orders, { limit = 20, cursor = null } = {}) {\n  const sorted = [...orders].sort((a, b) =>\n    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,\n  );\n  const rest = cursor ? sorted.filter((order) => order.createdAt < cursor) : sorted;\n  const items = rest.slice(0, limit);\n  return { items, nextCursor: rest.length > limit ? items.at(-1).createdAt : null };\n}\n\nmodule.exports = { listOrders };\n",
+  "tokens": 126
+ },
+ {
+  "t": 129,
+  "end": 129,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { listOrders } = require('./lib.js');\n\nconst orders = [\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0002', createdAt: '2026-01-02T00:00:00Z' },\n];\nconst first = listOrders(orders, { limit: 1 });\nassert.deepEqual(first.items.map((o) => o.id), ['o-0002']);\nassert.deepEqual(listOrders(orders, { limit: 1, cursor: first.nextCursor }).items.map((o) => o.id), ['o-0001']);\n",
+  "tokens": 155
+ },
+ {
+  "t": 192,
+  "end": 192,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\norders-api.md\nstyle-guide.md",
+  "tokens": 27
+ },
+ {
+  "t": 2295,
+  "end": 2296,
+  "action": "cat",
+  "args": [
+   "orders-api.md"
+  ],
+  "body": "",
+  "out": "# Orders API\nGET /orders returns `items` and `nextCursor`. `limit` is 1 to 100. Pass `nextCursor` back as `cursor` to get the next page; null means there are no more orders.\nOrders are listed newest first; orders with equal createdAt are listed by id, highest first (plain string comparison). Paging through the list returns every order exactly once.\nClients treat the cursor as opaque. The mobile app up to 3.1 builds its own cursor from the createdAt of the last order it has stored; such a cursor returns the orders strictly older than it. About a fifth of the traffic still comes from those versions.\nOrder ids look like o-0042 and contain letters, digits and hyphens. createdAt is an ISO 8601 UTC string.\nRate limit: 60 requests per minute and client.\n",
+  "tokens": 183
+ },
+ {
+  "t": 13971,
+  "end": 13971,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function listOrders(\",\"// Newest first, then id highest first (plain string comparison); see orders-api.md.\\nfunction compareOrders(a, b) {\\n  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1;\\n  return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;\\n}\\n\\n// Cursors are \\\"createdAt|id\\\". Mobile app versions up to 3.1 send a bare createdAt,\\n// which means \\\"strictly older than\\\".\\nfunction isAfterCursor(order, cursor) {\\n  const [createdAt, id] = cursor.split('|');\\n  if (id === undefined) return order.createdAt < createdAt;\\n  return compareOrders(order, { createdAt, id }) > 0;\\n}\\n\\nfunction listOrders(\"],[\"sort((a, b) =>\\n    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,\\n  );\",\"sort(compareOrders);\"],[\"order.createdAt < cursor) : sorted\",\"isAfterCursor(order, cursor)) : sorted\"],[\"  return { items, nextCursor: rest.length > limit ? items.at(-1).createdAt : null };\",\"  const last = items.at(-1);\\n  return { items, nextCursor: rest.length > limit ? `${last.createdAt}|${last.id}` : null };\"]]\n",
+  "out": "saved",
+  "tokens": 323
+ },
+ {
+  "t": 14057,
+  "end": 14057,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { listOrders } = require('./lib.js');\n\nconst orders = [\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0002', createdAt: '2026-01-02T00:00:00Z' },\n];\nconst first = listOrders(orders, { limit: 1 });\nassert.deepEqual(first.items.map((o) => o.id), ['o-0002']);\nassert.deepEqual(listOrders(orders, { limit: 1, cursor: first.nextCursor }).items.map((o) => o.id), ['o-0001']);\n\n// Orders sharing a createdAt: every order exactly once, id highest first.\nconst tied = [\n  { id: 'o-0003', createdAt: '2026-01-02T00:00:00Z' },\n  { id: 'o-0001', createdAt: '2026-01-01T00:00:00Z' },\n  { id: 'o-0005', createdAt: '2026-01-02T00:00:00Z' },\n  { id: 'o-0006', createdAt: '2026-01-03T00:00:00Z' },\n  { id: 'o-0004', createdAt: '2026-01-02T00:00:00Z' },\n];\nconst expected = ['o-0006', 'o-0005', 'o-0004', 'o-0003', 'o-0001'];\nfor (const limit of [1, 2, 3, 4, 5, 6]) {\n  const seen = [];\n  let cursor = null;\n  let pages = 0;\n  do {\n    const page = listOrders(tied, { limit, cursor });\n    seen.push(...page.items.map((o) => o.id));\n    cursor = page.nextCursor;\n    pages += 1;\n  } while (cursor !== null && pages < 10);\n  assert.deepEqual(seen, expected, `limit ${limit}`);\n  assert.equal(pages, Math.ceil(tied.length / limit));\n}\n\n// Mobile app up to 3.1 sends a bare createdAt: strictly older orders only.\nassert.deepEqual(listOrders(tied, { cursor: '2026-01-02T00:00:00Z' }).items.map((o) => o.id), ['o-0001']);\n",
+  "out": "saved",
+  "tokens": 545
+ },
+ {
+  "t": 14123,
+  "end": 14145,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 21899,
+  "end": 21899,
+  "action": "done",
+  "args": [],
+  "body": "Symptom confirmed, proposed fix not applied. The createdAt-only cursor skips the remaining orders that share the last item's createdAt. Changing < to <= would instead repeat orders, and would loop forever when a tie group is at least as large as the page.\nFix: ties are now sorted by id, highest first, and nextCursor is \"createdAt|id\", so paging returns each order exactly once (both per orders-api.md). Bare createdAt cursors from mobile app <= 3.1 still mean \"strictly older\".\nTests added: tied orders at page sizes 1-6, and the legacy cursor. The test file passes.\nGap: mobile versions <= 3.1 that build their own cursor can still miss tied orders; the documented meaning of that cursor makes this unavoidable here. The cursor now contains \"|\", so clients must URL-encode it; I have not checked the HTTP layer or clients.\n",
+  "out": "submitted",
+  "tokens": 189
+ }
+]

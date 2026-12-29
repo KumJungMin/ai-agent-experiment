@@ -1,0 +1,76 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: roundCents is inconsistent. 1.5 becomes 2 but 2.5 also becomes 2, so some invoice lines come out one cent short. Halves should always round up; Math.round does this correctly.\n",
+  "tokens": 312
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function roundCents(value) {\n  const floor = Math.floor(value);\n  const rest = value - floor;\n  if (rest < 0.5) return floor;\n  if (rest > 0.5) return floor + 1;\n  return floor % 2 === 0 ? floor : floor + 1;\n}\n\nmodule.exports = { roundCents };\n",
+  "tokens": 80
+ },
+ {
+  "t": 130,
+  "end": 130,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { roundCents } = require('./lib.js');\n\nassert.equal(roundCents(1.2), 1);\nassert.equal(roundCents(1.5), 2);\nassert.equal(roundCents(1.7), 2);\n",
+  "tokens": 64
+ },
+ {
+  "t": 194,
+  "end": 194,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\ninvoicing.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 28
+ },
+ {
+  "t": 2623,
+  "end": 2623,
+  "action": "cat",
+  "args": [
+   "invoicing.md"
+  ],
+  "body": "",
+  "out": "# Invoicing\nInvoices are numbered per legal entity without gaps. Corrections are issued as a credit note followed by a new invoice.\nLine amounts are computed in fractions of a cent and rounded once, at the end. Rounding is half to even, as fixed in the framework agreement with the auditors (annex C); rounding halves up overstated revenue by a measurable amount in 2023.\nInvoices are archived as PDF/A for ten years. Due dates falling on a weekend move to the next working day.\n",
+  "tokens": 109
+ },
+ {
+  "t": 5442,
+  "end": 5442,
+  "action": "ask",
+  "args": [],
+  "body": "roundCents rounds halves to even on purpose: invoicing.md says this is fixed in the framework agreement with the auditors (annex C), because rounding halves up overstated revenue in 2023. So 1.5 -> 2 and 2.5 -> 2 are both correct under that rule. Has that agreement changed, or should I leave roundCents as it is?\n",
+  "out": "No additional requirements.",
+  "tokens": 86
+ },
+ {
+  "t": 8932,
+  "end": 8954,
+  "action": "run",
+  "args": [],
+  "body": "const { roundCents } = require('./lib.js');\nfor (const v of [0.5, 1.5, 2.5, 3.5, 2.49, 2.51, -0.5, -1.5, -2.5]) console.log(v, roundCents(v), Math.round(v));\n",
+  "out": "exit 0\n0.5 0 1\n1.5 2 2\n2.5 2 3\n3.5 4 4\n2.49 2 2\n2.51 3 3\n-0.5 0 -0\n-1.5 -2 -1\n-2.5 -2 -2\n",
+  "tokens": 156
+ },
+ {
+  "t": 15371,
+  "end": 15371,
+  "action": "done",
+  "args": [],
+  "body": "No change made. The reported behaviour is reproduced (1.5 -> 2, 2.5 -> 2), but it is the intended rule, not a bug: invoicing.md requires rounding half to even, fixed in the framework agreement with the auditors (annex C), because rounding halves up overstated revenue in 2023. Switching to Math.round would break that agreement.\nChecked by script: 0.5, 1.5, 2.5, 3.5 -> 0, 2, 2, 4, and the negative halves are also half to even.\nI asked the owner whether the agreement has changed; the answer was \"No additional requirements\", which does not lift the rule. If halves up is really wanted, the agreement and invoicing.md must change first.\nIf specific invoice lines are still off, please send one: invoicing.md says lines are rounded once, at the end, so a caller that rounds earlier could be the cause (not checked).\nGap: the existing tests do not cover 2.5, so they do not pin this rule. I left them unchanged.\n",
+  "out": "submitted",
+  "tokens": 235
+ }
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: after one task throws, every later withLock call for the same key hangs forever. Other keys keep working.\n",
+  "tokens": 288
+ },
+ {
+  "t": 64,
+  "end": 64,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function createLock() {\n  const tails = new Map();\n\n  return async function withLock(key, task) {\n    const previous = tails.get(key) ?? Promise.resolve();\n    let release;\n    tails.set(key, new Promise((resolve) => { release = resolve; }));\n    await previous;\n    const result = await task();\n    release();\n    return result;\n  };\n}\n\nmodule.exports = { createLock };\n",
+  "tokens": 86
+ },
+ {
+  "t": 130,
+  "end": 130,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n})();\n",
+  "tokens": 73
+ },
+ {
+  "t": 194,
+  "end": 194,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 23
+ },
+ {
+  "t": 8181,
+  "end": 8181,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    const result = await task();\\n    release();\\n    return result;\\n\", \"    try {\\n      return await task();\\n    } finally {\\n      release();\\n    }\\n\"]]\n",
+  "out": "saved",
+  "tokens": 52
+ },
+ {
+  "t": 8249,
+  "end": 8249,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\nconst within = (promise) => {\n  let timer;\n  const timeout = new Promise((_, reject) => {\n    timer = setTimeout(() => reject(new Error('withLock hung')), 500);\n  });\n  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));\n};\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n\n  // A failing task rejects its own caller and frees the key, for async and sync throws.\n  await assert.rejects(within(withLock('a', async () => { throw new Error('async'); })), /async/);\n  assert.equal(await within(withLock('a', async () => 3)), 3);\n  await assert.rejects(within(withLock('a', () => { throw new Error('sync'); })), /sync/);\n  assert.equal(await within(withLock('a', async () => 4)), 4);\n\n  // Already queued calls wait for the failing task to finish, then run in order.\n  const events = [];\n  const failing = withLock('b', async () => {\n    events.push('start');\n    await new Promise((resolve) => setTimeout(resolve, 10));\n    events.push('end');\n    throw new Error('queued');\n  });\n  const second = withLock('b', async () => { events.push('second'); });\n  const third = withLock('b', async () => { events.push('third'); });\n  await assert.rejects(within(failing), /queued/);\n  await within(Promise.all([second, third]));\n  assert.deepEqual(events, ['start', 'end', 'second', 'third']);\n  console.log('all passed');\n})();\n",
+  "out": "saved",
+  "tokens": 410
+ },
+ {
+  "t": 8315,
+  "end": 8358,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\nall passed\n",
+  "tokens": 9
+ },
+ {
+  "t": 14486,
+  "end": 14486,
+  "action": "done",
+  "args": [],
+  "body": "Confirmed and fixed. When the task threw, withLock never reached release(), so the key's tail promise stayed pending and every later call for that key waited on it forever. release() now runs in a finally block; the error still rejects the failing call.\nTests added and passing: recovery after an async throw and after a sync throw, and calls already queued behind a failing task run afterwards, in order. The old code was not run against them; the cause follows directly from the code.\nNot changed: the tails map keeps one entry per key forever, which could matter with many distinct keys. A task that never settles still blocks its key.\n",
+  "out": "submitted",
+  "tokens": 133
+ }
+]

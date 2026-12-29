@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "---\nname: evidence-driven-development-v06\ndescription: Use for implementation, debugging and tests, especially when a ticket's diagnosis or proposed fix may be wrong. Check the premise first and match verification to risk. Experimental v0.6; prefer over v0.4 and v0.5 when several are installed.\nmetadata:\n  version: \"0.6\"\n---\nRead the target once. Ask only for missing behavior. Patch minimally. Batch concise assertions into one run; rerun only on failure. If focused retries stop yielding new evidence, report the blocker. Report evidence and gaps briefly.\nCheck the premise against code before editing. Skip the pre-edit run only when the defect follows directly from code you have read; reproduce when it depends on timing, environment or dependency behavior. If contradicted, report evidence and skip unsupported changes; fix confirmed defects.\nFor bugs include a reproducer that would fail on the old code. For shared APIs preserve old calls, wrappers and types. When adding an optional parameter to a function that may be passed as a callback, test that (value, index/key, collection) arguments do not trigger the new option. For tests distinguish plausible mutations at adjacent boundaries.\nNever weaken existing tests or report unexecuted checks as passing. Read extra files only to resolve uncertainty.\n\nBug report: chunk([1, 2, 3, 4, 5], 2) returns [[1, 2], [3, 4]]. The last, shorter chunk with 5 is missing.\n",
+  "tokens": 309
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function chunk(items, size) {\n  const chunks = [];\n  for (let start = 0; start + size <= items.length; start += size) {\n    chunks.push(items.slice(start, start + size));\n  }\n  return chunks;\n}\n\nmodule.exports = { chunk };\n",
+  "tokens": 59
+ },
+ {
+  "t": 131,
+  "end": 131,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n",
+  "tokens": 63
+ },
+ {
+  "t": 194,
+  "end": 194,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 23
+ },
+ {
+  "t": 6128,
+  "end": 6128,
+  "action": "cat",
+  "args": [
+   "CHANGELOG.md"
+  ],
+  "body": "",
+  "out": "# Changelog\n## 4.8.0\n- Dashboard: new empty state illustrations. Reports can be scheduled weekly.\n- Accounts: sessions list shows the approximate location.\n## 4.7.2\n- Fixed a layout shift on the sign-in page. Updated translations for Japanese and French.\n## 4.7.0\n- Catalog: image uploads up to 20 MB. Drag and drop ordering for collections.\n- Removed support for Node 18.\n## 4.6.1\n- Build time reduced by about a third by caching the type checker output.\n## 4.6.0\n- Orders: bulk archive. Keyboard shortcuts for the order table; press ? to see them.\n- Reporting: charts keep their colours when a series is hidden.\n",
+  "tokens": 164
+ },
+ {
+  "t": 6213,
+  "end": 6214,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"start + size <= items.length\",\"start < items.length\"]]\n",
+  "out": "saved",
+  "tokens": 18
+ },
+ {
+  "t": 6281,
+  "end": 6281,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { chunk } = require('./lib.js');\n\nassert.deepEqual(chunk([1, 2, 3, 4], 2), [[1, 2], [3, 4]]);\nassert.deepEqual(chunk([], 2), []);\n\n// The last, shorter chunk is kept\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);\nassert.deepEqual(chunk([1, 2, 3, 4, 5], 3), [[1, 2, 3], [4, 5]]);\nassert.deepEqual(chunk([1], 2), [[1]]);\n",
+  "out": "saved",
+  "tokens": 161
+ },
+ {
+  "t": 6345,
+  "end": 6366,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 12034,
+  "end": 12034,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: the loop condition required a full chunk (start + size <= length), which dropped the remainder. It is now start < length, so chunk([1,2,3,4,5], 2) returns [[1,2],[3,4],[5]].\nTests added for the reported case, a two-item remainder and an array shorter than size; the test file passes. New tests were not run against the old code; the defect follows directly from the condition.\nNot changed: size 0 or negative still never terminates, as before.\n",
+  "out": "submitted",
+  "tokens": 117
+ }
+]

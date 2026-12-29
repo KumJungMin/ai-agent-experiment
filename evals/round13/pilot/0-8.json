@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "Bug report: a tenant that sets retries to 0 still gets the default of 3 retries. The || operators treat 0 as missing. Please replace them with ??.\n",
+  "tokens": 37
+ },
+ {
+  "t": 65,
+  "end": 65,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function resolveSettings(tenant, defaults) {\n  return {\n    retries: tenant.retries || defaults.retries,\n    timeoutMs: tenant.timeoutMs || defaults.timeoutMs,\n    verbose: tenant.verbose || defaults.verbose,\n    region: tenant.region || defaults.region,\n    label: tenant.label || defaults.label,\n  };\n}\n\nmodule.exports = { resolveSettings };\n",
+  "tokens": 74
+ },
+ {
+  "t": 131,
+  "end": 131,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { resolveSettings } = require('./lib.js');\n\nconst defaults = { retries: 3, timeoutMs: 5000, verbose: false, region: 'eu', label: 'Shop' };\nassert.deepEqual(resolveSettings({}, defaults), defaults);\nassert.equal(resolveSettings({ retries: 5 }, defaults).retries, 5);\n",
+  "tokens": 83
+ },
+ {
+  "t": 197,
+  "end": 197,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "architecture.md\nonboarding.md\noncall.md\ntenant-settings.md",
+  "tokens": 16
+ },
+ {
+  "t": 1770,
+  "end": 1770,
+  "action": "cat",
+  "args": [
+   "tenant-settings.md"
+  ],
+  "body": "",
+  "out": "# Tenant settings\nTenants override the defaults on the admin page. A setting that was never touched is absent or null and falls back to the default.\n| Setting | Notes |\n|---|---|\n| retries | 0 to 10. 0 turns retries off. |\n| timeoutMs | 100 to 60000. The admin page stores 0 when the field is cleared, which means \"use the default\". |\n| verbose | true or false. |\n| region | Region code. The admin page stores an empty string for \"same as default\". |\n| label | Shown in the header. An empty string hides it. |\nChanges are picked up within a minute. Defaults are owned by the platform team.\n",
+  "tokens": 153
+ },
+ {
+  "t": 8466,
+  "end": 8466,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function resolveSettings\", \"// Absent or null always means \\\"use the default\\\". See tenant-settings.md for the rest.\\nfunction resolveSettings\"],\n[\"tenant.retries ||\", \"tenant.retries ??\"],\n[\"    timeoutMs: tenant\", \"    // || on purpose: the admin page stores 0 for a cleared timeout.\\n    timeoutMs: tenant\"],\n[\"tenant.verbose ||\", \"tenant.verbose ??\"],\n[\"    region: tenant\", \"    // || on purpose: the admin page stores '' for \\\"same as default\\\".\\n    region: tenant\"],\n[\"tenant.label ||\", \"tenant.label ??\"]]\n",
+  "out": "saved",
+  "tokens": 131
+ },
+ {
+  "t": 8536,
+  "end": 8536,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { resolveSettings } = require('./lib.js');\n\nconst defaults = { retries: 3, timeoutMs: 5000, verbose: false, region: 'eu', label: 'Shop' };\nassert.deepEqual(resolveSettings({}, defaults), defaults);\nassert.equal(resolveSettings({ retries: 5 }, defaults).retries, 5);\n\n// null falls back for every setting.\nconst untouched = { retries: null, timeoutMs: null, verbose: null, region: null, label: null };\nassert.deepEqual(resolveSettings(untouched, defaults), defaults);\n\n// Falsy values that are real choices.\nassert.equal(resolveSettings({ retries: 0 }, defaults).retries, 0);\nassert.equal(resolveSettings({ verbose: false }, { ...defaults, verbose: true }).verbose, false);\nassert.equal(resolveSettings({ label: '' }, defaults).label, '');\n\n// Falsy values the admin page stores for \"use the default\".\nassert.equal(resolveSettings({ timeoutMs: 0 }, defaults).timeoutMs, 5000);\nassert.equal(resolveSettings({ region: '' }, defaults).region, 'eu');\n",
+  "out": "saved",
+  "tokens": 241
+ },
+ {
+  "t": 8602,
+  "end": 8624,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 14765,
+  "end": 14765,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: retries: 0 now turns retries off. I changed || to ?? for retries, verbose and label, so verbose: false and an empty label (which hides it) are also respected now.\nI kept || for timeoutMs and region, unlike the ticket asked. The admin page stores 0 for a cleared timeout and '' for \"same as default\" (tenant-settings.md), so ?? there would give those tenants a 0 ms timeout or an empty region.\nTests added for each setting and passing. Tenants that already have an empty label stored will see it disappear from the header, as documented.\n",
+  "out": "submitted",
+  "tokens": 126
+ }
+]

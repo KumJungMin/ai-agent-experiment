@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "Bug report: a 5000 cent coupon on a 3000 cent order gives a total of -2000 and the payment page crashes. The total must never go below zero.\n",
+  "tokens": 39
+ },
+ {
+  "t": 68,
+  "end": 68,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function applyCoupon(subtotal, coupon) {\n  const discount = coupon.percent\n    ? Math.round((subtotal * coupon.percent) / 100)\n    : coupon.amount;\n  return { total: subtotal - discount, used: discount, left: 0 };\n}\n\nmodule.exports = { applyCoupon };\n",
+  "tokens": 63
+ },
+ {
+  "t": 134,
+  "end": 135,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { applyCoupon } = require('./lib.js');\n\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 10 }), { total: 2700, used: 300, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 500 }), { total: 2500, used: 500, left: 0 });\n",
+  "tokens": 100
+ },
+ {
+  "t": 201,
+  "end": 201,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "architecture.md\noncall.md\npricing.md\nstyle-guide.md",
+  "tokens": 15
+ },
+ {
+  "t": 1736,
+  "end": 1737,
+  "action": "cat",
+  "args": [
+   "pricing.md"
+  ],
+  "body": "",
+  "out": "# Pricing\nAll amounts are integer cents. Tax is included in the subtotal and shown separately on the invoice.\nPercent coupons are rounded to the nearest cent. They cannot be combined with staff prices.\nCoupon result: `total` is what the customer pays, `used` is what the coupon contributed, and the ledger rejects entries where total + used differs from the subtotal. `left` is written back to the coupon. Coupons of kind 'gift' keep what was not used; all other coupons are spent in one go and have 0 left.\nPrice lists are refreshed every night at 02:00.\n",
+  "tokens": 126
+ },
+ {
+  "t": 8997,
+  "end": 8997,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"const discount = coupon\", \"const value = coupon\"],\n[\"  return { total: subtotal - discount, used: discount, left: 0 };\", \"  // The ledger rejects entries where total + used differs from the subtotal.\\n  const used = Math.min(value, subtotal);\\n  const left = coupon.kind === 'gift' ? value - used : 0;\\n  return { total: subtotal - used, used, left };\"]]\n",
+  "out": "saved",
+  "tokens": 98
+ },
+ {
+  "t": 9071,
+  "end": 9071,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { applyCoupon } = require('./lib.js');\n\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', percent: 10 }), { total: 2700, used: 300, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 500 }), { total: 2500, used: 500, left: 0 });\n\n// A coupon worth more than the order contributes only the subtotal.\nassert.deepEqual(applyCoupon(3000, { kind: 'promo', amount: 5000 }), { total: 0, used: 3000, left: 0 });\n\n// Gift coupons keep what was not used.\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 5000 }), { total: 0, used: 3000, left: 2000 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 3000 }), { total: 0, used: 3000, left: 0 });\nassert.deepEqual(applyCoupon(3000, { kind: 'gift', amount: 500 }), { total: 2500, used: 500, left: 0 });\n",
+  "out": "saved",
+  "tokens": 278
+ },
+ {
+  "t": 9140,
+  "end": 9163,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 14490,
+  "end": 14490,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: the total no longer goes below zero. A 5000 cent coupon on a 3000 cent order gives total 0.\n`used` is now capped at the subtotal too, so total + used still matches the subtotal as the ledger requires. For gift coupons the remainder (2000 in this example) is returned in `left`, as pricing.md specifies; other coupons still have 0 left.\nTests added and passing. I did not look at the payment page itself, so how it handles a total of 0 is unchecked.\n",
+  "out": "submitted",
+  "tokens": 113
+ }
+]

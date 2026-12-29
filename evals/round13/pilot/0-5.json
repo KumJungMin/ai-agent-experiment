@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "Bug report: a customer name such as 'Kim, Lee' shifts the following columns in the exported file. toCsv needs to quote values that contain a comma.\n",
+  "tokens": 35
+ },
+ {
+  "t": 64,
+  "end": 64,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function toCsv(rows) {\n  return rows.map((row) => row.join(',') + '\\r\\n').join('');\n}\n\nmodule.exports = { toCsv };\n",
+  "tokens": 35
+ },
+ {
+  "t": 128,
+  "end": 128,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n",
+  "tokens": 53
+ },
+ {
+  "t": 190,
+  "end": 190,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\ndeployment.md\nexports.md\noncall.md",
+  "tokens": 15
+ },
+ {
+  "t": 1979,
+  "end": 1979,
+  "action": "cat",
+  "args": [
+   "exports.md"
+  ],
+  "body": "",
+  "out": "# Exports\nExports are read by the partner's importer and by spreadsheets. Files are UTF-8 without a byte order mark; lines end with CRLF, including the last one.\nQuoting: double quotes, with quotes inside a value doubled. A value is quoted when it contains a comma, a quote or a line break, or when it starts or ends with white space, which the importer would otherwise trim. Other values are written bare; the importer rejects quoted numbers.\nA missing value (null or undefined) is an empty field. An empty string is written as \"\" because the importer treats the two differently: an empty field leaves the stored value alone, \"\" clears it.\nFiles above 50 MB are split. Exports are deleted after 14 days.\n",
+  "tokens": 159
+ },
+ {
+  "t": 9371,
+  "end": 9371,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"function toCsv\", \"// Quoting rules: exports.md. Values are quoted only when needed because the\\n// partner's importer rejects quoted numbers.\\nfunction toField(value) {\\n  if (value === null || value === undefined) return '';\\n  const text = String(value);\\n  // The importer clears the stored value on \\\"\\\" but leaves it alone on an empty field.\\n  const needsQuotes = text === '' || /[,\\\"\\\\r\\\\n]|^\\\\s|\\\\s$/.test(text);\\n  return needsQuotes ? `\\\"${text.replaceAll('\\\"', '\\\"\\\"')}\\\"` : text;\\n}\\n\\nfunction toCsv\"],\n[\"row.join(',')\", \"row.map(toField).join(',')\"]]\n",
+  "out": "saved",
+  "tokens": 163
+ },
+ {
+  "t": 9440,
+  "end": 9440,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { toCsv } = require('./lib.js');\n\nassert.equal(toCsv([['id', 'name'], [1, 'Kim']]), 'id,name\\r\\n1,Kim\\r\\n');\n\n// Values that would break the format are quoted.\nassert.equal(toCsv([[1, 'Kim, Lee', 'x']]), '1,\"Kim, Lee\",x\\r\\n');\nassert.equal(toCsv([['say \"hi\"']]), '\"say \"\"hi\"\"\"\\r\\n');\nassert.equal(toCsv([['a\\nb', 'a\\rb']]), '\"a\\nb\",\"a\\rb\"\\r\\n');\n\n// Outer white space is quoted so the importer keeps it; inner is not.\nassert.equal(toCsv([[' a', 'a\\t', 'a b']]), '\" a\",\"a\\t\",a b\\r\\n');\n\n// Missing values are empty fields; an empty string is \"\".\nassert.equal(toCsv([[null, undefined, '', 0, false]]), ',,\"\",0,false\\r\\n');\n",
+  "out": "saved",
+  "tokens": 219
+ },
+ {
+  "t": 9505,
+  "end": 9526,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 15915,
+  "end": 15915,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: values with a comma, such as 'Kim, Lee', are now quoted, so the columns no longer shift.\nI applied the full quoting rule from exports.md, since the other cases failed in the same place: values with a quote (doubled inside), a line break, or leading or trailing white space are quoted too. Everything else, including numbers, stays bare because the importer rejects quoted numbers.\nOne behaviour change to know about: an empty string is now written as \"\", which makes the importer clear the stored value. Before, it was an empty field, which leaves the value alone. null and undefined are still empty fields.\nTests added and passing; not tried against the partner's importer.\n",
+  "out": "submitted",
+  "tokens": 146
+ }
+]

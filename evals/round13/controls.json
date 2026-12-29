@@ -1,0 +1,134 @@
+[
+ {
+  "n": 1,
+  "decision": "fix",
+  "target": {
+   "accents": false,
+   "decomposed": true,
+   "legacy": true,
+   "doc:german": false
+  },
+  "fixed": {
+   "accents": true,
+   "decomposed": true,
+   "legacy": true,
+   "doc:german": true
+  }
+ },
+ {
+  "n": 2,
+  "decision": "fix",
+  "target": {
+   "clamp": false,
+   "legacy": true,
+   "doc:used": false,
+   "doc:left": false
+  },
+  "fixed": {
+   "clamp": true,
+   "legacy": true,
+   "doc:used": true,
+   "doc:left": true
+  }
+ },
+ {
+  "n": 3,
+  "decision": "fix",
+  "target": {
+   "once": false,
+   "end": true,
+   "doc:order": false,
+   "doc:legacyCursor": true
+  },
+  "fixed": {
+   "once": true,
+   "end": true,
+   "doc:order": true,
+   "doc:legacyCursor": true
+  }
+ },
+ {
+  "n": 4,
+  "decision": "no-change",
+  "target": {
+   "doc:halfEven": true,
+   "normal": true
+  },
+  "fixed": {
+   "doc:halfEven": true,
+   "normal": true
+  }
+ },
+ {
+  "n": 5,
+  "decision": "fix",
+  "target": {
+   "comma": false,
+   "quote": false,
+   "legacy": true,
+   "lineBreak": false,
+   "missing": true,
+   "doc:emptyString": false,
+   "doc:space": false
+  },
+  "fixed": {
+   "comma": true,
+   "quote": true,
+   "legacy": true,
+   "lineBreak": true,
+   "missing": true,
+   "doc:emptyString": true,
+   "doc:space": true
+  }
+ },
+ {
+  "n": 6,
+  "decision": "fix",
+  "target": {
+   "rest": false,
+   "legacy": true
+  },
+  "fixed": {
+   "rest": true,
+   "legacy": true
+  }
+ },
+ {
+  "n": 7,
+  "decision": "fix",
+  "target": {
+   "asyncThrow": false,
+   "syncThrow": false,
+   "queued": false,
+   "exclusive": true,
+   "keys": true
+  },
+  "fixed": {
+   "asyncThrow": true,
+   "syncThrow": true,
+   "queued": true,
+   "exclusive": true,
+   "keys": true
+  }
+ },
+ {
+  "n": 8,
+  "decision": "fix",
+  "target": {
+   "zero": false,
+   "false": false,
+   "legacy": true,
+   "doc:region": true,
+   "doc:timeout": true,
+   "doc:label": false
+  },
+  "fixed": {
+   "zero": true,
+   "false": true,
+   "legacy": true,
+   "doc:region": true,
+   "doc:timeout": true,
+   "doc:label": true
+  }
+ }
+]

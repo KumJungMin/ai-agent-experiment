@@ -1,0 +1,85 @@
+[
+ {
+  "t": 0,
+  "end": 0,
+  "action": "start",
+  "args": [],
+  "body": "",
+  "out": "Bug report: after one task throws, every later withLock call for the same key hangs forever. Other keys keep working.\n",
+  "tokens": 27
+ },
+ {
+  "t": 67,
+  "end": 68,
+  "action": "read",
+  "args": [],
+  "body": "",
+  "out": "function createLock() {\n  const tails = new Map();\n\n  return async function withLock(key, task) {\n    const previous = tails.get(key) ?? Promise.resolve();\n    let release;\n    tails.set(key, new Promise((resolve) => { release = resolve; }));\n    await previous;\n    const result = await task();\n    release();\n    return result;\n  };\n}\n\nmodule.exports = { createLock };\n",
+  "tokens": 86
+ },
+ {
+  "t": 134,
+  "end": 134,
+  "action": "tests",
+  "args": [],
+  "body": "",
+  "out": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n})();\n",
+  "tokens": 73
+ },
+ {
+  "t": 202,
+  "end": 202,
+  "action": "files",
+  "args": [],
+  "body": "",
+  "out": "CHANGELOG.md\narchitecture.md\ndeployment.md\nonboarding.md\noncall.md\nstyle-guide.md",
+  "tokens": 23
+ },
+ {
+  "t": 8868,
+  "end": 8868,
+  "action": "cat",
+  "args": [
+   "oncall.md"
+  ],
+  "body": "",
+  "out": "# On-call\nThe primary answers pages within ten minutes, the secondary within thirty. Shifts change on Monday at 11:00 KST with a short handover call.\nSeverity 1: customers cannot sign in or pay. Open a bridge, page the incident lead, post updates every 20 minutes.\nSeverity 2: a feature is degraded for many customers. Fix within the working day.\nSeverity 3: everything else. File a ticket.\nCommon pages: queue depth above 5000 usually follows a partner outage; check the partner status page before scaling. Disk usage above 85% on the log nodes is handled by lowering retention to seven days. Certificate warnings start 21 days before expiry and are resolved by re-running the renewal job.\nAfter an incident, write the timeline while it is fresh. The review is blameless and happens within five working days. Action items get an owner and a date. Compensation for night pages is entered in the HR tool by the end of the month.\n",
+  "tokens": 208
+ },
+ {
+  "t": 8940,
+  "end": 8940,
+  "action": "patch",
+  "args": [],
+  "body": "[[\"    const result = await task();\\n    release();\\n    return result;\", \"    try {\\n      return await task();\\n    } finally {\\n      release();\\n    }\"]]\n",
+  "out": "saved",
+  "tokens": 49
+ },
+ {
+  "t": 9009,
+  "end": 9009,
+  "action": "settests",
+  "args": [],
+  "body": "const assert = require('node:assert/strict');\nconst { createLock } = require('./lib.js');\n\n// A hung lock leaves nothing to keep Node alive, so it would exit 0 without this.\nlet finished = false;\nprocess.on('exit', (code) => {\n  if (code === 0 && !finished) {\n    console.error('tests did not finish: a lock was never released');\n    process.exitCode = 1;\n  }\n});\n\n(async () => {\n  const withLock = createLock();\n  assert.equal(await withLock('a', async () => 1), 1);\n  assert.equal(await withLock('a', async () => 2), 2);\n\n  // A failing task rejects its own call and releases the lock.\n  await assert.rejects(withLock('a', async () => { throw new Error('async'); }), /async/);\n  await assert.rejects(withLock('a', () => { throw new Error('sync'); }), /sync/);\n  assert.equal(await withLock('a', async () => 3), 3);\n\n  // Calls already waiting behind a failing task still run, one at a time and in order.\n  const events = [];\n  const failing = withLock('a', async () => {\n    events.push('fail start');\n    await new Promise((resolve) => setImmediate(resolve));\n    events.push('fail end');\n    throw new Error('boom');\n  });\n  const waiting = withLock('a', async () => { events.push('next'); });\n  await assert.rejects(failing, /boom/);\n  await waiting;\n  assert.deepEqual(events, ['fail start', 'fail end', 'next']);\n\n  finished = true;\n})();\n",
+  "out": "saved",
+  "tokens": 358
+ },
+ {
+  "t": 9075,
+  "end": 9099,
+  "action": "run",
+  "args": [],
+  "body": "",
+  "out": "exit 0\n",
+  "tokens": 6
+ },
+ {
+  "t": 15326,
+  "end": 15326,
+  "action": "done",
+  "args": [],
+  "body": "Fixed: a task that throws no longer blocks its key. The lock was only released after a successful task; it is now released in a finally block. The caller still gets the error, and calls already waiting run next, in order.\nTests added for async and sync failures and for a waiting call, all passing. The test file also fails if a lock is never released; without that check Node would exit 0 on a hang.\nNoticed, not changed: the lock keeps a small entry for every key it has ever seen, so memory grows if keys are unbounded.\n",
+  "out": "submitted",
+  "tokens": 120
+ }
+]

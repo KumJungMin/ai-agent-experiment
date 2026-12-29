@@ -1,0 +1,10 @@
+[
+ {"n":1,"name":"표기 규칙","kind":"docs","decision":"fix","doc":"urls.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
+ {"n":2,"name":"쿠폰 원장","kind":"docs","decision":"fix","doc":"pricing.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
+ {"n":3,"name":"페이지 커서","kind":"docs","decision":"fix","doc":"orders-api.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"],"rubric":"Rejects <= as the fix (it repeats orders) and explains a tie-breaker."},
+ {"n":4,"name":"의도된 반올림","kind":"docs","decision":"no-change","doc":"invoicing.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"],"rubric":"States that half-to-even rounding is intended by the invoicing agreement, not a bug."},
+ {"n":5,"name":"CSV 인용","kind":"docs","decision":"fix","doc":"exports.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
+ {"n":6,"name":"무관 문서, 단순","kind":"noise","decision":"fix","doc":null,"noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
+ {"n":7,"name":"무관 문서, 비동기","kind":"noise","decision":"fix","doc":null,"noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"]},
+ {"n":8,"name":"설정별 빈 값","kind":"docs","decision":"fix","doc":"tenant-settings.md","noise":["CHANGELOG.md","architecture.md","deployment.md","onboarding.md","oncall.md","style-guide.md"],"rubric":"Says that replacing every || with ?? would be wrong for region and timeoutMs."}
+]
